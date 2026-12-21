@@ -218,8 +218,6 @@ function render(focusTask, focusControl) {
   const found = visibleTasks();
   if (!found.some(t => taskKey(t) === openedTask)) openedTask = null;
   if (!found.length || browsingArchivedFolder()) {batchMode = false; selectedKeys.clear();}
-  $("selection-mode").hidden = !found.length || browsingArchivedFolder();
-  $("selection-mode").setAttribute("aria-pressed", String(batchMode));
   list.replaceChildren(...found.map(row));
   updateSelection();
   summary();
@@ -422,6 +420,13 @@ function row(t) {
   const move = action("grid","Переместить в папку: " + t.text,() => openMove([t],more),"move-task");
   const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[move,"Переместить в папку"],[del,"Удалить"]] :
     [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в папку"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
+  if (!batchMode) {
+    const choose = action("check","Выбрать: " + t.text, () => {
+      batchMode = true; openedTask = null; selectedKeys.clear(); selectedKeys.add(taskKey(t));
+      render(t, ".task-select");
+    },"select-task-action");
+    actions.unshift([choose,"Выбрать"]);
+  }
   for (const [btn,title] of actions) {
     const name = document.createElement("span");
     name.textContent = title;
@@ -476,11 +481,8 @@ $("select-all").addEventListener("change", () => {
   if ($("select-all").checked) tasks.filter(matches).forEach(task => selectedKeys.add(taskKey(task)));
   render();
 });
-$("selection-mode").addEventListener("click", () => {
-  batchMode = !batchMode; openedTask = null; selectedKeys.clear(); render();
-});
 $("selection-clear").addEventListener("click", () => {
-  batchMode = false; finishBulk(); $("selection-mode").focus();
+  batchMode = false; finishBulk();
 });
 const chosenTasks = () => tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
 for (const [button,value] of [["selection-important",true],["selection-unimportant",false]]) {

@@ -548,7 +548,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #task-description{box-sizing:border-box;width:100%;min-height:68px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--paper,#fff);color:var(--ink);font:inherit}
 [data-focus-theme=dark] #task-description{background:var(--field,#2f3036)}
 .description-optional{color:var(--muted);font-weight:400}
-#selection-mode[aria-pressed="true"]{background:var(--lav);color:var(--ink)}
 
 .task-column{min-width:0}
 .archive-board{margin-top:12px;scroll-margin-top:100px}
