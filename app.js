@@ -425,7 +425,7 @@ $("task-form").addEventListener("submit",e => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text) { input.setCustomValidity("Введи название задачи."); input.reportValidity(); return; }
-  const task = edited ?? {done:false};
+  const task = edited ?? {done:false,high:false};
   task.text = text;
   const assignedList = $("task-list-picker").value;
   if (assignedList) task.listId = assignedList;
