@@ -10,7 +10,10 @@
   const authSwitch = document.createElement("button");
   authPanel.hidden = true;
   authSwitch.type = "button";
-  authSwitch.className = "secondary";
+  authSwitch.className = "focus-auth-switch";
+  const authStyle = document.createElement("style");
+  authStyle.textContent = "#account[data-auth] { padding: 18px clamp(17px, 5vw, 28px) 18px; width: min(424px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }\n#account[data-auth] .dialog-head {margin-bottom: 10px}\n#account[data-auth] .caption {color:#6840d9;letter-spacing:.14em}\n#account[data-auth] #account-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n#account[data-auth] #account-close {width:34px;min-height:34px;border:1px solid #eee9f6;border-radius:10px;background:#f9f7fd;color:#584078}\n#account[data-auth] .cl-headerSubtitle:empty {display:none}\n#account[data-auth] .focus-auth-switch {display:block;margin:10px auto 0;padding:5px 9px;border:0;background:transparent;color:#5834b1;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}\n#account[data-auth] .focus-auth-switch:hover {text-decoration:underline}\n#account[data-auth] .focus-auth-switch:focus-visible {outline:2px solid #6840d9;outline-offset:2px;border-radius:4px}";
+  document.head.append(authStyle);
   authPanel.append(authForm, authSwitch);
   get("account-guest").prepend(authPanel);
   get("account-guest").querySelector(".account-actions").hidden = true;
@@ -99,19 +102,32 @@
     if (formKind === "register") clerk.unmountSignUp(authForm);
     if (formKind === "login") clerk.unmountSignIn(authForm);
     formKind = undefined;
+    delete dialog.dataset.auth;
     authPanel.hidden = true;
   }
   function openEmailForm(mode = "login") {
     if (formKind === mode) return;
     unmountAuth();
+    dialog.dataset.auth = mode;
     authPanel.hidden = false;
     const props = {
       routing: "virtual",
+      appearance: {elements: {
+        rootBox: {width: "100%", display: "block"},
+        cardBox: {width: "100%", maxWidth: "none", boxShadow: "none", border: "none", background: "transparent", borderRadius: "0"},
+        card: {width: "100%", padding: "4px 0 12px", boxShadow: "none", border: "none", background: "transparent", borderRadius: "0"},
+        headerTitle: {fontSize: "1.48rem", letterSpacing: "-.035em", color: "#211536"},
+        footerAction: {display: "none"},
+        footer: {background: "transparent", border: "none", boxShadow: "none"},
+        socialButtonsBlockButton: {minHeight: "42px", borderRadius: "10px"},
+        formFieldInput: {minHeight: "42px", borderRadius: "10px"},
+        formButtonPrimary: {minHeight: "44px", borderRadius: "10px"}
+      }},
       fallbackRedirectUrl: location.origin + "/",
       signUpFallbackRedirectUrl: location.origin + "/"
     };
     formKind = mode;
-    authSwitch.textContent = mode === "register" ? "Уже есть аккаунт? Войти" : "Зарегистрироваться";
+    authSwitch.textContent = mode === "register" ? "Войти в существующий аккаунт" : "Зарегистрироваться";
     if (mode === "register") clerk.mountSignUp(authForm, props);
     else clerk.mountSignIn(authForm, {...props, withSignUp:true});
   }
