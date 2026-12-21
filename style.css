@@ -355,14 +355,14 @@ body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area
 .focus-backgrounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
 .focus-backgrounds button{display:grid;gap:4px;padding:4px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--ink);font-weight:650;font-size:12px}
 .focus-backgrounds button[aria-pressed="true"]{border-color:#7750db;background:#f0eaff;box-shadow:0 0 0 1px #7750db}
-.focus-backgrounds button span{height:34px;border-radius:5px;background:#e9e1f6 url("./planner-landscape.svg") center / cover}
-[data-background="dusk"] span{background-image:url("./planner-dusk.svg")!important}
-[data-background="forest"] span{background-image:url("./planner-forest.svg")!important}
-:root{--focus-wallpaper:url("./planner-landscape.svg");--focus-wallpaper-color:#ece6fa}
-:root[data-focus-background="dusk"]{--focus-wallpaper:url("./planner-dusk.svg");--focus-wallpaper-color:#f5eaf2}
-:root[data-focus-background="forest"]{--focus-wallpaper:url("./planner-forest.svg");--focus-wallpaper-color:#e7f1ed}
+.focus-backgrounds button span{height:34px;border-radius:5px;background:#e9e1f6 center / cover}
+
+
+:root{--focus-wallpaper:url("./wallpaper-amber.svg");--focus-wallpaper-color:#e7c291}
+
+
 body{isolation:isolate}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--focus-wallpaper-color) var(--focus-wallpaper) center / cover no-repeat}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:var(--focus-wallpaper-color);background-image:linear-gradient(180deg,#211a2d17,#211a2d26),var(--focus-wallpaper);background-position:center;background-size:cover;background-repeat:no-repeat}
 
 /* Selection is independent from the task's status. No layout movement. */
 .task.selected{position:relative;outline-color:#7145be;outline-width:1px}
@@ -386,9 +386,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #account[data-cropping] #account-sync-status{display:none}
 
 .focus-backgrounds button span{height:clamp(40px,9vw,62px)}
-.old-wallpapers{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:4px}
-.old-wallpapers summary{cursor:pointer;padding:5px 0}
-.old-wallpapers>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+
+
+
 :root[data-focus-background="wine"]{--focus-wallpaper:url("./wallpaper-wine.svg");--focus-wallpaper-color:#a44959}
 [data-background="wine"] span{background-image:url("./wallpaper-wine.svg")}
 :root[data-focus-background="amber"]{--focus-wallpaper:url("./wallpaper-amber.svg");--focus-wallpaper-color:#e7c291}
