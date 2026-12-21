@@ -738,7 +738,8 @@ function renderArchive() {
   const folders = listRecords().filter(t => t.archived);
   if (archiveFolder && !folders.some(t => t.id === archiveFolder)) archiveFolder = "";
   const tabList = $("archive-tabs");
-  const tabs = [["","Все"],...folders.map(t => [t.id,t.text])];
+  if (demoMode && !archiveFolder && folders.length) archiveFolder = folders[0].id;
+  const tabs = [...(demoMode ? [] : [["","Все"]]), ...folders.map(t => [t.id,t.text])];
   tabList.replaceChildren(...tabs.map(([id,name]) => {
     const tab = document.createElement("button"); tab.type = "button"; tab.textContent = name;
     tab.dataset.archiveFolder = id;
@@ -755,7 +756,7 @@ function renderArchive() {
   $("archive-empty").hidden = !!entries.length;
   $("archive-empty").textContent = archiveFolder ? "В этой папке нет задач." : folders.length ?
     "Выбери папку, чтобы посмотреть её задачи." : "Пока здесь ничего нет.";
-  $("archive-tasks").replaceChildren(...entries.map(task => {
+  const makeArchivedRow = (task, individual) => {
     const li = document.createElement("li"); li.className = "task archived" + (task.done ? " done" : "");
     const label = document.createElement("span"); label.className = "task-select"; label.textContent = task.text;
     if (task.description) {
@@ -764,7 +765,7 @@ function renderArchive() {
       const note = document.createElement("p"); note.textContent = task.description;
       disclosure.append(title,note); li.append(disclosure);
     } else li.append(label);
-    if (!archiveFolder) {
+    if (individual) {
       const options = document.createElement("details"); options.className = "options row-options";
       const more = document.createElement("summary"); more.setAttribute("aria-label","Действия с задачей: " + task.text); more.append(icon("more"));
       const panel = document.createElement("div"); panel.className = "option-panel";
@@ -782,7 +783,20 @@ function renderArchive() {
       options.append(more,panel); li.append(options);
     }
     return li;
-  }));
+  };
+  const rows = entries.map(task => makeArchivedRow(task,!archiveFolder));
+  if (demoMode && archiveFolder) {
+    const loose = tasks.filter(t => t.kind !== "list" && t.archived &&
+      !archivedFolderIds.has(t.listId)).sort(compareTasks);
+    if (loose.length) {
+      const heading = document.createElement("li");
+      heading.className = "muted";
+      heading.textContent = "Отдельные задачи";
+      $("archive-empty").hidden = true;
+      rows.push(heading,...loose.map(task => makeArchivedRow(task,true)));
+    }
+  }
+  $("archive-tasks").replaceChildren(...rows);
 }
 $("archive").addEventListener("toggle", renderArchive);
 $("archive-restore-folder").addEventListener("click", () => {
