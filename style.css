@@ -203,3 +203,16 @@ main{padding-top:14px;padding-bottom:49px}
   .list-tools .search{padding-inline:5px}
   .list-add{width:40px}
 }
+
+/* A completed task is green even if it was marked important. */
+.task.done{background:linear-gradient(90deg,#e2f6e4,#f6fbf4);border-top-color:transparent;border-radius:10px;box-shadow:inset 3px 0 #67a976;padding-left:8px;padding-right:2px;margin-block:3px}
+.task.done label span{color:#3b5f44}
+.task.done input[type=checkbox]{accent-color:#3c8650}
+.task.done .flag[aria-pressed=true]{background:transparent;box-shadow:none;color:#4b6d50}
+.task.done .flag[aria-pressed=true] svg{fill:none}
+.task .archive-task{color:#625080}
+.task .archive-task:hover{color:#5128ab;background:#ede5ff}
+.archive-label{display:none}
+@media(min-width:1130px){.task .archive-task{width:auto;gap:4px;padding-inline:6px;display:inline-flex;align-items:center}.archive-label{display:inline;font-size:11px;white-space:nowrap}}
+@media(max-width:850px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:550px){.sidebar nav button svg{display:none}}

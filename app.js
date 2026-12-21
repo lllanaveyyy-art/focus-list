@@ -10,7 +10,7 @@ const editor = $("editor");
 const input = $("task-input");
 const priority = $("priority");
 const buttons = [...document.querySelectorAll("[data-view]")];
-const pageNames = {all:"Все задачи", active:"В работе", done:"Готово", high:"Важное"};
+const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 let tasks = load();
 let view = "all", edited = null, anchor = null, removed = null, toastTimer;
 
@@ -20,7 +20,7 @@ function load(storageKey = key) {
   try {
     const data = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
     return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
-      typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true})) : [];
+      typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true,...(t.archived === true ? {archived:true} : {})})) : [];
   } catch { return []; }
 }
 
@@ -38,18 +38,21 @@ function save() {
 }
 
 function matches(t) {
-  const filter = {all:true, active:!t.done, done:t.done, high:t.high}[view];
+  const filter = view === "archived" ? t.archived === true : !t.archived &&
+    {all:true, active:!t.done, done:t.done, high:t.high}[view];
   return filter && t.text.toLocaleLowerCase("ru").includes(query.value.trim().toLocaleLowerCase("ru"));
 }
 
 function summary() {
-  const done = tasks.filter(t => t.done).length;
-  const high = tasks.filter(t => t.high).length;
-  const pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
-  const counts = {"count-all":tasks.length, total:tasks.length,
-    "count-active":tasks.length-done, "active-total":tasks.length-done,
+  const current = tasks.filter(t => !t.archived);
+  const total = current.length;
+  const done = current.filter(t => t.done).length;
+  const high = current.filter(t => t.high).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const counts = {"count-all":total, total,
+    "count-active":total-done, "active-total":total-done,
     "count-done":done, "done-total":done, "count-high":high,
-    "plan-active":tasks.length-done, "plan-high":high};
+    "plan-active":total-done, "plan-high":high, "count-archived":tasks.length-total};
   Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
   $("percent").textContent = pct + "%";
   $("dial").style.setProperty("--progress", pct + "%");
@@ -62,9 +65,11 @@ function render(focusTask, focusControl) {
   list.replaceChildren(...found.map(row));
   summary();
   $("empty").hidden = found.length > 0;
+  $("list-add").hidden = view === "archived";
   $("demo").hidden = tasks.length > 0 || view !== "all" || !!query.value.trim();
   const copy = query.value.trim() ? ["Совпадений нет", "Попробуй другой запрос."] :
     view === "all" ? ["Пока нет задач", "Добавь своё дело или попробуй на примерах."] :
+    view === "archived" ? ["Архив пуст", "Здесь будут задачи, которые ты убрал в архив."] :
     view === "high" ? ["Нет важных задач", "Пометь задачу флажком, чтобы увидеть её здесь."] :
     view === "active" ? ["Нет задач в работе", "Новые и незавершённые задачи появятся здесь."] :
     ["Пока ничего не выполнено", "Отмеченные задачи появятся здесь."];
@@ -98,10 +103,11 @@ function action(iconId, name, fn, extra = "") {
 
 function row(t) {
   const li = document.createElement("li");
-  li.className = "task" + (t.done ? " done" : "") + (t.high ? " important" : "");
+  li.className = "task" + (t.done ? " done" : "") + (t.high && !t.done ? " important" : "") + (t.archived ? " archived" : "");
   const check = document.createElement("input");
   check.type = "checkbox";
   check.checked = t.done;
+  check.disabled = !!t.archived;
   check.setAttribute("aria-label", t.text);
   const label = document.createElement("label");
   const title = document.createElement("span");
@@ -111,7 +117,7 @@ function row(t) {
   meta.className = "task-meta";
   const tag = document.createElement("span");
   tag.className = "chip " + (t.done ? "finished" : t.high ? "urgent" : "");
-  tag.textContent = t.done ? "Готово" : t.high ? "Важное" : "В работе";
+  tag.textContent = t.done ? "Выполнено" : t.high ? "Важное" : "В работе";
   const flag = action("flag", "Важность: " + t.text, () => {
     t.high = !t.high; save(); render(t, ".flag");
     if (t.high) list.querySelector(".flag:focus")?.closest(".task")?.classList.add("priority-flash");
@@ -122,13 +128,29 @@ function row(t) {
     const i = tasks.indexOf(t);
     const neighbor = tasks.slice(i+1).find(matches) ?? tasks.slice(0,i).reverse().find(matches);
     tasks.splice(i,1); save(); render(neighbor,".delete");
-    if (!neighbor) $("new-task").focus();
+    if (!neighbor) buttons.find(b => b.dataset.view === view)?.focus();
     notify("Задача удалена", {task:t,index:i});
   },"delete");
   check.addEventListener("change", () => {
     t.done = check.checked; save(); render(t,'input[type="checkbox"]');
   });
-  meta.append(tag,flag,edit,del);
+  const archive = action(t.archived ? "restore-task" : "archive-box",
+    (t.archived ? "Вернуть из архива: " : "Добавить в архив: ") + t.text, () => {
+      const wasArchived = t.archived;
+      const next = tasks.find(other => other !== t && matches(other));
+      if (wasArchived) delete t.archived; else t.archived = true;
+      save();
+      render(next, ".archive-task");
+      if (!next) buttons.find(b => b.dataset.view === view)?.focus();
+      notify(wasArchived ? "Задача возвращена из архива" : "Задача добавлена в архив");
+    }, "archive-task");
+  const archiveLabel = document.createElement("span");
+  archiveLabel.className = "archive-label";
+  archiveLabel.textContent = t.archived ? "Вернуть" : "В архив";
+  archive.append(archiveLabel);
+  meta.append(tag);
+  if (!t.archived) meta.append(flag,edit);
+  meta.append(archive,del);
   li.append(label,meta);
   return li;
 }

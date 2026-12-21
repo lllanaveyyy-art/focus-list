@@ -4,7 +4,8 @@
   const accountStorage = "focus-list.sync.v1.";
   const id = () => crypto.randomUUID();
   const valid = task => task && typeof task.id === "string" && typeof task.text === "string" &&
-    typeof task.done === "boolean" && typeof task.high === "boolean" && Number.isSafeInteger(task.created);
+    typeof task.done === "boolean" && typeof task.high === "boolean" && Number.isSafeInteger(task.created) &&
+    (task.archived === undefined || typeof task.archived === "boolean");
   const ordered = items => Object.values(items).filter(valid).sort((a,b) => b.created-a.created || a.id.localeCompare(b.id));
   const index = items => Object.fromEntries(items.filter(valid).map(t => [t.id,t]));
   const overlay = (items, pending) => {
@@ -35,7 +36,7 @@
     catch {return {};}
   }
   function importTasks(state, items) {
-    const added = items.map((t,i) => ({id:id(),text:t.text,done:t.done,high:t.high,created:Date.now()-i}));
+    const added = items.map((t,i) => ({id:id(),text:t.text,done:t.done,high:t.high,created:Date.now()-i,...(t.archived ? {archived:true} : {})}));
     for (const t of added) state.pending[t.id] = t;
     return added;
   }

@@ -8,7 +8,8 @@ const isObject = value => value !== null && typeof value === "object" && !Array.
 const good = (task,id) => isObject(task) && uuid.test(id) && task.id === id &&
   typeof task.text === "string" && task.text.trim() && task.text.length <= 160 &&
   typeof task.done === "boolean" && typeof task.high === "boolean" &&
-  Number.isSafeInteger(task.created) && task.created >= 0;
+  Number.isSafeInteger(task.created) && task.created >= 0 &&
+  (task.archived === undefined || typeof task.archived === "boolean");
 const respond = (res,user) => {
   const list = user.privateMetadata?.[field];
   const tasks = isObject(list) ? Object.entries(list).filter(([id,t]) => good(t,id)).map(([,t]) => t) : [];
@@ -49,11 +50,17 @@ module.exports = async function tasksHandler(req,res) {
       return res.status(400).json({error:"invalid_changes"});
     }
     const clean = Object.fromEntries(entries.map(([id,t]) => [id,t === null ? null :
-      {id,text:t.text,done:t.done,high:t.high,created:t.created}]));
+      {id,text:t.text,done:t.done,high:t.high,created:t.created,archived:t.archived === true ? true : null}]));
     const owner = await clerk.users.getUser(auth.userId);
     const prior = isObject(owner.privateMetadata?.[field]) ? owner.privateMetadata[field] : {};
     const projected = {...prior,...clean};
-    for (const [id,t] of Object.entries(projected)) if (t === null) delete projected[id];
+    for (const [id,t] of Object.entries(projected)) {
+      if (t === null) delete projected[id];
+      else if (t.archived === null) {
+        const {archived,...withoutArchive} = t;
+        projected[id] = withoutArchive;
+      }
+    }
     const bytes = Buffer.byteLength(JSON.stringify({...owner.privateMetadata,[field]:projected}),"utf8");
     if (bytes > 7400 && entries.some(([,t]) => t !== null)) return res.status(413).json({error:"list_full"});
     return respond(res,await clerk.users.updateUserMetadata(auth.userId,{privateMetadata:{[field]:clean}}));
