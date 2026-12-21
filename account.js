@@ -66,7 +66,7 @@
   }
 
   function setBackground(value) {
-    const selected = isBackground(value) ? value : "amber";
+    const selected = isBackground(value) ? value : "standard";
     document.documentElement.dataset.focusBackground = selected;
     for (const button of backgrounds) {
       button.setAttribute("aria-pressed", String(button.dataset.background === selected));

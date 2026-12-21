@@ -427,10 +427,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 }
 /* Use the high-resolution copy only where the screen benefits from it. */
 @media(min-width:1300px),(min-resolution:1.5dppx) and (min-width:740px){
-  :root:not([data-focus-background]),:root[data-focus-background="amber"]{
+  :root[data-focus-background="amber"]{
     --focus-wallpaper:url("https://i.pinimg.com/originals/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg")
   }
 }
 
 /* Progress keeps its own height when the task list grows. */
 @media(min-width:851px){.columns .metrics{align-self:start;min-height:350px}}
+
+/* The default is intentionally image-free and shared by guests and new profiles. */
+:root,:root[data-focus-background="standard"]{--focus-wallpaper-color:#f1edf6;--focus-wallpaper:none}
+:root:not([data-focus-background]) body::before,:root[data-focus-background="standard"] body::before{
+  background-image:linear-gradient(145deg,#f7f4f9,#eeebf4 60%,#f3f0f6);
+}
+.focus-backgrounds button[data-background="standard"] span{
+  background-image:linear-gradient(145deg,#f7f4f9,#e9e4f1);
+}
