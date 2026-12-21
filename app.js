@@ -8,6 +8,28 @@ const list = $("tasks");
 const query = $("query");
 const editor = $("editor");
 const input = $("task-input");
+
+function dismissOnBackdrop(dialog) {
+  const outside = event => {
+    const rect = dialog.getBoundingClientRect();
+    return event.target === dialog &&
+      (event.clientX < rect.left || event.clientX >= rect.right ||
+       event.clientY < rect.top || event.clientY >= rect.bottom);
+  };
+  let pressedOutside = false;
+  dialog.addEventListener("pointerdown", event => {
+    pressedOutside = event.isPrimary && event.button === 0 && outside(event);
+  });
+  dialog.addEventListener("pointercancel", () => { pressedOutside = false; });
+  dialog.addEventListener("close", () => { pressedOutside = false; });
+  dialog.addEventListener("click", event => {
+    const dismiss = pressedOutside && outside(event);
+    pressedOutside = false;
+    if (dismiss && dialog.open) dialog.close();
+  });
+}
+
+dismissOnBackdrop(editor);
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();
@@ -430,6 +452,7 @@ $("task-form").addEventListener("submit",e => {
   notify(edited ? "Изменения сохранены" : "Задача добавлена");
 });
 const listEditor = $("list-editor");
+dismissOnBackdrop(listEditor);
 const listName = $("list-name");
 const deleteListEditor = $("delete-list-editor");
 let editingListId = "", deletingListId = "";

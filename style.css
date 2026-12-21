@@ -362,3 +362,9 @@ body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area
 :root[data-focus-background="forest"]{background:#e7f1ed url("./planner-forest.svg") center / cover fixed no-repeat}
 :root[data-focus-background="dusk"] .columns{background-image:url("./planner-dusk.svg")}
 :root[data-focus-background="forest"] .columns{background-image:url("./planner-forest.svg")}
+
+/* Selection is independent from the task's status. No layout movement. */
+.task.selected{position:relative;outline-color:#7145be;outline-width:1px}
+.task.selected::before{content:"";position:absolute;z-index:1;pointer-events:none;inset:4px auto 4px 3px;width:4px;background:#7136c5;border-radius:999px}
+.task.done.selected{box-shadow:none}
+@media(forced-colors:active){.task.selected::before{background:Highlight;forced-color-adjust:none}}
