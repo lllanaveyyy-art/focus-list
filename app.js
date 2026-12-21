@@ -425,16 +425,6 @@ for (const id of ["new-task", "list-add"]) {
   const trigger = $(id);
   trigger.addEventListener("click", () => open(null,trigger));
 }
-const sectionLinks = [...document.querySelectorAll(".section-nav a")];
-function updateSectionLinks() {
-  const current = sectionLinks.find(link => link.hash === location.hash) ?? sectionLinks[0];
-  sectionLinks.forEach(link => {
-    if (link === current) link.setAttribute("aria-current","location");
-    else link.removeAttribute("aria-current");
-  });
-}
-window.addEventListener("hashchange", updateSectionLinks);
-updateSectionLinks();
 $("close-editor").addEventListener("click",() => editor.close());
 $("cancel").addEventListener("click",() => editor.close());
 editor.addEventListener("close",() => { if (anchor?.isConnected) anchor.focus(); });

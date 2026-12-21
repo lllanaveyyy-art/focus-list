@@ -7,9 +7,10 @@
 <meta name="description" content="Фокус — планер задач с приоритетами, поиском и личным кабинетом.">
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="stylesheet" href="./style.css?v=standard-wallpaper">
+<script src="./theme.js?v=1"></script>
+<link rel="stylesheet" href="./style.css?v=light-dark-theme">
 <script defer src="./task-sync.js?v=task-reorder"></script>
-<script defer src="./app.js?v=all-dialogs"></script>
+<script defer src="./app.js?v=section-links"></script>
 <script defer src="./account.js?v=standard-wallpaper"></script>
 </head>
 <body>
@@ -33,7 +34,7 @@
 <header class="page-header">
 <a class="brand" href="#planner" aria-label="Фокус: к началу планера"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8V5.5a1 1 0 0 1 1-1H8m8 0h2.5a1 1 0 0 1 1 1V8m0 8v2.5a1 1 0 0 1-1 1H16m-8 0H5.5a1 1 0 0 1-1-1V16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="m8.7 12 2.15 2.2 4.55-4.6" fill="none" stroke="#d8ffa0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">Фокус<small>Личный планер</small></span></a>
 <div class="top"><nav class="section-nav" aria-label="Разделы планера">
-<a href="#task-list" aria-current="location"><svg aria-hidden="true"><use href="#grid"/></svg>Задачи</a>
+<a href="#task-list"><svg aria-hidden="true"><use href="#grid"/></svg>Задачи</a>
 <a href="#progress"><svg aria-hidden="true"><use href="#check"/></svg>Прогресс</a>
 </nav><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg id="account-trigger-icon" aria-hidden="true"><use href="#person"/></svg><img id="account-trigger-photo" alt="" hidden><span id="account-trigger-name">Кабинет</span></button></div></div>
 </header>
@@ -146,6 +147,7 @@
 </section>
 <p id="account-error" class="warn" role="alert" hidden></p>
 </div>
+<div class="theme-setting"><span id="focus-theme-title">Тема</span><div class="theme-options" role="group" aria-labelledby="focus-theme-title"><button type="button" data-interface-theme="light" aria-pressed="true">Светлая</button><button type="button" data-interface-theme="dark" aria-pressed="false">Тёмная</button></div></div>
 </dialog>
 <div id="toast" class="toast" hidden><span id="message" role="status"></span><button id="undo" hidden>Вернуть</button><button id="dismiss" aria-label="Закрыть уведомление">×</button></div>
 </body>
