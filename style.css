@@ -604,3 +604,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* Use the exact same status badge colors regardless of interface theme. */
 :root[data-focus-theme] .task .chip.finished{background:#456253;color:#d3ecdf}
 :root[data-focus-theme] .task .chip.urgent{background:#705237;color:#ffe4b9}
+
+/* Phone header: six icon controls on one line; desktop is unchanged. */
+@media(max-width:580px){
+  .page-header{grid-template-columns:minmax(0,1fr) auto;gap:4px;padding-inline:8px;min-height:54px}
+  .page-header .brand{display:none}
+  .page-header .section-nav{grid-column:1;grid-row:1;display:flex;justify-content:flex-start;gap:2px;min-width:0}
+  .page-header .section-nav a{flex:0 1 44px;box-sizing:border-box;min-width:0;min-height:44px;padding:0;justify-content:center;gap:0}
+  .page-header .section-nav a svg{display:block;width:20px;height:20px}
+  .page-header .section-nav .nav-caption{display:none}
+  .page-header .top-actions{grid-column:2;grid-row:1;gap:2px;justify-self:end}
+  .page-header .top-actions :is(.theme-toggle,.account-trigger){box-sizing:border-box;width:44px;max-width:none;min-height:44px;padding:0;justify-content:center;gap:0}
+  .page-header #account-trigger-name{position:absolute;width:1px;height:1px;max-width:none;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .page-header :is(#account-trigger-icon,#account-trigger-photo){width:24px;height:24px}
+}
