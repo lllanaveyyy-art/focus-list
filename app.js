@@ -8,7 +8,6 @@ const list = $("tasks");
 const query = $("query");
 const editor = $("editor");
 const input = $("task-input");
-const priority = $("priority");
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();
@@ -318,7 +317,6 @@ function open(task, trigger) {
   $("submit-task").textContent = task ? "Сохранить" : "Добавить задачу";
   input.value = task?.text ?? "";
   input.setCustomValidity("");
-  priority.checked = task?.high ?? false;
   fillListPicker($("task-list-picker"), "Без папки", task ? task.listId ?? "" : selectedList);
   editor.showModal();
 }
@@ -428,7 +426,7 @@ $("task-form").addEventListener("submit",e => {
   const text = input.value.trim();
   if (!text) { input.setCustomValidity("Введи название задачи."); input.reportValidity(); return; }
   const task = edited ?? {done:false};
-  task.text = text; task.high = priority.checked;
+  task.text = text;
   const assignedList = $("task-list-picker").value;
   if (assignedList) task.listId = assignedList;
   else if (task.listId) task.listId = null;
