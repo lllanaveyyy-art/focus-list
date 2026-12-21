@@ -163,8 +163,9 @@
         "");
       ok = !unconfirmed;
     } catch (error) {
-      display(state,error.message === "quota" ? "Место в кабинете закончилось. Удалите ненужные задачи, чтобы продолжить синхронизацию." :
-        "Не удалось синхронизировать задачи. Повторим автоматически.", error.message !== "quota");
+      if (error.message === "quota") {
+        display(state, "Место в кабинете закончилось. Удалите ненужные задачи, чтобы продолжить синхронизацию.");
+      }
     } finally {
       state.running = false;
       if (ok && active === state && Object.keys(state.pending).length) setTimeout(sync,0);
