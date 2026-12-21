@@ -7,11 +7,30 @@
   const signin = get("account-signin");
   const authPanel = document.createElement("div");
   const authForm = document.createElement("div");
+  const authBack = document.createElement("button");
+  authBack.type = "button";
+  authBack.className = "focus-auth-back";
+  authBack.textContent = "← Назад";
+  authBack.hidden = true;
   authPanel.hidden = true;
   const authStyle = document.createElement("style");
-  authStyle.textContent = "#account[data-auth] { padding: 18px clamp(17px, 5vw, 28px) 18px; width: min(424px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }\n#account[data-auth] .dialog-head {margin-bottom: 10px}\n#account .dialog-head .caption {display:none}\n#account[data-auth] #account-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n#account[data-auth] #account-close {width:34px;min-height:34px;border:1px solid #eee9f6;border-radius:10px;background:#f9f7fd;color:#584078}\n#account[data-auth] .cl-headerSubtitle:empty {display:none}\n#account[data-auth] [class*=\"lastUsed\" i],#account[data-auth] [class*=\"lastAuthentication\" i]{inset-inline-end:6px;max-width:calc(100% - 12px);overflow:visible;white-space:nowrap;flex-shrink:0}\n#account[data-auth] .focus-auth-switch {display:block;margin:10px auto 0;padding:5px 9px;border:0;background:transparent;color:#5834b1;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}\n#account[data-auth] .focus-auth-switch:hover {text-decoration:underline}\n#account[data-auth] .focus-auth-switch:focus-visible {outline:2px solid #6840d9;outline-offset:2px;border-radius:4px}";
+  authStyle.textContent = "#account[data-auth] { padding: 18px clamp(17px, 5vw, 28px) 18px; width: min(424px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }\n#account[data-auth] .dialog-head {margin-bottom: 10px}\n#account .dialog-head .caption {display:none}\n#account[data-auth] #account-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n#account[data-auth] #account-close {width:34px;min-height:34px;border:1px solid #eee9f6;border-radius:10px;background:#f9f7fd;color:#584078}\n#account[data-auth] .cl-headerSubtitle:empty {display:none}\n#account[data-auth] .focus-auth-back {display:block; margin:0 0 8px; padding:4px 0; border:0; background:none; color:#5834b1; font:inherit; font-size:14px; font-weight:700; cursor:pointer}\n#account[data-auth] .focus-auth-back:hover {text-decoration:underline}\n#account[data-auth] [class*=\"lastUsed\" i],#account[data-auth] [class*=\"lastAuthentication\" i]{inset-inline-end:6px;max-width:calc(100% - 12px);overflow:visible;white-space:nowrap;flex-shrink:0}\n#account[data-auth] .focus-auth-switch {display:block;margin:10px auto 0;padding:5px 9px;border:0;background:transparent;color:#5834b1;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}\n#account[data-auth] .focus-auth-switch:hover {text-decoration:underline}\n#account[data-auth] .focus-auth-switch:focus-visible {outline:2px solid #6840d9;outline-offset:2px;border-radius:4px}";
   document.head.append(authStyle);
-  authPanel.append(authForm);
+  authPanel.append(authBack, authForm);
+  new MutationObserver(() => {
+    const title = authForm.querySelector("h1,h2");
+    authBack.hidden = !formKind || title?.textContent.trim() !== "Проверь почту";
+  }).observe(authForm, {subtree:true, childList:true, characterData:true});
+  authBack.addEventListener("click", () => {
+    if (!formKind) return;
+    const startMode = formKind;
+    const editIdentity = authForm.querySelector("button.cl-identityPreviewEditButton");
+    if (editIdentity) editIdentity.click();
+    else {
+      unmountAuth();
+      openEmailForm(startMode);
+    }
+  });
   get("account-guest").prepend(authPanel);
   get("account-guest").querySelector(".account-actions").hidden = true;
   get("account-guest").querySelector(".account-copy").hidden = true;
@@ -61,6 +80,8 @@
         ui: {ClerkUI:window.__internal_ClerkUICtor},
         localization: {
           locale: "ru-RU",
+          backButton: "Назад",
+          lastAuthenticationStrategy: "Ранее",
           dividerText: "или",
           socialButtonsBlockButton: "Продолжить через {{provider|titleize}}",
           formButtonPrimary: "Продолжить",
@@ -73,9 +94,20 @@
           footerActionLink__useAnotherMethod: "Выбрать другой способ",
           signIn: {
             start: {title:"Вход в Фокус", titleCombined:"Вход в Фокус", subtitle:"", subtitleCombined:"", actionText:"Нет аккаунта?", actionLink:"Зарегистрироваться"},
-            emailCode: {title:"Проверь почту", subtitle:"", formTitle:"Код из письма", resendButton:"Отправить код ещё раз"},
-            password: {title:"Введи пароль", subtitle:"", actionLink:"Забыли пароль?"},
-            alternativeMethods: {title:"Другой способ входа", blockButton__emailCode:"Отправить код на {{identifier}}"}
+            emailCode: {title:"Проверь почту", subtitle:"Введи код из письма.", formTitle:"Код из письма", resendButton:"Отправить код ещё раз"},
+            password: {title:"Введи пароль", subtitle:"", actionLink:"Выбрать другой способ"},
+            alternativeMethods: {
+              title:"Другой способ входа", subtitle:"Выбери, как войти в аккаунт.",
+              actionText:"Ни один способ не подходит?", actionLink:"Помощь",
+              blockButton__emailCode:"Отправить код на {{identifier}}",
+              blockButton__emailLink:"Отправить ссылку на {{identifier}}",
+              blockButton__password:"Войти с паролем", blockButton__passkey:"Войти с ключом доступа",
+              blockButton__phoneCode:"Отправить SMS на {{identifier}}",
+              blockButton__backupCode:"Использовать резервный код",
+              blockButton__totp:"Использовать приложение-аутентификатор",
+              getHelp: {title:"Помощь со входом", blockButton__emailSupport:"Написать в поддержку", content:"Если не получается войти, обратись в поддержку."}
+            },
+            forgotPasswordAlternativeMethods: {title:"Не помнишь пароль?", blockButton__resetPassword:"Сбросить пароль", label__alternativeMethods:"Или выбери другой способ входа"}
           },
           signUp: {
             start: {title:"Создать аккаунт", subtitle:"", actionText:"", actionLink:"Войти в аккаунт"},
@@ -104,6 +136,7 @@
     formKind = undefined;
     delete dialog.dataset.auth;
     authPanel.hidden = true;
+    authBack.hidden = true;
   }
   function openEmailForm(mode = "login") {
     if (formKind === mode) return;
@@ -117,9 +150,9 @@
         cardBox: {overflow: "visible", width: "100%", maxWidth: "none", boxShadow: "none", border: "none", background: "transparent", borderRadius: "0"},
         card: {overflow: "visible", width: "100%", padding: "4px 0 12px", boxShadow: "none", border: "none", background: "transparent", borderRadius: "0"},
         headerTitle: {fontSize: "1.48rem", letterSpacing: "-.035em", color: "#211536"},
-        footerAction: {padding: "8px 0 10px"},
+        footerAction: {padding: "8px 0 4px", order: 20},
         footerActionLink: {fontWeight: "700", color: "#5834b1"},
-        footer: {background: "transparent", border: "none", boxShadow: "none"},
+        footer: {display: "flex", flexDirection: "column", background: "transparent", border: "none", boxShadow: "none"},
         socialButtonsBlockButton: {minHeight: "42px", borderRadius: "10px"},
         formFieldInput: {minHeight: "42px", borderRadius: "10px"},
         formButtonPrimary: {minHeight: "44px", borderRadius: "10px"}
