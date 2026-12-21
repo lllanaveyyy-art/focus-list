@@ -25,9 +25,12 @@
 <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
 <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></symbol>
 </defs></svg>
-<div class="shell">
+<div class="shell" id="planner">
+<header class="page-header">
+<a class="brand" href="#planner" aria-label="Фокус: к началу планера"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8V5.5a1 1 0 0 1 1-1H8m8 0h2.5a1 1 0 0 1 1 1V8m0 8v2.5a1 1 0 0 1-1 1H16m-8 0H5.5a1 1 0 0 1-1-1V16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="m8.7 12 2.15 2.2 4.55-4.6" fill="none" stroke="#d8ffa0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">Фокус<small>Личный планер</small></span></a>
+<div class="top"><span class="breadcrumbs">Пространство <b>›</b> <strong>Мой планер</strong></span><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
+</header>
 <aside class="sidebar">
-<div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8V5.5a1 1 0 0 1 1-1H8m8 0h2.5a1 1 0 0 1 1 1V8m0 8v2.5a1 1 0 0 1-1 1H16m-8 0H5.5a1 1 0 0 1-1-1V16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="m8.7 12 2.15 2.2 4.55-4.6" fill="none" stroke="#d8ffa0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div>Фокус<small>Личный планер</small></div></div>
 <div class="nav-title">ПЛАНИРОВАНИЕ</div>
 <nav aria-label="Фильтры задач">
 <button data-view="all" aria-pressed="true"><svg><use href="#grid"/></svg>Все задачи<b id="count-all">0</b></button>
@@ -35,10 +38,8 @@
 <button data-view="done" aria-pressed="false"><svg><use href="#check"/></svg>Готово<b id="count-done">0</b></button>
 <button data-view="high" aria-pressed="false"><svg><use href="#flag"/></svg>Важное<b id="count-high">0</b></button>
 </nav>
-<div class="local" id="guest-storage"><i></i><span>Гостевой режим<small>Задачи на этом устройстве</small></span></div>
 </aside>
 <main>
-<div class="top"><span>Пространство <b>›</b> <strong>Мой планер</strong></span><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
 <section class="hero">
 <div class="hero-copy"><h1>Мои задачи</h1><p id="sync-prompt">Войдите в личный кабинет, чтобы сохранять задачи и открывать их на любом устройстве.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
 <svg class="art" viewBox="0 0 480 300" fill="none" aria-hidden="true">
@@ -68,6 +69,7 @@
 </div></div>
 <footer>Фокус <span>·</span> Планер задач</footer>
 </main>
+<div class="local" id="guest-storage"><i></i><span>Гостевой режим<small>Задачи на этом устройстве</small></span></div>
 </div>
 <dialog id="editor"><form id="task-form">
 <div class="dialog-head"><div><span class="caption">ПЛАНИРОВАНИЕ</span><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
