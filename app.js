@@ -13,9 +13,6 @@ const pageNames = {all:"Все задачи", active:"В работе", done:"Г
 let tasks = load();
 let view = "all", edited = null, anchor = null, removed = null, toastTimer;
 
-$("date").textContent = new Intl.DateTimeFormat("ru-RU", {
-  weekday:"long", day:"numeric", month:"long"
-}).format(new Date());
 editor.setAttribute("aria-labelledby","editor-title");
 
 function load() {

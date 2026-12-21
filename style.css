@@ -8,7 +8,7 @@ button{cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid #8455e8;outline-offset:3px}
 button{transition:background .16s,color .16s,transform .16s}
 button:active{transform:translateY(1px)}
-button svg,.empty-icon svg,.brand-icon svg,.search svg,.hint svg,.overline svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button svg,.empty-icon svg,.brand-icon svg,.search svg,.overline svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;max-width:1680px;margin:auto}
 .sidebar{background:#fff;border-right:1px solid var(--line);padding:33px 20px;display:flex;flex-direction:column;gap:18px}
 .brand{display:flex;align-items:center;gap:12px;font-size:21px;line-height:1.15;font-weight:850;letter-spacing:-.055em;padding:0 8px}
@@ -72,7 +72,7 @@ input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:var(
 .empty{text-align:center;margin:35px 0 23px;color:var(--muted);padding:5px}
 .empty-icon{margin:0 auto 12px;width:48px;height:48px;border-radius:15px;background:var(--lav);color:var(--accent);display:grid;place-items:center}
 .empty strong{color:var(--ink);font-size:17px}
-.empty p,.hint p{font-size:13px;margin:6px 0 13px;line-height:1.45}
+.empty p{font-size:13px;margin:6px 0 13px;line-height:1.45}
 .rail{display:grid;gap:13px}
 .dial{display:grid;place-items:center;background:conic-gradient(var(--accent) var(--progress),var(--lav) 0);width:130px;aspect-ratio:1;border-radius:50%;margin:17px auto}
 .dial>div{width:111px;height:111px;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:50%}
@@ -84,8 +84,6 @@ dt{display:flex;align-items:center;gap:7px;color:var(--muted)}
 dl>div:nth-child(2) i{background:#b69ded}
 dl>div:nth-child(3) i{background:#71a864}
 dd{margin:0;font-weight:800}
-.hint{background:#efebfd;border:1px solid #e6defa;border-radius:17px;display:flex;gap:9px;padding:13px;color:#513971;font-size:13px}
-.hint p{margin:4px 0 0}
 footer{font-size:11px;color:var(--muted);padding:19px 0 24px}
 footer span{margin:0 5px}
 .warn{color:#902e3e;font-size:13px}
