@@ -50,7 +50,7 @@ function summary() {
 }
 
 function render(focusTask, focusControl) {
-  const found = tasks.filter(matches);
+  const found = tasks.filter(matches).sort((a, b) => Number(b.high) - Number(a.high));
   list.replaceChildren(...found.map(row));
   summary();
   $("empty").hidden = found.length > 0;
@@ -90,7 +90,7 @@ function action(iconId, name, fn, extra = "") {
 
 function row(t) {
   const li = document.createElement("li");
-  li.className = "task" + (t.done ? " done" : "");
+  li.className = "task" + (t.done ? " done" : "") + (t.high ? " important" : "");
   const check = document.createElement("input");
   check.type = "checkbox";
   check.checked = t.done;
@@ -106,6 +106,7 @@ function row(t) {
   tag.textContent = t.done ? "Готово" : t.high ? "Важное" : "В работе";
   const flag = action("flag", "Важность: " + t.text, () => {
     t.high = !t.high; save(); render(t, ".flag");
+    if (t.high) list.querySelector(".flag:focus")?.closest(".task")?.classList.add("priority-flash");
   }, "flag");
   flag.setAttribute("aria-pressed",String(t.high));
   const edit = action("edit","Изменить: " + t.text,() => open(t,edit),"edit");
