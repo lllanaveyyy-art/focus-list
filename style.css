@@ -401,9 +401,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .focus-backgrounds button[data-background="peaks"] span{background-image:url("https://i.pinimg.com/736x/f9/2a/74/f92a74e95baecce3f1b67d5c976547ce.jpg")}
 :root[data-focus-background="fir"]{--focus-wallpaper:url("https://i.pinimg.com/736x/fe/c1/bf/fec1bfde1165f925e867a3674a0699bb.jpg");--focus-wallpaper-color:#98755d}
 .focus-backgrounds button[data-background="fir"] span{background-image:url("https://i.pinimg.com/736x/fe/c1/bf/fec1bfde1165f925e867a3674a0699bb.jpg")}
-/* Align the planner surfaces to the same clean outer grid. */
+/* Shared edges and equal card heights; keep most width for tasks. */
 .columns{padding:0;min-height:0;gap:19px;align-items:stretch}
-@media(min-width:851px){.columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:851px){.columns{grid-template-columns:minmax(0,1fr) minmax(240px,30%)}}
 @media(max-width:850px){.columns{grid-template-columns:minmax(0,1fr);gap:13px}}
 .focus-backgrounds button{min-width:0}
 .focus-backgrounds button span{width:100%;height:auto;aspect-ratio:16 / 10}
