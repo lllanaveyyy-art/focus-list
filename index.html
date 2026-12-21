@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f5f1"><meta name="description" content="Фокус — личный список задач без регистрации.">
+<link rel="stylesheet" href="./style.css"><title>Фокус — мои задачи</title>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<div class="workspace">
+<aside>
+<div class="brand"><span class="logo" aria-hidden="true">✳</span><div>Фокус <small>Личное пространство</small></div></div>
+<div class="nav-label">РАБОЧАЯ ОБЛАСТЬ</div>
+<nav aria-label="Фильтры задач">
+<button type="button" data-view="all" aria-pressed="true"><span aria-hidden="true">▤</span> Все задачи <b id="count-all">0</b></button>
+<button type="button" data-view="active" aria-pressed="false"><span aria-hidden="true">◷</span> В работе <b id="count-active">0</b></button>
+<button type="button" data-view="done" aria-pressed="false"><span aria-hidden="true">✓</span> Готово <b id="count-done">0</b></button>
+</nav>
+<p class="device"><i aria-hidden="true"></i> Хранится в этом браузере</p>
+</aside>
+<main>
+<header><div class="path">Рабочая область <span>/</span> Задачи</div><time id="date"></time></header>
+<section class="hero" aria-labelledby="main-title">
+  <div class="hero-copy"><div class="eyebrow"><span></span> ЛИЧНЫЙ ПЛАНЕР</div><h1 id="main-title">Мои задачи</h1><p>Запиши, что нужно сделать, и вычёркивай по одному.</p></div>
+  <svg class="hero-art" width="340" height="220" viewBox="0 0 340 220" fill="none" aria-hidden="true">
+  <circle cx="253" cy="109" r="90" stroke="#d4e996" opacity=".23"/><circle cx="253" cy="109" r="71" stroke="#d4e996" opacity=".3"/><circle cx="253" cy="109" r="51" stroke="#d4e996" opacity=".4"/>
+  <path d="M232 110l15 15 30-33" stroke="#d4e996" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M148 44v29m-14-14h28m143 103v22m-11-11h22" stroke="#d4e996" stroke-width="2" stroke-linecap="round"/>
+  <path d="M0 168c53 16 80-36 124-38 41-2 49 41 91 57 32 12 71 8 125-23" stroke="#d4e996" opacity=".25" stroke-dasharray="3 7"/>
+  </svg>
+</section>
+<section class="stats" aria-label="Сводка">
+<div class="stat"><span class="tag sand" aria-hidden="true">▤</span><div><small>Всего задач</small><strong id="total">0</strong></div></div>
+<div class="stat"><span class="tag lilac" aria-hidden="true">◷</span><div><small>В работе</small><strong id="active-total">0</strong></div></div>
+<div class="stat"><span class="tag lime" aria-hidden="true">✓</span><div><small>Выполнено</small><strong id="done-total">0</strong></div></div>
+</section>
+<section class="panel" aria-labelledby="list-title">
+<div class="section-head"><h2 id="list-title">Все задачи</h2><span id="counter" role="status"></span></div>
+<form id="task-form"><label class="sr" for="task-input">Новая задача</label><input id="task-input" placeholder="Что нужно сделать?" maxlength="160" required><button type="submit"><span aria-hidden="true">＋</span> Добавить</button></form>
+<p id="storage-warning" role="alert" hidden>Браузер не дал сохранить список. После перезагрузки изменения могут пропасть.</p>
+<ul id="tasks" aria-label="Список задач"></ul>
+<div id="empty"><span aria-hidden="true">✓</span><strong id="empty-title">Здесь пока пусто</strong><p id="empty-description"></p></div>
+</section>
+<footer>Фокус <span>·</span> Задачи сохраняются на этом устройстве.</footer>
+</main>
+</div>
+</body>
+</html>
