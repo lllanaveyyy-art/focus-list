@@ -1,7 +1,11 @@
 "use strict";
 
 const {createClerkClient} = require("@clerk/backend");
-const origin = "https://focus-list-rho.vercel.app";
+const allowedHosts = new Set([
+  "focus-list-rho.vercel.app",
+  "vfokuse.vercel.app",
+  "fokusy.vercel.app"
+]);
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const field = "focusPlannerTasksV1";
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -27,6 +31,9 @@ module.exports = async function tasksHandler(req,res) {
     res.setHeader("Allow","GET, PATCH");
     return res.status(405).json({error:"method_not_allowed"});
   }
+  const host = req.headers.host;
+  if (!allowedHosts.has(host)) return res.status(403).json({error:"unrecognized_site"});
+  const origin = "https://" + host;
   const authorization = req.headers.authorization;
   if (typeof authorization !== "string" || !/^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(authorization)) {
     return res.status(401).json({error:"sign_in_required"});
