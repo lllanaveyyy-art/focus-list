@@ -1,7 +1,8 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const key = "focus-list.tasks.v1";
+const guestKey = "focus-list.tasks.v1";
+let key = guestKey;
 const list = $("tasks");
 const query = $("query");
 const editor = $("editor");
@@ -180,3 +181,19 @@ $("demo").addEventListener("click",() => {
   ); save(); render(tasks[0],'input[type="checkbox"]'); notify("Примеры добавлены");
 });
 render();
+
+
+// Account identity comes from the active Clerk session, never from a typed address.
+document.addEventListener("focus:account", event => {
+  const userId = event.detail?.userId;
+  const nextKey = typeof userId === "string" && /^user_[A-Za-z0-9]+$/.test(userId)
+    ? guestKey + ".account." + userId : guestKey;
+  if (key === nextKey) return;
+  if (editor.open) editor.close();
+  hideToast();
+  key = nextKey;
+  tasks = load();
+  query.value = "";
+  view = "all";
+  render();
+});

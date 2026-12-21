@@ -8,6 +8,7 @@
 <title>Фокус · Мой планер</title>
 <link rel="stylesheet" href="./style.css">
 <script defer src="./app.js"></script>
+<script defer src="./account.js"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -19,6 +20,7 @@
 <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
 <symbol id="edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-4-4L5 15z"/></symbol>
 <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
 <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></symbol>
 </defs></svg>
 <div class="shell">
@@ -34,7 +36,7 @@
 <div class="local"><i></i><span>Личное пространство<small>Данные на этом устройстве</small></span></div>
 </aside>
 <main>
-<div class="top"><span>Пространство <b>›</b> <strong>Мой планер</strong></span><time id="date"></time></div>
+<div class="top"><span>Пространство <b>›</b> <strong>Мой планер</strong></span><div class="top-actions"><time id="date"></time><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
 <section class="hero">
 <div class="hero-copy"><span class="overline"><svg><use href="#spark"/></svg> ТВОЁ ПРОСТРАНСТВО</span><h1>Меньше шума.<br>Больше фокуса<span>.</span></h1><p>Собери все дела в одном месте и начни с важного.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
 <svg class="art" viewBox="0 0 480 300" fill="none" aria-hidden="true">
@@ -71,6 +73,20 @@
 <label class="priority-choice"><input id="priority" type="checkbox"> Важная задача</label>
 <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Отмена</button><button type="submit" class="primary" id="submit-task">Добавить задачу</button></div>
 </form></dialog>
+<dialog id="account" aria-labelledby="account-title">
+<div class="dialog-head"><div><span class="caption">ЛИЧНОЕ ПРОСТРАНСТВО</span><h2 id="account-title">Личный кабинет</h2></div><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>
+<div id="account-guest">
+<p class="account-copy">Войди по почте, чтобы открыть отдельный список задач в этом браузере.</p>
+<p id="account-status" class="account-status" role="status">Подключаем вход по почте…</p>
+<div class="account-actions"><button type="button" id="account-signin" class="primary" disabled>Войти по почте</button><button type="button" id="account-signup" class="secondary" disabled>Создать аккаунт</button></div>
+</div>
+<div id="account-member" hidden>
+<p class="account-copy">Ты вошёл как <strong id="account-email"></strong>.</p>
+<p class="account-copy">Задачи этого кабинета сохраняются на этом устройстве. Синхронизации между устройствами пока нет.</p>
+<div class="account-actions"><button type="button" id="account-profile" class="primary">Настройки профиля</button><button type="button" id="account-signout" class="secondary">Выйти</button></div>
+<p id="account-error" class="warn" role="alert" hidden></p>
+</div>
+</dialog>
 <div id="toast" class="toast" hidden><span id="message" role="status"></span><button id="undo" hidden>Вернуть</button><button id="dismiss" aria-label="Закрыть уведомление">×</button></div>
 </body>
 </html>
