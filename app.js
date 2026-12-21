@@ -5,6 +5,14 @@ const guestKey = "focus-list.tasks.v1";
 let key = guestKey;
 let accountId = null, accountBaseline = [];
 const list = $("tasks");
+const expandTasks = $("tasks-expand");
+const defaultTaskLimit = 10;
+let expandedTaskList = false, currentTaskListScope = null;
+expandTasks.addEventListener("click", () => {
+  expandedTaskList = !expandedTaskList;
+  render();
+  if (!expandedTaskList) expandTasks.scrollIntoView({block:"nearest"});
+});
 const query = $("query");
 const editor = $("editor");
 const taskDeleteEditor = $("task-delete-editor");
@@ -271,7 +279,17 @@ function render(focusTask, focusControl) {
   renderFolders();
   const found = visibleTasks();
   if (!found.length || browsingArchivedFolder()) {batchMode = false; selectedKeys.clear();}
-  list.replaceChildren(...found.map(row));
+  const taskListScope = JSON.stringify([selectedList,view]);
+  if (currentTaskListScope !== taskListScope) {
+    currentTaskListScope = taskListScope;
+    expandedTaskList = false;
+  }
+  const canCollapse = !archivingView && !batchMode && !query.value.trim() && found.length > defaultTaskLimit;
+  expandTasks.hidden = !canCollapse;
+  expandTasks.setAttribute("aria-expanded", String(canCollapse && expandedTaskList));
+  expandTasks.textContent = expandedTaskList ? "Свернуть" : "Открыть все";
+  const rendered = canCollapse && !expandedTaskList ? found.slice(0,defaultTaskLimit) : found;
+  list.replaceChildren(...rendered.map(row));
   updateSelection();
   summary();
   $("search-toggle").classList.toggle("has-query", Boolean(query.value.trim()));
@@ -288,7 +306,7 @@ function render(focusTask, focusControl) {
   $("empty-title").textContent = copy[0];
   $("empty-description").textContent = copy[1];
   if (focusTask && focusControl) {
-    const newRow = list.children[found.indexOf(focusTask)];
+    const newRow = list.children[rendered.indexOf(focusTask)];
     (newRow?.querySelector(focusControl) ?? $("filter-trigger")).focus();
   }
 }

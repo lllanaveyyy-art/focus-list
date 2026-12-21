@@ -766,3 +766,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  #welcome-panel .welcome-actions{margin-top:10px}
 }
 
+
+.tasks-expand{display:block;margin:12px auto 0;min-height:40px;padding:0 16px}
+.tasks-expand[hidden]{display:none}
