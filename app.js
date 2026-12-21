@@ -35,6 +35,7 @@ const pageNames = {all:"Все задачи", active:"В работе", done:"В
 const selectedKeys = new Set();
 let batchMode = false, openedTask = null, detailSequence = 0;
 const detailRenderers = new WeakMap();
+const descriptionDrafts = new Map();
 let ignoreRowClickUntil = 0;
 let reorderGesture = null;
 const taskByRow = new WeakMap();
@@ -193,6 +194,10 @@ function moveTaskInOrder(from,to) {
 function render(focusTask, focusControl) {
   cancelReorder();
   archivedFolderIds = new Set(listRecords().filter(t => t.archived).map(t => t.id));
+  if (descriptionDrafts.size) {
+    const present = new Set(tasks.map(taskKey));
+    for (const id of descriptionDrafts.keys()) if (!present.has(id)) descriptionDrafts.delete(id);
+  }
   if (selectedList && !listedFolders().some(t => t.id === selectedList)) selectedList = "";
   const archivingView = view === "archived";
   const manageFolder = !!selectedList && !archivingView;
@@ -270,17 +275,52 @@ function row(t) {
   const detail = document.createElement("div");
   detail.className = "task-details";
   detail.id = "task-detail-" + ++detailSequence;
-  if (t.description) {
-    const paragraph = document.createElement("p");
-    paragraph.textContent = t.description;
-    detail.append(paragraph);
-  } else if (!readOnly) {
-    const addDescription = document.createElement("button");
-    addDescription.type = "button";
-    addDescription.className = "task-detail-add";
-    addDescription.textContent = "Добавить описание";
-    addDescription.addEventListener("click", () => {open(t,select); $("task-description").focus();});
-    detail.append(addDescription);
+  const detailKey = taskKey(t);
+  if (readOnly) {
+    if (t.description) {
+      const paragraph = document.createElement("p"); paragraph.textContent = t.description; detail.append(paragraph);
+    }
+  } else {
+    const editDescription = document.createElement("button");
+    editDescription.type = "button";
+    editDescription.className = "task-detail-edit";
+    editDescription.textContent = t.description || "Добавить описание";
+    editDescription.title = t.description ? "Изменить описание" : "Добавить описание";
+    if (t.description) editDescription.setAttribute("aria-label", "Изменить описание. " + t.description);
+    else editDescription.classList.add("task-detail-add");
+    const editForm = document.createElement("form"); editForm.className = "task-description-form";
+    const field = document.createElement("textarea");
+    field.className = "task-description-input"; field.rows = 3; field.maxLength = 300;
+    field.setAttribute("aria-label", "Описание задачи");
+    const actions = document.createElement("div"); actions.className = "task-description-actions";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "secondary"; cancel.textContent = "Отмена";
+    const saveButton = document.createElement("button"); saveButton.type = "submit"; saveButton.className = "primary"; saveButton.textContent = "Сохранить";
+    actions.append(cancel,saveButton); editForm.append(field,actions);
+    function updateEditor() {
+      const draft = descriptionDrafts.get(detailKey);
+      editForm.hidden = draft === undefined; editDescription.hidden = draft !== undefined;
+      if (draft !== undefined && field.value !== draft) field.value = draft;
+    }
+    editDescription.addEventListener("click", () => {
+      descriptionDrafts.set(detailKey,t.description ?? ""); updateEditor(); field.focus();
+    });
+    field.addEventListener("input", () => descriptionDrafts.set(detailKey, field.value));
+    function cancelEdit() {descriptionDrafts.delete(detailKey); updateEditor(); editDescription.focus();}
+    cancel.addEventListener("click", cancelEdit);
+    editForm.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault(); event.stopPropagation(); cancelEdit();
+    });
+    editForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const description = field.value.trim();
+      if (description === (t.description ?? "")) return cancelEdit();
+      descriptionDrafts.delete(detailKey);
+      t.description = description || null;
+      save(); render(t, ".task-detail-edit"); notify("Описание сохранено");
+    });
+    updateEditor();
+    detail.append(editDescription,editForm);
   }
   const expandable = Boolean(t.description) || !readOnly;
   function paintDetail() {
@@ -765,7 +805,7 @@ function cancelReorder() {
   list.classList.remove("is-reordering");
 }
 function beginReorder(target,id,x,y,touch) {
-  if (browsingArchivedFolder() || reorderGesture || list.children.length < 2 || target.closest("button:not(.task-select),input,summary,a,select,.options")) return;
+  if (browsingArchivedFolder() || reorderGesture || list.children.length < 2 || target.closest("button:not(.task-select),input,textarea,summary,a,select,.options,.task-details")) return;
   const row = target.closest(".task");
   if (!row || row.parentElement !== list) return;
   const state = {id,x,y,row,touch,active:false};
@@ -853,6 +893,7 @@ document.addEventListener("focus:account", event => {
   hideToast();
   selectedKeys.clear();
   batchMode = false; openedTask = null;
+  descriptionDrafts.clear();
   accountId = nextId;
   key = accountId ? guestKey + ".account." + accountId : guestKey;
   $("sync-prompt").hidden = !!accountId;
