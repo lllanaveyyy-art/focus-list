@@ -7,10 +7,10 @@
 <meta name="description" content="Фокус — планер задач с приоритетами, поиском и личным кабинетом.">
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="stylesheet" href="./style.css?v=full-page-background">
+<link rel="stylesheet" href="./style.css?v=wallpaper-gallery">
 <script defer src="./task-sync.js?v=task-reorder"></script>
 <script defer src="./app.js?v=selected-stripe"></script>
-<script defer src="./account.js?v=full-page-background"></script>
+<script defer src="./account.js?v=wallpaper-gallery"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -129,9 +129,15 @@
 </div>
 <div class="account-actions focus-profile-actions"><button type="button" id="account-background" class="secondary" aria-expanded="false" aria-controls="background-panel">Изменить фон</button><button type="button" id="account-signout" class="secondary">Выйти</button></div>
 <div id="background-panel" class="focus-backgrounds" role="group" aria-label="Фон сайта" hidden>
-<button type="button" data-background="hills" aria-pressed="false"><span aria-hidden="true"></span>Холмы</button>
+<button type="button" data-background="wine" aria-pressed="false"><span aria-hidden="true"></span>Красные волны</button>
+<button type="button" data-background="amber" aria-pressed="false"><span aria-hidden="true"></span>Янтарь</button>
+<button type="button" data-background="silk" aria-pressed="false"><span aria-hidden="true"></span>Графит</button>
+<button type="button" data-background="city" aria-pressed="false"><span aria-hidden="true"></span>Город в тумане</button>
+<button type="button" data-background="peaks" aria-pressed="false"><span aria-hidden="true"></span>Розовые горы</button>
+<button type="button" data-background="fir" aria-pressed="false"><span aria-hidden="true"></span>Огни ёлки</button>
+<details class="old-wallpapers"><summary>Прежние фоны</summary><div><button type="button" data-background="hills" aria-pressed="false"><span aria-hidden="true"></span>Холмы</button>
 <button type="button" data-background="dusk" aria-pressed="false"><span aria-hidden="true"></span>Закат</button>
-<button type="button" data-background="forest" aria-pressed="false"><span aria-hidden="true"></span>Лес</button>
+<button type="button" data-background="forest" aria-pressed="false"><span aria-hidden="true"></span>Лес</button></div></details>
 </div>
 <p id="account-sync-status" class="account-status" role="status" hidden></p>
 <section id="avatar-crop" class="avatar-crop" aria-labelledby="avatar-crop-title" hidden>
