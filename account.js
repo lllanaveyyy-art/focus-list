@@ -4,7 +4,6 @@
   const get = id => document.getElementById(id);
   const dialog = get("account");
   const status = get("account-status");
-  const close = get("account-close");
   const signin = get("account-signin");
   const authPanel = document.createElement("div");
   const authForm = document.createElement("div");
@@ -13,7 +12,7 @@
   authSwitch.type = "button";
   authSwitch.className = "focus-auth-switch";
   const authStyle = document.createElement("style");
-  authStyle.textContent = "#account[data-auth] { padding: 18px clamp(17px, 5vw, 28px) 18px; width: min(424px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }\n#account[data-auth] .dialog-head {margin-bottom: 10px}\n#account .dialog-head .caption {display:none}\n#account[data-auth] #account-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n#account[data-auth] #account-close {width:34px;min-height:34px;border:1px solid #eee9f6;border-radius:10px;background:#f9f7fd;color:#584078}\n#account[data-auth] .cl-headerSubtitle:empty {display:none}\n#account[data-auth] .focus-auth-switch {display:block;margin:10px auto 0;padding:5px 9px;border:0;background:transparent;color:#5834b1;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}\n#account[data-auth] .dialog-head .focus-auth-switch { margin: 0 0 0 auto; padding: 5px 3px; text-align: right; white-space: nowrap }\n#account[data-auth] .focus-auth-switch:hover {text-decoration:underline}\n#account[data-auth] .focus-auth-switch:focus-visible {outline:2px solid #6840d9;outline-offset:2px;border-radius:4px}";
+  authStyle.textContent = "#account[data-auth] { padding: 18px clamp(17px, 5vw, 28px) 18px; width: min(424px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }\n#account[data-auth] .dialog-head {margin-bottom: 10px}\n#account .dialog-head .caption {display:none}\n#account[data-auth] #account-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n#account[data-auth] #account-close {width:34px;min-height:34px;border:1px solid #eee9f6;border-radius:10px;background:#f9f7fd;color:#584078}\n#account[data-auth] .cl-headerSubtitle:empty {display:none}\n#account[data-auth] .focus-auth-switch {display:block;margin:10px auto 0;padding:5px 9px;border:0;background:transparent;color:#5834b1;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}\n#account[data-auth] .focus-auth-switch:hover {text-decoration:underline}\n#account[data-auth] .focus-auth-switch:focus-visible {outline:2px solid #6840d9;outline-offset:2px;border-radius:4px}";
   document.head.append(authStyle);
   authPanel.append(authForm, authSwitch);
   get("account-guest").prepend(authPanel);
@@ -82,7 +81,7 @@
             alternativeMethods: {title:"Другой способ входа", blockButton__emailCode:"Отправить код на {{identifier}}"}
           },
           signUp: {
-            start: {title:"Создать аккаунт", subtitle:"", actionText:"Уже есть аккаунт?", actionLink:"Войти"},
+            start: {title:"Создать аккаунт", subtitle:"", actionText:"", actionLink:"Войти в аккаунт"},
             emailCode: {title:"Подтверди почту", subtitle:"", formTitle:"Код из письма", resendButton:"Отправить код ещё раз"}
           }
         },
@@ -93,7 +92,10 @@
       update();
       status.textContent = "";
       signin.disabled = false;
-      if (dialog.open && !(clerk.session && clerk.user)) openEmailForm();
+      if (!(clerk.session && clerk.user) && (dialog.open || location.hash === "#focus-sign-in")) {
+        if (!dialog.open) dialog.showModal();
+        openEmailForm();
+      }
     } catch {
       status.textContent = "Не удалось подключить вход. Попробуй обновить страницу. Планер работает без аккаунта.";
     }
@@ -119,7 +121,8 @@
         cardBox: {width: "100%", maxWidth: "none", boxShadow: "none", border: "none", background: "transparent", borderRadius: "0"},
         card: {width: "100%", padding: "4px 0 12px", boxShadow: "none", border: "none", background: "transparent", borderRadius: "0"},
         headerTitle: {fontSize: "1.48rem", letterSpacing: "-.035em", color: "#211536"},
-        footerAction: {display: "none"},
+        footerAction: mode === "register" ? {padding: "8px 0 10px"} : {display: "none"},
+        footerActionLink: {fontWeight: "700", color: "#5834b1"},
         footer: {background: "transparent", border: "none", boxShadow: "none"},
         socialButtonsBlockButton: {minHeight: "42px", borderRadius: "10px"},
         formFieldInput: {minHeight: "42px", borderRadius: "10px"},
@@ -129,13 +132,22 @@
       signUpFallbackRedirectUrl: location.origin + "/"
     };
     formKind = mode;
-    authSwitch.textContent = mode === "register" ? "Войти в аккаунт" : "Зарегистрироваться";
-    if (mode === "register") close.before(authSwitch);
-    if (mode === "register") clerk.mountSignUp(authForm, props);
+    authSwitch.textContent = "Зарегистрироваться";
+    authSwitch.hidden = mode === "register";
+    if (mode === "register") clerk.mountSignUp(authForm, {...props, signInUrl: location.origin + "/#focus-sign-in"});
     else clerk.mountSignIn(authForm, {...props, withSignUp:true});
   }
 
-  authSwitch.addEventListener("click", () => openEmailForm(formKind === "register" ? "login" : "register"));
+  authSwitch.addEventListener("click", () => openEmailForm("register"));
+  authForm.addEventListener("click", event => {
+    const link = event.target.closest?.("a[href]");
+    if (formKind !== "register" || !link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const destination = new URL(link.href);
+    if (destination.origin !== location.origin || destination.hash !== "#focus-sign-in") return;
+    event.preventDefault();
+    event.stopPropagation();
+    openEmailForm();
+  }, true);
   get("account-open").addEventListener("click", () => {
     if (clerk && !(clerk.session && clerk.user)) openEmailForm();
     dialog.showModal();
