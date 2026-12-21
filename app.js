@@ -48,7 +48,7 @@ const listedFolders = () => listRecords().filter(t => !!t.archived === (view ===
 const activeLists = () => listRecords().filter(t => !t.archived);
 const browsingArchivedFolder = () => view === "archived" && archivedFolderIds.has(selectedList);
 const taskKey = task => task.id ?? task;
-let view = location.hash === "#archive" ? "archived" : "all", edited = null, anchor = null, removed = null, toastTimer;
+let view = "all", archiveFolder = "", edited = null, anchor = null, removed = null, toastTimer;
 
 editor.setAttribute("aria-labelledby","editor-title");
 
@@ -197,7 +197,7 @@ function render(focusTask, focusControl) {
   const archivingView = view === "archived";
   const manageFolder = !!selectedList && !archivingView;
   const restoreFolder = browsingArchivedFolder();
-  $("archive").hidden = !archivingView;
+
   $("task-list").setAttribute("aria-label", archivingView ? "Архив" : "Задачи");
   $("folder-tabs").setAttribute("aria-label", archivingView ? "Архивные папки" : "Папки задач");
   $("filter-options").hidden = archivingView;
@@ -218,6 +218,7 @@ function render(focusTask, focusControl) {
   list.replaceChildren(...found.map(row));
   updateSelection();
   summary();
+  renderArchive();
   $("empty").hidden = found.length > 0 || (archivingView && !selectedList && archivedFolderIds.size > 0);
   $("list-add").hidden = view === "archived";
   $("demo").hidden = tasks.length > 0 || view !== "all" || !!query.value.trim();
@@ -605,24 +606,80 @@ $("list-form").addEventListener("submit", event => {
 input.addEventListener("input",() => input.setCustomValidity(""));
 query.addEventListener("input",() => render());
 function enterArchive() {
-  if (view !== "archived") { selectedList = ""; selectedKeys.clear(); query.value = ""; }
-  view = "archived"; $("filter-options").open = false; render();
+  $("filter-options").open = false;
+  const section = $("archive");
+  section.open = true; renderArchive();
+  section.scrollIntoView({block:"start"});
+  section.querySelector("summary").focus({preventScroll:true});
 }
-function leaveArchive() {
-  if (view !== "archived") return;
-  view = "all"; selectedList = ""; selectedKeys.clear(); query.value = ""; render();
+$("archive-nav").addEventListener("click", event => {
+  event.preventDefault();
+  enterArchive();
+});
+window.addEventListener("hashchange", () => { if (location.hash === "#archive") enterArchive(); });
+function renderArchive() {
+  const section = $("archive");
+  if (!section.open) return;
+  const folders = listRecords().filter(t => t.archived);
+  if (archiveFolder && !folders.some(t => t.id === archiveFolder)) archiveFolder = "";
+  const tabList = $("archive-tabs");
+  const tabs = [["","Все"],...folders.map(t => [t.id,t.text])];
+  tabList.replaceChildren(...tabs.map(([id,name]) => {
+    const tab = document.createElement("button"); tab.type = "button"; tab.textContent = name;
+    tab.dataset.archiveFolder = id;
+    tab.setAttribute("aria-pressed", String(id === archiveFolder));
+    tab.addEventListener("click", () => {
+      archiveFolder = id; renderArchive();
+      [...tabList.children].find(item => item.dataset.archiveFolder === id)?.focus();
+    });
+    return tab;
+  }));
+  $("archive-restore-folder").hidden = !archiveFolder;
+  const entries = tasks.filter(t => t.kind !== "list" && (archiveFolder ? t.listId === archiveFolder :
+    t.archived && !archivedFolderIds.has(t.listId))).sort(compareTasks);
+  $("archive-empty").hidden = !!entries.length;
+  $("archive-empty").textContent = archiveFolder ? "В этой папке нет задач." : folders.length ?
+    "Выбери папку, чтобы посмотреть её задачи." : "Пока здесь ничего нет.";
+  $("archive-tasks").replaceChildren(...entries.map(task => {
+    const li = document.createElement("li"); li.className = "task archived" + (task.done ? " done" : "");
+    const label = document.createElement("span"); label.className = "task-select"; label.textContent = task.text;
+    if (task.description) {
+      const disclosure = document.createElement("details"); disclosure.className = "archive-task-details";
+      const title = document.createElement("summary"); title.textContent = task.text;
+      const note = document.createElement("p"); note.textContent = task.description;
+      disclosure.append(title,note); li.append(disclosure);
+    } else li.append(label);
+    if (!archiveFolder) {
+      const options = document.createElement("details"); options.className = "options row-options";
+      const more = document.createElement("summary"); more.setAttribute("aria-label","Действия с задачей: " + task.text); more.append(icon("more"));
+      const panel = document.createElement("div"); panel.className = "option-panel";
+      const restore = action("restore-task","Вернуть из архива: " + task.text, () => {
+        delete task.archived; save(); render(); notify("Задача возвращена из архива");
+      });
+      const move = action("grid","Переместить в папку: " + task.text, () => {options.open = false; openMove([task],more);});
+      const del = action("trash","Удалить: " + task.text, () => {
+        const index = tasks.indexOf(task); if (index < 0) return;
+        tasks.splice(index,1); save(); render(); notify("Задача удалена",{task,index});
+      });
+      for (const [button,caption] of [[restore,"Вернуть из архива"],[move,"Переместить в папку"],[del,"Удалить"]]) {
+        const text = document.createElement("span"); text.textContent = caption; button.append(text); panel.append(button);
+      }
+      options.append(more,panel); li.append(options);
+    }
+    return li;
+  }));
 }
-$("archive-nav").addEventListener("click", enterArchive);
-document.querySelector('.section-nav a[href="#task-list"]').addEventListener("click", leaveArchive);
-window.addEventListener("hashchange", () => {
-  if (location.hash === "#archive") enterArchive();
-  else if (location.hash === "#task-list") leaveArchive();
+$("archive").addEventListener("toggle", renderArchive);
+$("archive-restore-folder").addEventListener("click", () => {
+  const folder = listRecords().find(t => t.id === archiveFolder && t.archived);
+  if (!folder) return;
+  delete folder.archived; archiveFolder = "";
+  save(); render(); $("archive-tabs").firstElementChild?.focus();
+  notify("Папка и её задачи восстановлены");
 });
 buttons.forEach(b => b.addEventListener("click",() => {
   if (b.dataset.view === "archived") {
     enterArchive();
-    location.hash = "archive";
-    $("task-list").focus({preventScroll:true});
     return;
   }
   if (view !== b.dataset.view) selectedKeys.clear();
@@ -637,16 +694,17 @@ $("demo").addEventListener("click",() => {
   ); save(); render(tasks[0],".task-select"); notify("Примеры добавлены");
 });
 const folderNav = $("folder-tabs");
-folderNav.addEventListener("wheel", event => {
+function wheels(nav) { nav.addEventListener("wheel", event => {
   // Leave horizontal trackpad gestures, Shift-wheel and zoom to the browser.
   if (event.defaultPrevented || !event.cancelable || event.deltaX || !event.deltaY || event.shiftKey || event.ctrlKey || event.metaKey) return;
-  const max = folderNav.scrollWidth - folderNav.clientWidth;
-  const left = folderNav.scrollLeft;
+  const max = nav.scrollWidth - nav.clientWidth;
+  const left = nav.scrollLeft;
   if (max <= 1 || (event.deltaY < 0 ? left <= 0.5 : left >= max - 0.5)) return;
-  const unit = event.deltaMode === 1 ? 22 : event.deltaMode === 2 ? folderNav.clientWidth : 1;
-  folderNav.scrollLeft = Math.max(0, Math.min(max, left + event.deltaY * unit));
-  if (folderNav.scrollLeft !== left) event.preventDefault();
-}, {passive:false});
+  const unit = event.deltaMode === 1 ? 22 : event.deltaMode === 2 ? nav.clientWidth : 1;
+  nav.scrollLeft = Math.max(0, Math.min(max, left + event.deltaY * unit));
+  if (nav.scrollLeft !== left) event.preventDefault();
+}, {passive:false}); }
+wheels(folderNav); wheels($("archive-tabs"));
 let folderSignature;
 function renderFolders() {
   const entries = [["","Все"], ...listedFolders()
@@ -760,7 +818,7 @@ for (const surface of [$("tasks"),$("empty")]) {
 }
 
 render();
-
+if (location.hash === "#archive") enterArchive();
 
 // Use the active Clerk identity; never carry a list between accounts.
 document.addEventListener("focus:account", event => {
@@ -782,7 +840,7 @@ document.addEventListener("focus:account", event => {
   $("guest-storage").hidden = !!accountId;
   $("storage-warning").hidden = true;
   query.value = "";
-  view = location.hash === "#archive" ? "archived" : "all";
+  view = "all"; archiveFolder = "";
   accountBaseline = [];
   if (!accountId) {
     FocusSync.setAccount(null);

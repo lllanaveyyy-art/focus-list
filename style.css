@@ -549,3 +549,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 [data-focus-theme=dark] #task-description{background:var(--field,#2f3036)}
 .description-optional{color:var(--muted);font-weight:400}
 #selection-mode[aria-pressed="true"]{background:var(--lav);color:var(--ink)}
+
+.task-column{min-width:0}
+.archive-board{margin-top:12px;scroll-margin-top:100px}
+.archive-board>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--ink);font-weight:700;min-height:34px}
+.archive-board>summary::-webkit-details-marker{display:none}
+.archive-board>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.archive-caret{margin-inline-start:auto;color:var(--muted)}
+.archive-board[open] .archive-caret{transform:rotate(180deg)}
+.archive-body{padding-top:9px}
+#archive-tabs{scrollbar-width:none}
+#archive-tabs::-webkit-scrollbar{display:none}
+#archive-tabs button{border-radius:9px}
+#archive-tabs button[aria-pressed=true]{background:#ebe9ee;color:#332d3c;box-shadow:inset 0 0 0 1px #d9d5df}
+#archive-tabs button[aria-pressed=true]::after{content:none}
+[data-focus-theme=dark] #archive-tabs button[aria-pressed=true]{background:#454650;color:#f5f5f7;box-shadow:inset 0 0 0 1px #60616d}
+#archive-tasks{margin:6px 0 0;padding:0;list-style:none}
+.archive-task-details{flex:1;min-width:0;padding:4px 8px;font-size:14px}
+.archive-task-details p{white-space:pre-wrap;overflow-wrap:anywhere}
