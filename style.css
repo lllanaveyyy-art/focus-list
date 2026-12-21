@@ -112,3 +112,12 @@ dialog::backdrop{background:#21153680}
 .account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 button:disabled{cursor:default;opacity:.55}
 @media(max-width:480px){.top-actions{gap:5px} .top-actions time{display:none}}
+
+/* Focus mark and visible task importance. */
+.brand-icon{background:linear-gradient(145deg,#8e63f5 0%,#653bd4 49%,#412394 100%);border:1px solid #a584fe;box-shadow:0 5px 14px #5131a54d,inset 0 1px 2px #ffffff45}
+.brand-icon svg{width:25px;height:25px;fill:none;overflow:visible}
+.task.important{background:linear-gradient(90deg,#fff0d7 0%,#fff9ef 59%,#fff 100%);border-top-color:transparent;border-radius:10px;box-shadow:inset 3px 0 #efab51;padding-left:8px;padding-right:2px;margin-block:3px}
+.task .flag[aria-pressed=true]{background:#ffe4bd;color:#924300;box-shadow:inset 0 0 0 1px #f0ba76}
+.task .flag[aria-pressed=true] svg{fill:#f5a947}
+.task .flag[aria-pressed=true]:hover{background:#ffd99d}
+@media(prefers-reduced-motion:no-preference){.task.priority-flash{animation:important-glow .42s ease-out}@keyframes important-glow{from{box-shadow:inset 3px 0 #d57420,inset 0 0 0 48px #ffc77a70}to{box-shadow:inset 3px 0 #efab51,inset 0 0 0 48px #ffc77a00}}}
