@@ -255,3 +255,34 @@ main{padding-top:14px;padding-bottom:49px}
 .lists-bar{gap:6px}
 .selection-bar .select-all-wrap{margin:0;padding:0 4px;min-height:34px}
 @media(max-width:420px){.options summary{width:32px}}
+
+.shell{display:block}
+main{max-width:1280px}
+.list-tools{flex-basis:235px}
+.filter-options>summary{width:40px;height:40px;border:1px solid var(--line);background:#fff}
+.filter-options>summary.filter-active{color:#5128ab;background:#eee6ff;border-color:#d5c2f7}
+.filter-options>summary svg{fill:none;stroke-width:2;stroke-linecap:round}
+.filter-panel{width:min(243px,calc(100vw - 70px));right:-34px;padding:6px}
+.view-options{display:grid;grid-template-columns:1fr;gap:2px}
+.view-options button{display:flex;justify-content:flex-start}
+.view-options b{margin-left:auto}
+.filter-panel .sub-lists{border-top:1px solid var(--line);padding-top:3px;margin-top:3px}
+.filter-panel .sub-lists>summary{display:list-item;width:auto;height:auto;list-style:revert;padding:7px 8px;font-size:13px;font-weight:700}
+.filter-panel .lists-bar{border:0;margin:3px 0 0;padding:2px;gap:4px}
+.filter-panel .lists-bar>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.filter-panel .lists-bar select{width:130px}
+.list-scope{margin-top:8px;border:1px solid #ded0f4;border-radius:999px;background:#f4efff;color:#502b9a;padding:4px 9px;font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-options>summary{width:auto;display:flex;gap:4px;padding-inline:6px;font-size:12px;font-weight:700}
+.bulk-options .option-panel button{white-space:nowrap}
+#move-form label{display:block;margin:12px 0 5px}
+#move-picker{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+@media(max-width:580px){
+  .page-header{grid-template-columns:auto minmax(0,1fr) auto}
+  .section-nav{grid-column:2;grid-row:1;justify-content:center}
+  .page-header .top-actions{grid-column:3;grid-row:1}
+  .section-nav a{flex:0 1 auto;font-size:clamp(10px,2.9vw,13px);gap:3px}
+  .section-nav svg{display:none}
+  #task-list,#progress{scroll-margin-top:78px}
+  .list-tools{flex-basis:57%}
+}
+@media(max-width:370px){.list-tools .search svg{display:none}.filter-options>summary{width:34px}}

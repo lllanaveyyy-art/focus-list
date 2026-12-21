@@ -124,7 +124,9 @@ function updateSelection() {
   $("selection-count").textContent = selectedKeys.size ? "Выбрано: " + selectedKeys.size : "";
   $("selection-archive").setAttribute("aria-label", view === "archived" ? "Вернуть выбранные из архива" : "Добавить выбранные в архив");
   $("selection-archive").querySelector("use").setAttribute("href", view === "archived" ? "#restore-task" : "#archive-box");
-  $("selection-archive").title = view === "archived" ? "Вернуть из архива" : "Добавить в архив";
+  $("selection-archive").querySelector("span").textContent = view === "archived" ? "Вернуть из архива" : "В архив";
+  $("selection-important").hidden = batch.every(t => t.high);
+  $("selection-unimportant").hidden = batch.every(t => !t.high);
 }
 function fillListPicker(picker, empty, value) {
   const values = [["",empty], ...listRecords().map(t => [t.id,t.text])];
@@ -139,6 +141,11 @@ function fillListPicker(picker, empty, value) {
 function render(focusTask, focusControl) {
   if (selectedList && !listRecords().some(t => t.id === selectedList)) selectedList = "";
   fillListPicker($("list-picker"), "Все списки", selectedList);
+  const scope = listRecords().find(t => t.id === selectedList);
+  $("clear-list-filter").hidden = !scope;
+  $("clear-list-filter").textContent = scope ? scope.text + "  ×" : "";
+  $("clear-list-filter").setAttribute("aria-label","Показать задачи из всех списков");
+  $("filter-trigger").classList.toggle("filter-active", Boolean(scope) || view !== "all");
   $("rename-list").hidden = !selectedList;
   $("remove-list").hidden = !selectedList;
   const found = tasks.filter(matches).sort((a, b) => Number(b.high) - Number(a.high));
@@ -158,7 +165,7 @@ function render(focusTask, focusControl) {
   $("empty-description").textContent = copy[1];
   if (focusTask && focusControl) {
     const newRow = list.children[found.indexOf(focusTask)];
-    (newRow?.querySelector(focusControl) ?? buttons.find(b => b.dataset.view === view)).focus();
+    (newRow?.querySelector(focusControl) ?? $("filter-trigger")).focus();
   }
 }
 
@@ -210,7 +217,7 @@ function row(t) {
     const neighbor = tasks.slice(i+1).find(matches) ?? tasks.slice(0,i).reverse().find(matches);
     selectedKeys.delete(taskKey(t));
     tasks.splice(i,1); save(); render(neighbor,".row-options summary");
-    if (!neighbor) buttons.find(b => b.dataset.view === view)?.focus();
+    if (!neighbor) $("filter-trigger").focus();
     notify("Задача удалена", {task:t,index:i});
   },"delete");
   check.addEventListener("change", () => {
@@ -235,8 +242,8 @@ function row(t) {
       selectedKeys.delete(taskKey(t));
       if (wasArchived) delete t.archived; else t.archived = true;
       save();
-      render(next, ".archive-task");
-      if (!next) buttons.find(b => b.dataset.view === view)?.focus();
+      render(next, ".row-options summary");
+      if (!next) $("filter-trigger").focus();
       notify(wasArchived ? "Задача возвращена из архива" : "Задача добавлена в архив");
     }, "archive-task");
   meta.append(tag);
@@ -249,7 +256,10 @@ function row(t) {
   more.append(icon("more"));
   const panel = document.createElement("div");
   panel.className = "option-panel";
-  for (const [btn,title] of (t.archived ? [[del,"Удалить"]] : [[flag,t.high ? "Убрать важность" : "Отметить важной"],[edit,"Изменить"],[del,"Удалить"]])) {
+  const move = action("grid","Переместить в список: " + t.text,() => openMove([t],more),"move-task");
+  const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[move,"Переместить в список"],[del,"Удалить"]] :
+    [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в список"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
+  for (const [btn,title] of actions) {
     const name = document.createElement("span");
     name.textContent = title;
     btn.append(name);
@@ -257,7 +267,7 @@ function row(t) {
     panel.append(btn);
   }
   options.append(more,panel);
-  meta.append(archive,options);
+  meta.append(options);
   li.append(label,meta);
   return li;
 }
@@ -291,9 +301,10 @@ $("undo").addEventListener("click", () => {
   notify(entries.length === 1 ? "Задача возвращена" : "Задачи возвращены");
 });
 function finishBulk() {
+  $("bulk-options").open = false;
   selectedKeys.clear();
   render();
-  const focus = list.querySelector('input[type="checkbox"]') ?? buttons.find(b => b.dataset.view === view);
+  const focus = list.querySelector('input[type="checkbox"]') ?? $("filter-trigger");
   focus?.focus();
 }
 $("select-all").addEventListener("change", () => {
@@ -302,6 +313,39 @@ $("select-all").addEventListener("change", () => {
   render();
 });
 $("selection-clear").addEventListener("click", finishBulk);
+const chosenTasks = () => tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
+for (const [button,value] of [["selection-important",true],["selection-unimportant",false]]) {
+  $(button).addEventListener("click", () => {
+    const batch = chosenTasks();
+    if (!batch.length) return;
+    batch.forEach(t => { t.high = value; });
+    save(); finishBulk();
+    notify((value ? "Отмечено важными: " : "Важность снята: ") + batch.length);
+  });
+}
+const moveEditor = $("move-editor");
+let moving = [], moveAnchor;
+function openMove(batch, trigger) {
+  if (!batch.length) return;
+  moving = batch.map(taskKey);
+  moveAnchor = trigger;
+  $("bulk-options").open = false;
+  fillListPicker($("move-picker"), "Без списка", batch.every(t => t.listId === batch[0].listId) ? batch[0].listId ?? "" : "");
+  moveEditor.showModal();
+}
+$("selection-move").addEventListener("click", () => openMove(chosenTasks(),$("bulk-options").querySelector("summary")));
+$("cancel-move").addEventListener("click", () => moveEditor.close());
+moveEditor.addEventListener("close", () => { if (moveAnchor?.isConnected) moveAnchor.focus(); moving = []; });
+$("move-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const dest = $("move-picker").value;
+  if (dest && !listRecords().some(t => t.id === dest)) return moveEditor.close();
+  const moved = tasks.filter(t => moving.includes(taskKey(t)) && t.kind !== "list");
+  if (!moved.length) return moveEditor.close();
+  moved.forEach(t => { t.listId = dest || null; });
+  save(); moveEditor.close(); finishBulk();
+  notify("Перемещено задач: " + moved.length);
+});
 $("selection-delete").addEventListener("click", () => {
   const entries = tasks.map((task,index) => ({task,index}))
     .filter(({task}) => matches(task) && selectedKeys.has(taskKey(task)));
@@ -369,7 +413,7 @@ function openListEditor(record) {
 document.addEventListener("click", event => {
   const current = event.target.closest?.("details.options");
   document.querySelectorAll("details.options[open]").forEach(option => {
-    if (option !== current) option.open = false;
+    if (option !== current && !option.contains(event.target)) option.open = false;
   });
 });
 document.addEventListener("keydown", event => {
@@ -379,6 +423,10 @@ document.addEventListener("keydown", event => {
   current.open = false;
   current.querySelector("summary")?.focus();
   event.preventDefault();
+});
+$("clear-list-filter").addEventListener("click", () => {
+  selectedList = ""; selectedKeys.clear(); query.value = ""; view = "all";
+  render(); $("filter-trigger").focus();
 });
 $("list-picker").addEventListener("change", () => {
   selectedList = $("list-picker").value;
@@ -431,7 +479,7 @@ input.addEventListener("input",() => input.setCustomValidity(""));
 query.addEventListener("input",() => render());
 buttons.forEach(b => b.addEventListener("click",() => {
   if (view !== b.dataset.view) selectedKeys.clear();
-  view = b.dataset.view; render();
+  view = b.dataset.view; $("filter-options").open = false; render(); $("filter-trigger").focus();
 }));
 $("demo").addEventListener("click",() => {
   if (tasks.length) return;
@@ -461,6 +509,7 @@ document.addEventListener("focus:account", event => {
   if (editor.open) editor.close();
   if (listEditor.open) listEditor.close();
   if (deleteListEditor.open) deleteListEditor.close();
+  if (moveEditor.open) moveEditor.close();
   $("list-options").open = false;
   selectedList = "";
   hideToast();
@@ -480,7 +529,7 @@ document.addEventListener("focus:account", event => {
     tasks = [];
     const reservation = reserveGuest(nextId);
     FocusSync.setAccount(nextId,getToken,load(), next => {
-      if (editor.open || JSON.stringify(next) === JSON.stringify(tasks)) return;
+      if (editor.open || moveEditor.open || JSON.stringify(next) === JSON.stringify(tasks)) return;
       tasks = next;
       accountBaseline = next.map(t => ({...t}));
       render();
