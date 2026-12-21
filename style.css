@@ -636,3 +636,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .task-toolbar :is(.list-add,.filter-options>summary,.folder-options>summary){box-sizing:border-box;width:34px;min-height:38px}
   .task-toolbar #folder-tabs button{padding-inline:9px}
 }
+
+/* Leave breathing room below the last panel on desktop. */
+@media(min-width:851px){main{padding-bottom:24px}}
