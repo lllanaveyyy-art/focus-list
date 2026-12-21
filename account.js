@@ -48,8 +48,25 @@
   let profileId = null;
   let pendingStyle = null;
 
+  function isBackground(value) {
+    return backgrounds.some(button => button.dataset.background === value);
+  }
+
+  function readBackground(id) {
+    if (!id) return null;
+    try {
+      const record = JSON.parse(localStorage.getItem("focus.wallpaper." + id));
+      return isBackground(record?.value) ? record : null;
+    } catch { return null; }
+  }
+
+  function rememberBackground(id, value, pending) {
+    try { localStorage.setItem("focus.wallpaper." + id, JSON.stringify({value, pending})); }
+    catch { /* Cloud save still works if local storage is unavailable. */ }
+  }
+
   function setBackground(value) {
-    const selected = backgrounds.some(button => button.dataset.background === value) ? value : "hills";
+    const selected = isBackground(value) ? value : "hills";
     document.documentElement.dataset.focusBackground = selected;
     for (const button of backgrounds) {
       button.setAttribute("aria-pressed", String(button.dataset.background === selected));
@@ -74,14 +91,24 @@
     get("account-name").textContent = user?.fullName?.trim() || name || "";
     get("account-email").textContent = user?.primaryEmailAddress?.emailAddress ?? "";
     photoButton.textContent = image ? "Изменить фото" : "Добавить фото";
-    if (profileId !== (user?.id ?? null)) {
+    const changedUser = profileId !== (user?.id ?? null);
+    if (changedUser) {
       profileId = user?.id ?? null;
       pendingStyle = null;
       resetCrop();
       toggleBackground(false);
       get("account-error").hidden = true;
     }
-    setBackground(pendingStyle?.value ?? user?.unsafeMetadata?.focusBackground);
+    const saved = readBackground(user?.id);
+    const cloud = user?.unsafeMetadata?.focusBackground;
+    const selected = pendingStyle?.value ?? (saved?.pending ? saved.value : null)
+      ?? (isBackground(cloud) ? cloud : saved?.value);
+    setBackground(selected);
+    if (!pendingStyle && saved?.pending && saved.value === cloud) {
+      rememberBackground(user.id, cloud, false);
+    } else if (changedUser && saved?.pending) {
+      void saveBackground(user, saved.value);
+    }
   }
 
   function toggleBackground(open) {
@@ -95,26 +122,33 @@
     el.hidden = !text;
   }
   picker.addEventListener("click", () => toggleBackground(get("background-panel").hidden));
-  for (const button of backgrounds) button.addEventListener("click", async () => {
-    const user = clerk?.session && clerk.user;
+  async function saveBackground(user, value) {
     if (!user || pendingStyle) return;
-    const value = button.dataset.background;
-    if (document.documentElement.dataset.focusBackground === value) return;
     const action = {value};
     pendingStyle = action;
+    rememberBackground(user.id, value, true);
     profileError("");
     setBackground(value);
     try {
       const updated = typeof user.updateMetadata === "function"
-        ? await user.updateMetadata({unsafeMetadata: {focusBackground:value}})
+        ? await user.updateMetadata({unsafeMetadata: {...user.unsafeMetadata, focusBackground:value}})
         : await user.update({unsafeMetadata:{...user.unsafeMetadata, focusBackground:value}});
-      if (pendingStyle === action) setBackground(updated?.unsafeMetadata?.focusBackground ?? value);
-    } catch {
-      if (pendingStyle === action) {
-        setBackground(user.unsafeMetadata?.focusBackground);
-        profileError("Не удалось сохранить фон. Попробуй ещё раз.");
+      if (pendingStyle !== action) return;
+      if (updated?.unsafeMetadata?.focusBackground !== value && user.unsafeMetadata?.focusBackground !== value) {
+        throw new Error("Wallpaper save not confirmed");
       }
+      rememberBackground(user.id, value, false);
+    } catch {
+      if (pendingStyle === action) profileError("Фон сохранён в этом браузере. Нажми на него ещё раз, чтобы синхронизировать.");
     } finally { if (pendingStyle === action) pendingStyle = null; }
+  }
+
+  for (const button of backgrounds) button.addEventListener("click", () => {
+    const user = clerk?.session && clerk.user;
+    const value = button.dataset.background;
+    if (!user || (user.unsafeMetadata?.focusBackground === value && !readBackground(user.id)?.pending
+      && document.documentElement.dataset.focusBackground === value)) return;
+    void saveBackground(user, value);
   });
   get("account-trigger-photo").addEventListener("error", () => {
     get("account-trigger-photo").hidden = true;

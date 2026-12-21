@@ -155,16 +155,16 @@ main{padding-top:14px;padding-bottom:49px}
 }
 
 /* Sticky navigation and an illustrated backdrop for the task panels. */
-.shell{background:linear-gradient(145deg,#fbf9ff,#f6f1ff 65%,#f4f8ed)}
+.shell{background:transparent}
 .page-header{position:sticky;top:0;z-index:3;border-bottom-color:#7057920f;background:#fffefbf5;box-shadow:0 4px 14px #32224e0a;backdrop-filter:blur(12px)}
 .page-header .brand{width:auto;min-height:52px;margin:8px 10px 8px 14px;padding:5px 10px}
-.columns{padding:19px 19px 27px;min-height:408px;border:1px solid #dfd4ee;border-radius:26px;background:#e9e1f6 url("./planner-landscape.svg") center bottom / cover no-repeat;align-content:start}
+.columns{padding:19px 19px 27px;min-height:408px;align-content:start}
 .columns .board,.columns .metrics{background:#ffffffeb;border-color:#e6deed;box-shadow:0 3px 16px #46315d12}
 .columns .dial>div{background:#fff}
 @media(max-width:1000px){.page-header .brand{margin-inline:7px}}
 @media(max-width:850px){.page-header .brand{margin:0;min-height:44px;padding:4px 7px}.page-header .top{gap:6px}}
 @media(max-width:640px){
-.columns{padding:10px 10px 22px;min-height:0;border-radius:21px;background-position:62% bottom}
+.columns{padding:10px 10px 22px;min-height:0}
 .columns .metrics h2{grid-row:1}.columns .metrics dl{grid-row:2}.columns .dial{grid-row:1 / 3}
 }
 @media(max-width:480px){.brand-name{display:block}.brand-name small{display:none}.local{padding-block:8px}}
@@ -358,10 +358,11 @@ body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area
 .focus-backgrounds button span{height:34px;border-radius:5px;background:#e9e1f6 url("./planner-landscape.svg") center / cover}
 [data-background="dusk"] span{background-image:url("./planner-dusk.svg")!important}
 [data-background="forest"] span{background-image:url("./planner-forest.svg")!important}
-:root[data-focus-background="dusk"]{background:#f5eaf2 url("./planner-dusk.svg") center / cover fixed no-repeat}
-:root[data-focus-background="forest"]{background:#e7f1ed url("./planner-forest.svg") center / cover fixed no-repeat}
-:root[data-focus-background="dusk"] .columns{background-image:url("./planner-dusk.svg")}
-:root[data-focus-background="forest"] .columns{background-image:url("./planner-forest.svg")}
+:root{--focus-wallpaper:url("./planner-landscape.svg");--focus-wallpaper-color:#ece6fa}
+:root[data-focus-background="dusk"]{--focus-wallpaper:url("./planner-dusk.svg");--focus-wallpaper-color:#f5eaf2}
+:root[data-focus-background="forest"]{--focus-wallpaper:url("./planner-forest.svg");--focus-wallpaper-color:#e7f1ed}
+body{isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--focus-wallpaper-color) var(--focus-wallpaper) center / cover no-repeat}
 
 /* Selection is independent from the task's status. No layout movement. */
 .task.selected{position:relative;outline-color:#7145be;outline-width:1px}
