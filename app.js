@@ -48,7 +48,8 @@ function summary() {
   const pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
   const counts = {"count-all":tasks.length, total:tasks.length,
     "count-active":tasks.length-done, "active-total":tasks.length-done,
-    "count-done":done, "done-total":done, "count-high":high};
+    "count-done":done, "done-total":done, "count-high":high,
+    "plan-active":tasks.length-done, "plan-high":high};
   Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
   $("percent").textContent = pct + "%";
   $("dial").style.setProperty("--progress", pct + "%");
@@ -160,7 +161,28 @@ $("undo").addEventListener("click", () => {
 });
 $("dismiss").addEventListener("click",hideToast);
 
-$("new-task").addEventListener("click", () => open(null,$("new-task")));
+for (const id of ["new-task", "list-add"]) {
+  const trigger = $(id);
+  trigger.addEventListener("click", () => open(null,trigger));
+}
+const sectionLinks = [...document.querySelectorAll(".section-nav a")];
+function updateSectionLinks() {
+  const current = sectionLinks.find(link => link.hash === location.hash) ?? sectionLinks[0];
+  sectionLinks.forEach(link => {
+    if (link === current) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("hashchange", updateSectionLinks);
+updateSectionLinks();
+document.querySelectorAll("[data-plan-view]").forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    query.value = "";
+    view = link.dataset.planView;
+    render();
+  });
+});
 $("close-editor").addEventListener("click",() => editor.close());
 $("cancel").addEventListener("click",() => editor.close());
 editor.addEventListener("close",() => { if (anchor?.isConnected) anchor.focus(); });

@@ -132,7 +132,6 @@ background-size:auto,auto,24px 24px,24px 24px}
 .brand:focus-visible{outline:3px solid #8455e8;outline-offset:2px}
 .brand-icon{flex:none}
 .page-header .top{padding-inline:var(--content-gutter);min-width:0}
-.breadcrumbs{display:flex;align-items:center;min-width:0;white-space:nowrap}
 .top-actions{flex:none}
 .sidebar{padding-top:25px;background:#ffffffed}
 main{padding:22px var(--content-gutter) 0;margin:0 auto}
@@ -160,9 +159,6 @@ main{padding-top:14px;padding-bottom:49px}
 .shell{background:linear-gradient(145deg,#fbf9ff,#f6f1ff 65%,#f4f8ed)}
 .page-header{position:sticky;top:0;z-index:3;border-bottom-color:#7057920f;background:#fffefbf5;box-shadow:0 4px 14px #32224e0a;backdrop-filter:blur(12px)}
 .page-header .brand{width:auto;min-height:52px;margin:8px 10px 8px 14px;padding:5px 10px}
-.top .breadcrumbs{min-height:42px;padding:0 8px;margin-left:-8px;text-decoration:none;color:inherit;border-radius:10px}
-.top .breadcrumbs:hover{background:var(--lav);color:#513096}
-.top .breadcrumbs:focus-visible{outline:3px solid #8455e8;outline-offset:2px}
 .columns{padding:19px 19px 27px;min-height:408px;border:1px solid #dfd4ee;border-radius:26px;background:#e9e1f6 url("./planner-landscape.svg") center bottom / cover no-repeat;align-content:start}
 .columns .board,.columns .metrics{background:#ffffffeb;border-color:#e6deed;box-shadow:0 3px 16px #46315d12}
 .columns .dial>div{background:#fff}
@@ -172,5 +168,38 @@ main{padding-top:14px;padding-bottom:49px}
 .columns{padding:10px 10px 22px;min-height:0;border-radius:21px;background-position:62% bottom}
 .columns .metrics h2{grid-row:1}.columns .metrics dl{grid-row:2}.columns .dial{grid-row:1 / 3}
 }
-@media(max-width:480px){.brand-name{display:block}.brand-name small{display:none}.top .breadcrumbs{padding-inline:4px;margin-left:-4px}.local{padding-block:8px}}
+@media(max-width:480px){.brand-name{display:block}.brand-name small{display:none}.local{padding-block:8px}}
 @media(max-width:360px){.brand-name{display:none}.page-header .brand{min-width:44px}}
+
+/* Jump between planner sections; keep the links within reach on phones. */
+.section-nav{display:flex;align-items:center;gap:5px;min-width:0}
+.section-nav a,.planning-actions a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 11px;border-radius:11px;text-decoration:none;color:#564a71;font-size:13px;font-weight:700;white-space:nowrap}
+.section-nav a:hover,.planning-actions a:hover{background:#f4efff;color:#522bb7}
+.section-nav a[aria-current]{background:#ede5ff;color:#5128ab}
+.section-nav svg,.planning-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#task-list,#progress,#planning{scroll-margin-top:94px}
+.planning{min-width:0;padding:17px;border:1px solid #e6deed;border-radius:20px;background:#ffffffeb;box-shadow:0 3px 16px #46315d12}
+.planning h2{margin:0 0 7px;font-size:18px;letter-spacing:-.02em}
+.planning-actions{display:grid;gap:2px}
+.planning-actions a{padding-inline:7px}
+.planning-actions b{margin-left:auto;font-variant-numeric:tabular-nums}
+.list-tools{display:flex;align-items:center;justify-content:flex-end;flex:0 1 202px;gap:7px;min-width:0}
+.list-tools .search{max-width:none;min-width:0;flex:1 1 154px}
+.list-add{width:42px;height:42px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:#5e36c5;color:#fff}
+.list-add:hover{background:#4c269f}
+.section-nav a:focus-visible,.planning-actions a:focus-visible,.list-add:focus-visible{outline:2px solid #8455e8;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:580px){
+  .page-header{display:grid;grid-template-columns:1fr auto;gap:2px 7px;padding-block:5px}
+  .page-header .top{display:contents}
+  .page-header .brand{grid-column:1;grid-row:1;justify-self:start}
+  .page-header .top-actions{grid-column:2;grid-row:1}
+  .section-nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:3px}
+  .section-nav a{flex:1;justify-content:center;padding-inline:4px;gap:4px;font-size:clamp(11px,3.2vw,13px)}
+  .section-nav svg{width:14px;height:14px}
+  #task-list,#progress,#planning{scroll-margin-top:110px}
+  .panel-head{gap:7px}
+  .list-tools{flex-basis:52%;gap:5px}
+  .list-tools .search{padding-inline:5px}
+  .list-add{width:40px}
+}

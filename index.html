@@ -28,10 +28,14 @@
 <div class="shell" id="planner">
 <header class="page-header">
 <a class="brand" href="#planner" aria-label="Фокус: к началу планера"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8V5.5a1 1 0 0 1 1-1H8m8 0h2.5a1 1 0 0 1 1 1V8m0 8v2.5a1 1 0 0 1-1 1H16m-8 0H5.5a1 1 0 0 1-1-1V16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="m8.7 12 2.15 2.2 4.55-4.6" fill="none" stroke="#d8ffa0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">Фокус<small>Личный планер</small></span></a>
-<div class="top"><a class="breadcrumbs" href="#planner" aria-label="Мой планер: к началу страницы">Пространство <b aria-hidden="true">›</b> <strong>Мой планер</strong></a><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
+<div class="top"><nav class="section-nav" aria-label="Разделы планера">
+<a href="#task-list" aria-current="location"><svg aria-hidden="true"><use href="#grid"/></svg>Задачи</a>
+<a href="#progress"><svg aria-hidden="true"><use href="#check"/></svg>Прогресс</a>
+<a href="#planning"><svg aria-hidden="true"><use href="#clock"/></svg>Планирование</a>
+</nav><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
 </header>
 <aside class="sidebar">
-<div class="nav-title">ПЛАНИРОВАНИЕ</div>
+<div class="nav-title">ФИЛЬТРЫ</div>
 <nav aria-label="Фильтры задач">
 <button data-view="all" aria-pressed="true"><svg><use href="#grid"/></svg>Все задачи<b id="count-all">0</b></button>
 <button data-view="active" aria-pressed="false"><svg><use href="#clock"/></svg>В работе<b id="count-active">0</b></button>
@@ -54,17 +58,24 @@
 </svg>
 </section>
 <div class="columns">
-<section class="board" aria-labelledby="list-title">
-<div class="panel-head"><div><h2 id="list-title">Все задачи</h2></div><label class="search"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label></div>
+<section id="task-list" class="board" aria-labelledby="list-title" tabindex="-1">
+<div class="panel-head"><div><h2 id="list-title">Все задачи</h2></div><div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label><button type="button" id="list-add" class="list-add" aria-label="Добавить задачу" title="Добавить задачу"><svg aria-hidden="true"><use href="#plus"/></svg></button></div></div>
 <ul id="tasks" aria-label="Список задач"></ul>
 <div id="empty" class="empty"><div class="empty-icon"><svg><use href="#grid"/></svg></div><strong id="empty-title"></strong><p id="empty-description"></p><button id="demo" class="secondary">Добавить примеры</button></div>
 <p id="sync-status" class="muted" role="status" hidden></p>
 <p id="storage-warning" class="warn" role="alert" hidden>Браузер не дал сохранить изменения. После перезагрузки они могут пропасть.</p>
 </section>
 <div class="rail">
-<section class="metrics" aria-labelledby="metrics-title"><h2 id="metrics-title">Твой прогресс</h2>
+<section id="progress" class="metrics" aria-labelledby="metrics-title" tabindex="-1"><h2 id="metrics-title">Твой прогресс</h2>
 <div class="dial" id="dial" style="--progress:0%"><div><strong id="percent">0%</strong><span>выполнено</span></div></div>
 <dl><div><dt><i></i>Всего задач</dt><dd id="total">0</dd></div><div><dt><i></i>В работе</dt><dd id="active-total">0</dd></div><div><dt><i></i>Выполнено</dt><dd id="done-total">0</dd></div></dl>
+</section>
+<section id="planning" class="planning" aria-labelledby="planning-title" tabindex="-1">
+<h2 id="planning-title">Планирование</h2>
+<div class="planning-actions">
+<a href="#task-list" data-plan-view="active"><svg aria-hidden="true"><use href="#clock"/></svg>В работе<b id="plan-active">0</b></a>
+<a href="#task-list" data-plan-view="high"><svg aria-hidden="true"><use href="#flag"/></svg>Важное<b id="plan-high">0</b></a>
+</div>
 </section>
 </div></div>
 <footer>Фокус <span>·</span> Планер задач</footer>
