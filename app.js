@@ -33,8 +33,8 @@ document.querySelectorAll("dialog").forEach(dismissOnBackdrop);
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();
-let batchMode = false, openedTask = null, detailSequence = 0;
-const detailRenderers = new WeakMap();
+let batchMode = false, detailSequence = 0;
+const openedTasks = new Set();
 const descriptionDrafts = new Map();
 let ignoreRowClickUntil = 0;
 let reorderGesture = null;
@@ -223,9 +223,10 @@ function moveTaskInOrder(from,to) {
 function render(focusTask, focusControl) {
   cancelReorder();
   archivedFolderIds = new Set(listRecords().filter(t => t.archived).map(t => t.id));
-  if (descriptionDrafts.size) {
+  if (descriptionDrafts.size || openedTasks.size) {
     const present = new Set(tasks.map(taskKey));
     for (const id of descriptionDrafts.keys()) if (!present.has(id)) descriptionDrafts.delete(id);
+    for (const id of openedTasks) if (!present.has(id)) openedTasks.delete(id);
   }
   if (selectedList && !listedFolders().some(t => t.id === selectedList)) selectedList = "";
   const archivingView = view === "archived";
@@ -244,7 +245,6 @@ function render(focusTask, focusControl) {
   $("restore-folder").hidden = !restoreFolder;
   renderFolders();
   const found = visibleTasks();
-  if (!found.some(t => taskKey(t) === openedTask)) openedTask = null;
   if (!found.length || browsingArchivedFolder()) {batchMode = false; selectedKeys.clear();}
   list.replaceChildren(...found.map(row));
   updateSelection();
@@ -350,14 +350,13 @@ function row(t) {
   }
   const expandable = Boolean(t.description) || !readOnly;
   function paintDetail() {
-    const expanded = expandable && !batchMode && openedTask === taskKey(t);
+    const expanded = expandable && !batchMode && openedTasks.has(detailKey);
     detail.hidden = !expanded;
     if (!batchMode && expandable) {
       select.setAttribute("aria-expanded", String(expanded));
       select.setAttribute("aria-controls", detail.id);
     }
   }
-  detailRenderers.set(li, paintDetail);
   function activate(event) {
     if (event.detail !== 0 && Date.now() < ignoreRowClickUntil) return;
     if (batchMode && !readOnly) {
@@ -365,8 +364,9 @@ function row(t) {
       if (selectedKeys.has(key)) selectedKeys.delete(key); else selectedKeys.add(key);
       reflectSelection(); updateSelection();
     } else if (expandable) {
-      openedTask = openedTask === taskKey(t) ? null : taskKey(t);
-      for (const item of list.children) detailRenderers.get(item)?.();
+      if (openedTasks.has(detailKey)) openedTasks.delete(detailKey);
+      else openedTasks.add(detailKey);
+      paintDetail();
     }
   }
   select.setAttribute("aria-label", (batchMode ? "Выбрать задачу: " : "Описание задачи: ") + t.text);
@@ -450,7 +450,7 @@ function row(t) {
     [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в папку"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
   if (!batchMode) {
     const choose = action("check","Выбрать: " + t.text, () => {
-      batchMode = true; openedTask = null; selectedKeys.clear(); selectedKeys.add(taskKey(t));
+      batchMode = true; selectedKeys.clear(); selectedKeys.add(taskKey(t));
       render(t, ".task-select");
     },"select-task-action");
     actions.unshift([choose,"Выбрать"]);
@@ -824,7 +824,7 @@ function activeFolderTab() {
 function switchFolder(id, reveal = false) {
   if (id === selectedList) return;
   selectedList = id;
-  batchMode = false; openedTask = null;
+  batchMode = false;
   selectedKeys.clear(); query.value = ""; if (view !== "archived") view = "all";
   render();
   if (reveal) activeFolderTab()?.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -925,7 +925,7 @@ document.addEventListener("focus:account", event => {
   selectedList = "";
   hideToast();
   selectedKeys.clear();
-  batchMode = false; openedTask = null;
+  batchMode = false; openedTasks.clear();
   descriptionDrafts.clear();
   accountId = nextId;
   key = accountId ? guestKey + ".account." + accountId : guestKey;
