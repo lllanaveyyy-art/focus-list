@@ -922,7 +922,10 @@ if (demoToggle) {
       footer.prepend(demoToggle);
       footer.hidden = false;
       const currentTheme = document.documentElement.dataset.focusTheme === "dark" ? "dark" : "light";
-      frame.src = `./demo.html?v=control-alignment&theme=${currentTheme}`;
+      const background = document.documentElement.dataset.focusBackground;
+      const preferences = new URLSearchParams({v:"demo-wallpaper",theme:currentTheme});
+      if (["standard","wine","amber","silk","city","peaks","fir"].includes(background)) preferences.set("background",background);
+      frame.src = `./demo.html?${preferences}`;
       planner.hidden = true;
       container.hidden = false;
       window.scrollTo(0,0);

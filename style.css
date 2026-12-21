@@ -807,3 +807,37 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 [data-focus-theme="dark"] #account :is(button,a,input):focus-visible{
   outline:2px solid #ccb3ff;outline-offset:2px
 }
+
+/* Contrast on photo wallpapers without changing the task card. */
+:root[data-focus-theme="dark"][data-focus-background]:not([data-focus-background="standard"]) .planner-heading h1{
+  -webkit-text-stroke:1.25px #17151b;
+  paint-order:stroke fill;
+}
+/* All bulk actions share the same left edge and icon spacing. */
+.selection-bar .bulk-options .option-panel button{justify-content:flex-start;padding-inline:9px;text-align:left}
+/* Anchor the bulk menu to the mobile bar, not the changing selection count. */
+@media(max-width:600px){
+  .selection-bar{width:calc(100% - 24px);max-width:none;justify-content:flex-start}
+  .selection-bar .bulk-options{position:static}
+  .selection-bar .bulk-options .option-panel{inset:auto auto calc(100% + 5px) 0;width:min(250px,100%);min-width:0}
+}
+
+/* Keep navigation centered in one sticky row; theme belongs to the page. */
+.page-header.page-header-centered,
+.page-header.page-header-centered:has(#home-nav){
+  display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);
+  align-items:center;
+  padding-inline:max(var(--content-gutter),calc((100% - 1280px)/2 + var(--content-gutter)));
+}
+.page-header.page-header-centered .top{display:contents}
+.page-header.page-header-centered .brand{grid-column:1;grid-row:1;justify-self:start;margin-inline:0}
+@media(max-width:580px){.page-header.page-header-centered .section-nav a{min-width:44px}}
+.page-header.page-header-centered .section-nav{
+  grid-column:2;grid-row:1;justify-content:center;
+}
+.page-header.page-header-centered .top-actions{
+  grid-column:3;grid-row:1;justify-self:end;min-width:0;
+}
+.planner-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.planner-heading-row #theme-toggle{width:44px;height:44px;background:var(--surface);color:var(--ink)}
+@media(hover:hover){.planner-heading-row #theme-toggle:hover{background:var(--lav)}}

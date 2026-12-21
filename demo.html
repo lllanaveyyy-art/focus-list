@@ -11,8 +11,11 @@
   "use strict";
   const key = "focus-interface-theme";
   const root = document.documentElement;
+  const preferences = new URLSearchParams(location.search);
+  const background = preferences.get("background");
+  root.dataset.focusBackground = ["standard","wine","amber","silk","city","peaks","fir"].includes(background) ? background : "standard";
   function readTheme() {
-    const theme = new URLSearchParams(location.search).get("theme");
+    const theme = preferences.get("theme");
     if (theme === "dark" || theme === "light") return root.dataset.demoTheme ||= theme;
     try { return localStorage.getItem(key) === "dark" ? "dark" : "light"; }
     catch { return "light"; }
@@ -764,6 +767,40 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 [data-focus-theme="dark"] #account :is(button,a,input):focus-visible{
   outline:2px solid #ccb3ff;outline-offset:2px
 }
+
+/* Contrast on photo wallpapers without changing the task card. */
+:root[data-focus-theme="dark"][data-focus-background]:not([data-focus-background="standard"]) .planner-heading h1{
+  -webkit-text-stroke:1.25px #17151b;
+  paint-order:stroke fill;
+}
+/* All bulk actions share the same left edge and icon spacing. */
+.selection-bar .bulk-options .option-panel button{justify-content:flex-start;padding-inline:9px;text-align:left}
+/* Anchor the bulk menu to the mobile bar, not the changing selection count. */
+@media(max-width:600px){
+  .selection-bar{width:calc(100% - 24px);max-width:none;justify-content:flex-start}
+  .selection-bar .bulk-options{position:static}
+  .selection-bar .bulk-options .option-panel{inset:auto auto calc(100% + 5px) 0;width:min(250px,100%);min-width:0}
+}
+
+/* Keep navigation centered in one sticky row; theme belongs to the page. */
+.page-header.page-header-centered,
+.page-header.page-header-centered:has(#home-nav){
+  display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);
+  align-items:center;
+  padding-inline:max(var(--content-gutter),calc((100% - 1280px)/2 + var(--content-gutter)));
+}
+.page-header.page-header-centered .top{display:contents}
+.page-header.page-header-centered .brand{grid-column:1;grid-row:1;justify-self:start;margin-inline:0}
+@media(max-width:580px){.page-header.page-header-centered .section-nav a{min-width:44px}}
+.page-header.page-header-centered .section-nav{
+  grid-column:2;grid-row:1;justify-content:center;
+}
+.page-header.page-header-centered .top-actions{
+  grid-column:3;grid-row:1;justify-self:end;min-width:0;
+}
+.planner-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.planner-heading-row #theme-toggle{width:44px;height:44px;background:var(--surface);color:var(--ink)}
+@media(hover:hover){.planner-heading-row #theme-toggle:hover{background:var(--lav)}}
 </style>
 
 
@@ -787,11 +824,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></symbol>
 </defs></svg>
 <div class="shell" id="planner">
-<header class="page-header">
+<header class="page-header page-header-centered">
 <a class="brand" href="#planner" aria-label="Фокус: к началу планера"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8V5.5a1 1 0 0 1 1-1H8m8 0h2.5a1 1 0 0 1 1 1V8m0 8v2.5a1 1 0 0 1-1 1H16m-8 0H5.5a1 1 0 0 1-1-1V16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="m8.7 12 2.15 2.2 4.55-4.6" fill="none" stroke="#d8ffa0" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">Фокус<small>Личный планер</small></span></a>
 <div class="top"><nav class="section-nav" aria-label="Разделы планера">
 <a href="#task-list" aria-label="Задачи" title="Задачи"><svg aria-hidden="true"><use href="#grid"/></svg><span class="nav-caption">Задачи</span></a>
-<a href="#progress" aria-label="Прогресс" title="Прогресс"><svg aria-hidden="true"><use href="#check"/></svg><span class="nav-caption">Прогресс</span></a>
 <a id="archive-nav" href="#archive" aria-label="Архив" title="Архив"><svg aria-hidden="true"><use href="#archive-box"/></svg><span class="nav-caption">Архив</span></a>
 
 </nav><div class="top-actions"><div id="header-search" class="header-search">
@@ -799,12 +835,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <form id="search-popover" class="search-popover" role="search" aria-label="Поиск по задачам" hidden>
 <label class="search"><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск по задачам"></label>
 <button type="button" id="search-clear" class="icon" aria-label="Очистить поиск" title="Очистить поиск" hidden><svg class="control-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-</form></div><button type="button" id="theme-toggle" class="theme-toggle" title="Тёмная тема" aria-label="Тёмная тема" aria-pressed="false">
-<svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-<svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 15.1A8.9 8.9 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9Z"/></svg></button><button id="account-open" class="account-trigger" type="button"><svg id="account-trigger-icon" aria-hidden="true"><use href="#person"/></svg><img id="account-trigger-photo" alt="" hidden><span id="account-trigger-name">Кабинет</span></button></div></div>
+</form></div><button id="account-open" class="account-trigger" type="button"><svg id="account-trigger-icon" aria-hidden="true"><use href="#person"/></svg><img id="account-trigger-photo" alt="" hidden><span id="account-trigger-name">Кабинет</span></button></div></div>
 </header>
 <main>
-<header class="planner-heading"><h1>Мои задачи</h1><p class="muted" id="sync-prompt">Демо-режим. Здесь можно всё попробовать: изменения не сохраняются.</p></header>
+<header class="planner-heading"><div class="planner-heading-row"><h1>Мои задачи</h1><button type="button" id="theme-toggle" class="theme-toggle" title="Тёмная тема" aria-label="Тёмная тема" aria-pressed="false">
+<svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 15.1A8.9 8.9 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9Z"/></svg></button></div><p class="muted" id="sync-prompt">Демо-режим. Здесь можно всё попробовать: изменения не сохраняются.</p></header>
 <div class="columns">
 <div class="task-column"><section id="task-list" class="board" aria-label="Задачи" tabindex="-1">
 
@@ -831,7 +867,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <label class="select-all-wrap"><input type="checkbox" id="select-all" aria-label="Выбрать все показанные задачи"> Все</label><span id="selection-count" role="status"></span>
 <details id="bulk-options" class="options bulk-options"><summary aria-label="Действия" title="Действия"><span aria-hidden="true">⋯</span></summary><div class="option-panel">
 <button type="button" id="selection-important"><svg aria-hidden="true"><use href="#flag"/></svg>Отметить важными</button>
-<button type="button" id="selection-unimportant">Снять важность</button>
+<button type="button" id="selection-unimportant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1h14l-3 4 3 4H5M3 3l18 18"/></svg>Снять важность</button>
 <button type="button" id="selection-move"><svg aria-hidden="true"><use href="#grid"/></svg>Переместить в папку</button>
 <button type="button" id="selection-archive"><svg aria-hidden="true"><use href="#archive-box"/></svg><span>В архив</span></button>
 <button type="button" id="selection-delete" class="danger"><svg aria-hidden="true"><use href="#trash"/></svg>Удалить</button>
