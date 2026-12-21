@@ -109,7 +109,8 @@ function summary() {
     : "В этом кабинете пока нет задач.";
   $("percent").textContent = pct + "%";
   $("dial").style.setProperty("--progress", pct + "%");
-  $("list-title").textContent = pageNames[view];
+  $("list-title").hidden = view === "all";
+  $("list-title").textContent = view === "all" ? "" : pageNames[view];
   buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
 }
 

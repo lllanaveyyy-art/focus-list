@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="./style.css?v=folder-label">
 <script defer src="./task-sync.js?v=guest-transfer-2"></script>
-<script defer src="./app.js?v=folders-1"></script>
+<script defer src="./app.js?v=no-repeat-title"></script>
 <script defer src="./account.js?v=guest-transfer-2"></script>
 </head>
 <body>
@@ -52,11 +52,11 @@
 </svg>
 </section>
 <div class="columns">
-<section id="task-list" class="board" aria-labelledby="list-title" tabindex="-1">
-<div class="panel-head"><div><h2 id="list-title">Все задачи</h2></div><div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label>
+<section id="task-list" class="board" aria-label="Задачи" tabindex="-1">
+<div class="panel-head"><div><h2 id="list-title" hidden></h2></div><div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label>
 <details id="filter-options" class="options filter-options"><summary id="filter-trigger" aria-label="Фильтры задач" title="Фильтры задач"><svg aria-hidden="true"><use href="#filter-icon"/></svg></summary>
 <div class="option-panel filter-panel"><nav class="view-options" aria-label="Фильтры задач">
-<button data-view="all" aria-pressed="true"><svg><use href="#grid"/></svg>Все задачи<b id="count-all">0</b></button>
+<button data-view="all" aria-pressed="true"><svg><use href="#grid"/></svg>Без фильтра<b id="count-all">0</b></button>
 <button data-view="active" aria-pressed="false"><svg><use href="#clock"/></svg>В работе<b id="count-active">0</b></button>
 <button data-view="done" aria-pressed="false"><svg><use href="#check"/></svg>Выполнено<b id="count-done">0</b></button>
 <button data-view="high" aria-pressed="false"><svg><use href="#flag"/></svg>Важное<b id="count-high">0</b></button>
