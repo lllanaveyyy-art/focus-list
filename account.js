@@ -13,7 +13,7 @@
   authSwitch.type = "button";
   authSwitch.className = "focus-auth-switch";
   const authStyle = document.createElement("style");
-  authStyle.textContent = "#account[data-auth] { padding: 18px clamp(17px, 5vw, 28px) 18px; width: min(424px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }\n#account[data-auth] .dialog-head {margin-bottom: 10px}\n#account[data-auth] .caption {color:#6840d9;letter-spacing:.14em}\n#account[data-auth] #account-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n#account[data-auth] #account-close {width:34px;min-height:34px;border:1px solid #eee9f6;border-radius:10px;background:#f9f7fd;color:#584078}\n#account[data-auth] .cl-headerSubtitle:empty {display:none}\n#account[data-auth] .focus-auth-switch {display:block;margin:10px auto 0;padding:5px 9px;border:0;background:transparent;color:#5834b1;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}\n#account[data-auth] .dialog-head .focus-auth-switch { margin: 0 0 0 auto; padding: 5px 3px; text-align: right; white-space: nowrap }\n#account[data-auth] .focus-auth-switch:hover {text-decoration:underline}\n#account[data-auth] .focus-auth-switch:focus-visible {outline:2px solid #6840d9;outline-offset:2px;border-radius:4px}";
+  authStyle.textContent = "#account[data-auth] { padding: 18px clamp(17px, 5vw, 28px) 18px; width: min(424px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }\n#account[data-auth] .dialog-head {margin-bottom: 10px}\n#account .dialog-head .caption {display:none}\n#account[data-auth] #account-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}\n#account[data-auth] #account-close {width:34px;min-height:34px;border:1px solid #eee9f6;border-radius:10px;background:#f9f7fd;color:#584078}\n#account[data-auth] .cl-headerSubtitle:empty {display:none}\n#account[data-auth] .focus-auth-switch {display:block;margin:10px auto 0;padding:5px 9px;border:0;background:transparent;color:#5834b1;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}\n#account[data-auth] .dialog-head .focus-auth-switch { margin: 0 0 0 auto; padding: 5px 3px; text-align: right; white-space: nowrap }\n#account[data-auth] .focus-auth-switch:hover {text-decoration:underline}\n#account[data-auth] .focus-auth-switch:focus-visible {outline:2px solid #6840d9;outline-offset:2px;border-radius:4px}";
   document.head.append(authStyle);
   authPanel.append(authForm, authSwitch);
   get("account-guest").prepend(authPanel);
@@ -69,11 +69,11 @@
           socialButtonsBlockButton: "Продолжить через {{provider|titleize}}",
           formButtonPrimary: "Продолжить",
           formButtonPrimary__verify: "Подтвердить",
-          formFieldLabel__emailAddress: "Электронная почта",
+          formFieldLabel__emailAddress: "Почта",
           formFieldLabel__password: "Пароль",
-          formFieldInputPlaceholder__emailAddress: "Введи свою почту",
-          formFieldInputPlaceholder__password: "Введи пароль",
-          formFieldInputPlaceholder__signUpPassword: "Придумай пароль",
+          formFieldInputPlaceholder__emailAddress: "",
+          formFieldInputPlaceholder__password: "",
+          formFieldInputPlaceholder__signUpPassword: "",
           footerActionLink__useAnotherMethod: "Выбрать другой способ",
           signIn: {
             start: {title:"Вход в Фокус", titleCombined:"Вход в Фокус", subtitle:"", subtitleCombined:"", actionText:"Нет аккаунта?", actionLink:"Зарегистрироваться"},
@@ -82,7 +82,7 @@
             alternativeMethods: {title:"Другой способ входа", blockButton__emailCode:"Отправить код на {{identifier}}"}
           },
           signUp: {
-            start: {title:"Создать аккаунт в Фокусе", subtitle:"", actionText:"Уже есть аккаунт?", actionLink:"Войти"},
+            start: {title:"Создать аккаунт", subtitle:"", actionText:"Уже есть аккаунт?", actionLink:"Войти"},
             emailCode: {title:"Подтверди почту", subtitle:"", formTitle:"Код из письма", resendButton:"Отправить код ещё раз"}
           }
         },
