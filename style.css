@@ -531,3 +531,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .page-header .section-nav a svg{display:block;width:14px;height:14px}
   #task-list,#progress,.archive-anchor{scroll-margin-top:120px}
 }
+
+/* The current folder is a neutral chip in light and dark modes. */
+#folder-tabs button{border-radius:9px}
+#folder-tabs button[aria-pressed=true]{background:#ebe9ee;color:#332d3c;box-shadow:inset 0 0 0 1px #d9d5df}
+#folder-tabs button[aria-pressed=true]::after{content:none}
+[data-focus-theme=dark] #folder-tabs button[aria-pressed=true]{background:#454650;color:#f5f5f7;box-shadow:inset 0 0 0 1px #60616d}

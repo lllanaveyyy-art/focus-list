@@ -114,15 +114,18 @@ function matches(t) {
   if (view !== "archived" && !inScope(t)) return false;
   const filter = view === "archived"
     ? (selectedList ? t.listId === selectedList && archivedFolderIds.has(selectedList) : !!t.archived && !archivedFolderIds.has(t.listId))
-    : view === "done" ? t.done : !t.archived && {all:true, active:!t.done, high:t.high}[view];
+    : !t.archived && {all:true, active:!t.done, done:t.done, high:t.high}[view];
   return filter && t.text.toLocaleLowerCase("ru").includes(query.value.trim().toLocaleLowerCase("ru"));
 }
 
 function summary() {
-  const scoped = tasks.filter(view === "archived" ? t => t.kind !== "list" && !archivedFolderIds.has(t.listId) : inScope);
-  const current = scoped.filter(t => !t.archived);
+  const scoped = tasks.filter(inScope);
+  const current = view === "archived"
+    ? tasks.filter(t => t.kind !== "list" && (selectedList ? t.listId === selectedList :
+      t.archived || archivedFolderIds.has(t.listId)))
+    : scoped.filter(t => !t.archived);
   const total = current.length;
-  const done = scoped.filter(t => t.done).length;
+  const done = current.filter(t => t.done).length;
   const active = current.filter(t => !t.done).length;
   const progressTotal = active + done;
   const high = current.filter(t => t.high).length;
@@ -130,7 +133,7 @@ function summary() {
   const counts = {"count-all":total, total:progressTotal,
     "count-active":active, "active-total":active,
     "count-done":done, "done-total":done, "count-high":high,
-    "count-archived":scoped.length-total};
+    "count-archived":scoped.filter(t => t.archived).length + (selectedList ? 0 : archivedFolderIds.size)};
   Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
   $("percent").textContent = pct + "%";
   $("dial").style.setProperty("--progress", pct + "%");
