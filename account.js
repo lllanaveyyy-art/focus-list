@@ -77,6 +77,7 @@
     if (profileId !== (user?.id ?? null)) {
       profileId = user?.id ?? null;
       pendingStyle = null;
+      resetCrop();
       toggleBackground(false);
       get("account-error").hidden = true;
     }
@@ -121,25 +122,121 @@
   });
   get("account-photo").addEventListener("error", () => { get("account-photo").hidden = true; });
   photoButton.addEventListener("click", () => photoInput.click());
+
+  const cropPanel = get("avatar-crop");
+  const cropCanvas = get("avatar-canvas");
+  const zoom = get("avatar-zoom");
+  const cropSave = get("avatar-save");
+  let cropState = null, pendingPhoto = null;
+
+  function resetCrop(refocus = false) {
+    pendingPhoto = null;
+    if (cropState) URL.revokeObjectURL(cropState.url);
+    cropState = null;
+    cropPanel.hidden = true;
+    cropSave.disabled = false;
+    get("avatar-cancel").disabled = false;
+    delete dialog.dataset.cropping;
+    if (refocus && dialog.open && !get("account-member").hidden) photoButton.focus();
+  }
+
+  function drawCrop() {
+    if (!cropState) return;
+    const s = cropState, N = cropCanvas.width, im = s.image;
+    const scale = Math.max(N / im.naturalWidth, N / im.naturalHeight) * Number(zoom.value);
+    const w = im.naturalWidth * scale, h = im.naturalHeight * scale;
+    s.x = Math.max((N-w)/2, Math.min((w-N)/2, s.x));
+    s.y = Math.max((N-h)/2, Math.min((h-N)/2, s.y));
+    const ctx = cropCanvas.getContext("2d");
+    ctx.fillStyle = "#f6f2fc";
+    ctx.fillRect(0, 0, N, N);
+    ctx.drawImage(im, (N-w)/2+s.x, (N-h)/2+s.y, w, h);
+  }
+
+  zoom.addEventListener("input", drawCrop);
+  cropCanvas.addEventListener("pointerdown", e => {
+    if (!cropState || cropSave.disabled || !e.isPrimary || e.button !== 0) return;
+    cropState.drag = {id:e.pointerId, x:e.clientX, y:e.clientY};
+    cropCanvas.setPointerCapture(e.pointerId);
+  });
+  cropCanvas.addEventListener("pointermove", e => {
+    const drag = cropState?.drag;
+    if (!drag || drag.id !== e.pointerId) return;
+    const scale = cropCanvas.width / cropCanvas.getBoundingClientRect().width;
+    cropState.x += (e.clientX-drag.x)*scale;
+    cropState.y += (e.clientY-drag.y)*scale;
+    drag.x=e.clientX; drag.y=e.clientY;
+    drawCrop();
+  });
+  for (const event of ["pointerup","pointercancel","lostpointercapture"]) {
+    cropCanvas.addEventListener(event, e => { if (cropState?.drag?.id === e.pointerId) cropState.drag = null; });
+  }
+  cropCanvas.addEventListener("keydown", e => {
+    if (!cropState || cropSave.disabled || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const step = e.shiftKey ? 32 : 12;
+    cropState.x += e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+    cropState.y += e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+    drawCrop();
+  });
+  get("avatar-cancel").addEventListener("click", () => { profileError(""); resetCrop(true); });
+  cropSave.addEventListener("click", async () => {
+    const work = cropState, user = clerk?.session && clerk.user;
+    if (!work || cropSave.disabled || user?.id !== work.userId) return;
+    const cancel = get("avatar-cancel");
+    cropSave.disabled = true; cancel.disabled = true; zoom.disabled = true;
+    profileError("");
+    try {
+      const image = await new Promise(resolve => cropCanvas.toBlob(resolve, "image/jpeg", 0.91));
+      if (work !== cropState || user.id !== clerk.user?.id) return;
+      if (!image) throw new Error("encode");
+      await user.setProfileImage({file:new File([image], "avatar.jpg", {type:"image/jpeg"})});
+      const updated = await user.reload();
+      if (work === cropState && clerk.user?.id === user.id) {
+        drawProfile(updated);
+        resetCrop(true);
+      }
+    } catch {
+      if (work === cropState) profileError("Не удалось загрузить фото. Попробуй ещё раз.");
+    } finally {
+      if (work === cropState) { cropSave.disabled = false; cancel.disabled = false; }
+      zoom.disabled = false;
+    }
+  });
+
   photoInput.addEventListener("change", async () => {
     const file = photoInput.files[0];
     photoInput.value = "";
     const user = clerk?.session && clerk.user;
     if (!file || !user) return;
-    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-      profileError("Выбери фото JPG, PNG или WebP до 5 МБ.");
+    if ((file.type && (!file.type.startsWith("image/") || file.type === "image/svg+xml")) || file.size > 15 * 1024 * 1024) {
+      profileError("Выбери обычное фото до 15 МБ.");
       return;
     }
-    photoButton.disabled = true;
+    resetCrop();
     profileError("");
+    const url = URL.createObjectURL(file), image = new Image(), request = {};
+    pendingPhoto = request;
+    image.src = url;
     try {
-      await user.setProfileImage({file});
-      const updated = await user.reload();
-      if (clerk.user?.id === user.id) drawProfile(updated);
-    } catch { if (clerk.user?.id === user.id) profileError("Не удалось загрузить фото. Попробуй ещё раз."); }
-    finally { photoButton.disabled = false; }
+      await image.decode();
+      if (pendingPhoto !== request || !dialog.open || clerk.user?.id !== user.id) {
+        URL.revokeObjectURL(url); return;
+      }
+      pendingPhoto = null;
+      cropState = {image, url, userId:user.id, x:0, y:0};
+      toggleBackground(false);
+      zoom.value = "1";
+      zoom.disabled = false;
+      dialog.dataset.cropping = "";
+      cropPanel.hidden = false;
+      drawCrop();
+      cropCanvas.focus();
+    } catch {
+      URL.revokeObjectURL(url);
+      if (pendingPhoto === request) { pendingPhoto = null; profileError("Не удалось открыть фото. Попробуй JPG, PNG или WebP."); }
+    }
   });
-
 
   function insertScript(src, key) {
     return new Promise((resolve, reject) => {
@@ -292,7 +389,7 @@
     dialog.showModal();
   });
   get("account-close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => { if (formKind) unmountAuth(); });
+  dialog.addEventListener("close", () => { resetCrop(); if (formKind) unmountAuth(); });
 
   signout.addEventListener("click", async () => {
     signout.disabled = true;

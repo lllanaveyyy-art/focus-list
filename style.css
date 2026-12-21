@@ -368,3 +368,15 @@ body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area
 .task.selected::before{content:"";position:absolute;z-index:1;pointer-events:none;inset:4px auto 4px 3px;width:4px;background:#7136c5;border-radius:999px}
 .task.done.selected{box-shadow:none}
 @media(forced-colors:active){.task.selected::before{background:Highlight;forced-color-adjust:none}}
+
+.focus-profile-photo img:not([hidden])+svg{visibility:hidden}
+#account[data-cropping] .focus-profile,#account[data-cropping] .focus-profile-actions,#account[data-cropping] .focus-backgrounds{display:none}
+.avatar-crop{display:grid;justify-items:center;gap:12px;margin-top:13px}
+.avatar-crop h3{margin:0;font-size:1rem}
+#avatar-canvas{display:block;width:min(100%,224px);height:auto;aspect-ratio:1;border-radius:50%;outline:1px solid #ddd1f3;cursor:grab;touch-action:none}
+#avatar-canvas:active{cursor:grabbing}
+#avatar-canvas:focus-visible{outline:3px solid #8455e8;outline-offset:3px}
+.avatar-zoom,.avatar-actions{width:100%;display:flex;gap:12px;align-items:center}
+.avatar-zoom label{font-size:13px;font-weight:650}
+.avatar-zoom input{accent-color:var(--accent);flex:1;min-width:0}
+.avatar-actions{justify-content:flex-end}
