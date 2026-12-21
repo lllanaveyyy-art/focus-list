@@ -1,48 +1,76 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f5f1"><meta name="description" content="Фокус — личный список задач без регистрации.">
-<link rel="stylesheet" href="./style.css"><title>Фокус — мои задачи</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6fc">
+<meta name="description" content="Фокус — локальный планер задач с приоритетами и поиском.">
+<title>Фокус · Мой планер</title>
+<link rel="stylesheet" href="./style.css">
 <script defer src="./app.js"></script>
 </head>
 <body>
-<div class="workspace">
-<aside>
-<div class="brand"><span class="logo" aria-hidden="true">✳</span><div>Фокус <small>Личное пространство</small></div></div>
-<div class="nav-label">РАБОЧАЯ ОБЛАСТЬ</div>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 4 14 0v11c-5 4-9-5-14 0"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-4-4L5 15z"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></symbol>
+</defs></svg>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand"><span class="brand-icon"><svg><use href="#spark"/></svg></span><div>Фокус<small>Личный планер</small></div></div>
+<div class="nav-title">ПЛАНИРОВАНИЕ</div>
 <nav aria-label="Фильтры задач">
-<button type="button" data-view="all" aria-pressed="true"><span aria-hidden="true">▤</span> Все задачи <b id="count-all">0</b></button>
-<button type="button" data-view="active" aria-pressed="false"><span aria-hidden="true">◷</span> В работе <b id="count-active">0</b></button>
-<button type="button" data-view="done" aria-pressed="false"><span aria-hidden="true">✓</span> Готово <b id="count-done">0</b></button>
+<button data-view="all" aria-pressed="true"><svg><use href="#grid"/></svg>Все задачи<b id="count-all">0</b></button>
+<button data-view="active" aria-pressed="false"><svg><use href="#clock"/></svg>В работе<b id="count-active">0</b></button>
+<button data-view="done" aria-pressed="false"><svg><use href="#check"/></svg>Готово<b id="count-done">0</b></button>
+<button data-view="high" aria-pressed="false"><svg><use href="#flag"/></svg>Важное<b id="count-high">0</b></button>
 </nav>
-<p class="device"><i aria-hidden="true"></i> Хранится в этом браузере</p>
+<div class="local"><i></i><span>Личное пространство<small>Данные на этом устройстве</small></span></div>
 </aside>
 <main>
-<header><div class="path">Рабочая область <span>/</span> Задачи</div><time id="date"></time></header>
-<section class="hero" aria-labelledby="main-title">
-  <div class="hero-copy"><div class="eyebrow"><span></span> ЛИЧНЫЙ ПЛАНЕР</div><h1 id="main-title">Мои задачи</h1><p>Запиши, что нужно сделать, и вычёркивай по одному.</p></div>
-  <svg class="hero-art" width="340" height="220" viewBox="0 0 340 220" fill="none" aria-hidden="true">
-  <circle cx="253" cy="109" r="90" stroke="#d4e996" opacity=".23"/><circle cx="253" cy="109" r="71" stroke="#d4e996" opacity=".3"/><circle cx="253" cy="109" r="51" stroke="#d4e996" opacity=".4"/>
-  <path d="M232 110l15 15 30-33" stroke="#d4e996" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M148 44v29m-14-14h28m143 103v22m-11-11h22" stroke="#d4e996" stroke-width="2" stroke-linecap="round"/>
-  <path d="M0 168c53 16 80-36 124-38 41-2 49 41 91 57 32 12 71 8 125-23" stroke="#d4e996" opacity=".25" stroke-dasharray="3 7"/>
-  </svg>
+<div class="top"><span>Пространство <b>›</b> <strong>Мой планер</strong></span><time id="date"></time></div>
+<section class="hero">
+<div class="hero-copy"><span class="overline"><svg><use href="#spark"/></svg> ТВОЁ ПРОСТРАНСТВО</span><h1>Меньше шума.<br>Больше фокуса<span>.</span></h1><p>Собери все дела в одном месте и начни с важного.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
+<svg class="art" viewBox="0 0 480 300" fill="none" aria-hidden="true">
+<defs><linearGradient id="card" x2="1" y2="1"><stop stop-color="#c4b4ff"/><stop offset="1" stop-color="#6944eb"/></linearGradient><linearGradient id="gloss" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d6caff" opacity=".45"/></pattern></defs>
+<rect x="45" y="12" width="380" height="275" fill="url(#dots)"/>
+<ellipse cx="265" cy="158" rx="177" ry="63" transform="rotate(-23 265 158)" stroke="#ad97ff" stroke-opacity=".55"/>
+<ellipse cx="265" cy="158" rx="148" ry="100" transform="rotate(23 265 158)" stroke="#ad97ff" stroke-opacity=".24"/>
+<ellipse cx="265" cy="158" rx="177" ry="86" transform="rotate(-23 265 158)" stroke="#ad97ff" stroke-opacity=".25"/>
+<g transform="translate(149 44) rotate(-13 98 104)"><rect x="16" y="15" width="192" height="205" rx="26" fill="#120b3a" opacity=".5"/><rect width="192" height="205" rx="26" fill="url(#card)" stroke="#d6caff" stroke-opacity=".8"/><rect x="12" y="12" width="168" height="181" rx="19" fill="url(#gloss)"/><circle cx="55" cy="59" r="21" fill="#e1ffb0"/><path d="m46 59 6 6 11-13" stroke="#302348" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="89" y="50" width="66" height="8" rx="4" fill="#fff" opacity=".9"/><rect x="89" y="65" width="48" height="5" rx="2.5" fill="#fff" opacity=".38"/><rect x="34" y="97" width="120" height="22" rx="11" fill="#2d1a75" opacity=".3"/><rect x="34" y="133" width="120" height="22" rx="11" fill="#2d1a75" opacity=".3"/><circle cx="46" cy="108" r="4" fill="#fff" opacity=".6"/><circle cx="46" cy="144" r="4" fill="#fff" opacity=".6"/></g>
+<g transform="translate(327 183) rotate(11 43 36)"><rect width="94" height="70" rx="17" fill="#e1ffb0"/><path d="m30 36 10 10 24-24" stroke="#312447" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M401 60v28m-14-14h28M94 187v18m-9-9h18" stroke="#e1ffb0" stroke-width="2.5" stroke-linecap="round"/><circle cx="371" cy="113" r="5" fill="#e1ffb0"/><circle cx="109" cy="99" r="4" fill="#c2aeff"/>
+</svg>
 </section>
-<section class="stats" aria-label="Сводка">
-<div class="stat"><span class="tag sand" aria-hidden="true">▤</span><div><small>Всего задач</small><strong id="total">0</strong></div></div>
-<div class="stat"><span class="tag lilac" aria-hidden="true">◷</span><div><small>В работе</small><strong id="active-total">0</strong></div></div>
-<div class="stat"><span class="tag lime" aria-hidden="true">✓</span><div><small>Выполнено</small><strong id="done-total">0</strong></div></div>
-</section>
-<section class="panel" aria-labelledby="list-title">
-<div class="section-head"><h2 id="list-title">Все задачи</h2><span id="counter" role="status"></span></div>
-<form id="task-form"><label class="sr" for="task-input">Новая задача</label><input id="task-input" placeholder="Что нужно сделать?" maxlength="160" required><button type="submit"><span aria-hidden="true">＋</span> Добавить</button></form>
-<p id="storage-warning" role="alert" hidden>Браузер не дал сохранить список. После перезагрузки изменения могут пропасть.</p>
+<div class="columns">
+<section class="board" aria-labelledby="list-title">
+<div class="panel-head"><div><span class="caption">СПИСОК ДЕЛ</span><h2 id="list-title">Все задачи</h2></div><label class="search"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label></div>
 <ul id="tasks" aria-label="Список задач"></ul>
-<div id="empty"><span aria-hidden="true">✓</span><strong id="empty-title">Здесь пока пусто</strong><p id="empty-description"></p></div>
+<div id="empty" class="empty"><div class="empty-icon"><svg><use href="#grid"/></svg></div><strong id="empty-title"></strong><p id="empty-description"></p><button id="demo" class="secondary">Добавить примеры</button></div>
+<p id="storage-warning" class="warn" role="alert" hidden>Браузер не дал сохранить изменения. После перезагрузки они могут пропасть.</p>
 </section>
-<footer>Фокус <span>·</span> Задачи сохраняются на этом устройстве.</footer>
+<div class="rail">
+<section class="metrics" aria-labelledby="metrics-title"><span class="caption">СВОДКА</span><h2 id="metrics-title">Твой прогресс</h2>
+<div class="dial" id="dial" style="--progress:0%"><div><strong id="percent">0%</strong><span>выполнено</span></div></div>
+<dl><div><dt><i></i>Всего задач</dt><dd id="total">0</dd></div><div><dt><i></i>В работе</dt><dd id="active-total">0</dd></div><div><dt><i></i>Выполнено</dt><dd id="done-total">0</dd></div></dl>
+</section>
+<div class="hint"><svg><use href="#spark"/></svg><div><strong>Один шаг за раз</strong><p>Отметь флажком то, с чего стоит начать.</p></div></div>
+</div></div>
+<footer>Фокус <span>·</span> Твои задачи остаются в этом браузере.</footer>
 </main>
 </div>
+<dialog id="editor"><form id="task-form">
+<div class="dialog-head"><div><span class="caption">ПЛАНИРОВАНИЕ</span><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
+<label for="task-input">Название</label><input id="task-input" maxlength="160" required placeholder="Например, подготовить макет" autofocus>
+<label class="priority-choice"><input id="priority" type="checkbox"> Важная задача</label>
+<div class="dialog-actions"><button type="button" id="cancel" class="secondary">Отмена</button><button type="submit" class="primary" id="submit-task">Добавить задачу</button></div>
+</form></dialog>
+<div id="toast" class="toast" hidden><span id="message" role="status"></span><button id="undo" hidden>Вернуть</button><button id="dismiss" aria-label="Закрыть уведомление">×</button></div>
 </body>
 </html>

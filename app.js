@@ -1,128 +1,182 @@
 "use strict";
 
-const storageKey = "focus-list.tasks.v1";
-const form = document.querySelector("#task-form");
-const input = document.querySelector("#task-input");
-const list = document.querySelector("#tasks");
-const counter = document.querySelector("#counter");
-const empty = document.querySelector("#empty");
-const warning = document.querySelector("#storage-warning");
+const $ = id => document.getElementById(id);
+const key = "focus-list.tasks.v1";
+const list = $("tasks");
+const query = $("query");
+const editor = $("editor");
+const input = $("task-input");
+const priority = $("priority");
+const buttons = [...document.querySelectorAll("[data-view]")];
+const pageNames = {all:"Все задачи", active:"В работе", done:"Готово", high:"Важное"};
+let tasks = load();
+let view = "all", edited = null, anchor = null, removed = null, toastTimer;
 
-document.querySelector("#date").textContent = new Intl.DateTimeFormat("ru-RU", {
-  weekday: "long", day: "numeric", month: "long"
+$("date").textContent = new Intl.DateTimeFormat("ru-RU", {
+  weekday:"long", day:"numeric", month:"long"
 }).format(new Date());
+editor.setAttribute("aria-labelledby","editor-title");
 
-function loadTasks() {
+function load() {
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-    if (!Array.isArray(stored)) return [];
-    return stored.filter(task => task && typeof task.text === "string" &&
-      task.text.trim() && typeof task.done === "boolean");
-  } catch {
-    return [];
+    const data = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
+      typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true})) : [];
+  } catch { return []; }
+}
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(tasks));
+    $("storage-warning").hidden = true;
+  } catch { $("storage-warning").hidden = false; }
+}
+
+function matches(t) {
+  const filter = {all:true, active:!t.done, done:t.done, high:t.high}[view];
+  return filter && t.text.toLocaleLowerCase("ru").includes(query.value.trim().toLocaleLowerCase("ru"));
+}
+
+function summary() {
+  const done = tasks.filter(t => t.done).length;
+  const high = tasks.filter(t => t.high).length;
+  const pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+  const counts = {"count-all":tasks.length, total:tasks.length,
+    "count-active":tasks.length-done, "active-total":tasks.length-done,
+    "count-done":done, "done-total":done, "count-high":high};
+  Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
+  $("percent").textContent = pct + "%";
+  $("dial").style.setProperty("--progress", pct + "%");
+  $("list-title").textContent = pageNames[view];
+  buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+}
+
+function render(focusTask, focusControl) {
+  const found = tasks.filter(matches);
+  list.replaceChildren(...found.map(row));
+  summary();
+  $("empty").hidden = found.length > 0;
+  $("demo").hidden = tasks.length > 0 || view !== "all" || !!query.value.trim();
+  const copy = query.value.trim() ? ["Совпадений нет", "Попробуй другой запрос."] :
+    view === "all" ? ["Пока нет задач", "Добавь своё дело или попробуй на примерах."] :
+    view === "high" ? ["Нет важных задач", "Пометь задачу флажком, чтобы увидеть её здесь."] :
+    view === "active" ? ["Нет задач в работе", "Новые и незавершённые задачи появятся здесь."] :
+    ["Пока ничего не выполнено", "Отмеченные задачи появятся здесь."];
+  $("empty-title").textContent = copy[0];
+  $("empty-description").textContent = copy[1];
+  if (focusTask && focusControl) {
+    const newRow = list.children[found.indexOf(focusTask)];
+    (newRow?.querySelector(focusControl) ?? buttons.find(b => b.dataset.view === view)).focus();
   }
 }
 
-const tasks = loadTasks();
-let view = "all";
-const buttons = Array.from(document.querySelectorAll("[data-view]"));
-const labels = { all: "Все задачи", active: "В работе", done: "Готово" };
-const emptyCopy = {
-  all: ["Здесь пока пусто", "Добавь первую задачу в поле выше."],
-  active: ["Нет активных задач", "Добавь новую задачу или верни выполненную в работу."],
-  done: ["Пока ничего не выполнено", "Отметь задачу галочкой, и она появится здесь."]
-};
-function visible(task) {
-  return view === "all" || task.done === (view === "done");
-}
-function render() {
-  list.replaceChildren(...tasks.filter(visible).map(buildRow));
-  updateSummary();
-}
-function setView(next) {
-  view = next;
-  buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
-  document.querySelector("#list-title").textContent = labels[view];
-  render();
-}
-buttons.forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
-
-function saveTasks() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(tasks));
-    warning.hidden = true;
-  } catch {
-    warning.hidden = false;
-  }
+function icon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const use = document.createElementNS(svg.namespaceURI,"use");
+  svg.setAttribute("aria-hidden","true");
+  use.setAttribute("href","#" + id);
+  svg.append(use);
+  return svg;
 }
 
-function updateSummary() {
-  const done = tasks.filter(task => task.done).length;
-  counter.textContent = `Готово: ${done} из ${tasks.length}`;
-  const totals = [tasks.length, tasks.length - done, done];
-  ["total", "active-total", "done-total", "count-all", "count-active", "count-done"]
-    .forEach((id, index) => { document.getElementById(id).textContent = totals[index % 3]; });
-  empty.hidden = tasks.some(visible);
-  document.querySelector("#empty-title").textContent = emptyCopy[view][0];
-  document.querySelector("#empty-description").textContent = emptyCopy[view][1];
+function action(iconId, name, fn, extra = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "icon " + extra;
+  button.setAttribute("aria-label", name);
+  button.title = name;
+  button.append(icon(iconId));
+  button.addEventListener("click", fn);
+  return button;
 }
 
-function buildRow(task) {
-  const row = document.createElement("li");
-  row.className = "task";
-
+function row(t) {
+  const li = document.createElement("li");
+  li.className = "task" + (t.done ? " done" : "");
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.checked = t.done;
+  check.setAttribute("aria-label", t.text);
   const label = document.createElement("label");
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.checked = task.done;
   const title = document.createElement("span");
-  title.textContent = task.text;
-  label.append(checkbox, title);
-  checkbox.addEventListener("change", () => {
-    task.done = checkbox.checked;
-    saveTasks();
-    if (!visible(task)) {
-      const neighbor = row.nextElementSibling ?? row.previousElementSibling;
-      row.remove();
-      (neighbor?.querySelector("input") ?? input).focus();
-    }
-    updateSummary();
+  title.textContent = t.text;
+  label.append(check,title);
+  const meta = document.createElement("div");
+  meta.className = "task-meta";
+  const tag = document.createElement("span");
+  tag.className = "chip " + (t.done ? "finished" : t.high ? "urgent" : "");
+  tag.textContent = t.done ? "Готово" : t.high ? "Важное" : "В работе";
+  const flag = action("flag", "Важность: " + t.text, () => {
+    t.high = !t.high; save(); render(t, ".flag");
+  }, "flag");
+  flag.setAttribute("aria-pressed",String(t.high));
+  const edit = action("edit","Изменить: " + t.text,() => open(t,edit),"edit");
+  const del = action("trash","Удалить: " + t.text,() => {
+    const i = tasks.indexOf(t);
+    const neighbor = tasks.slice(i+1).find(matches) ?? tasks.slice(0,i).reverse().find(matches);
+    tasks.splice(i,1); save(); render(neighbor,".delete");
+    if (!neighbor) $("new-task").focus();
+    notify("Задача удалена", {task:t,index:i});
+  },"delete");
+  check.addEventListener("change", () => {
+    t.done = check.checked; save(); render(t,'input[type="checkbox"]');
   });
-
-  const remove = document.createElement("button");
-  remove.className = "delete";
-  remove.type = "button";
-  remove.textContent = "×";
-  remove.setAttribute("aria-label", `Удалить задачу: ${task.text}`);
-  remove.addEventListener("click", () => {
-    const neighbor = row.nextElementSibling ?? row.previousElementSibling;
-    tasks.splice(tasks.indexOf(task), 1);
-    row.remove();
-    saveTasks();
-    updateSummary();
-    (neighbor?.querySelector(".delete") ?? input).focus();
-  });
-
-  row.append(label, remove);
-  return row;
+  meta.append(tag,flag,edit,del);
+  li.append(label,meta);
+  return li;
 }
 
-render();
+function open(task, trigger) {
+  edited = task;
+  anchor = trigger;
+  $("editor-title").textContent = task ? "Изменить задачу" : "Новая задача";
+  $("submit-task").textContent = task ? "Сохранить" : "Добавить задачу";
+  input.value = task?.text ?? "";
+  input.setCustomValidity("");
+  priority.checked = task?.high ?? false;
+  editor.showModal();
+}
 
-input.addEventListener("input", () => input.setCustomValidity(""));
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  const text = input.value.trim();
-  if (!text) {
-    input.setCustomValidity("Введи название задачи.");
-    input.reportValidity();
-    return;
-  }
-  const task = {text, done: false};
-  tasks.push(task);
-  saveTasks();
-  if (view === "done") setView("active");
-  else { list.append(buildRow(task)); updateSummary(); }
-  form.reset();
-  input.focus();
+function notify(message, undo = null) {
+  removed = undo;
+  $("message").textContent = message;
+  $("undo").hidden = !undo;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 10000 : 3300);
+}
+function hideToast() { $("toast").hidden = true; removed = null; }
+$("undo").addEventListener("click", () => {
+  if (!removed) return;
+  const {task,index} = removed;
+  tasks.splice(index,0,task); save(); render(task,'input[type="checkbox"]');
+  notify("Задача возвращена");
 });
+$("dismiss").addEventListener("click",hideToast);
+
+$("new-task").addEventListener("click", () => open(null,$("new-task")));
+$("close-editor").addEventListener("click",() => editor.close());
+$("cancel").addEventListener("click",() => editor.close());
+editor.addEventListener("close",() => { if (anchor?.isConnected) anchor.focus(); });
+$("task-form").addEventListener("submit",e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) { input.setCustomValidity("Введи название задачи."); input.reportValidity(); return; }
+  const task = edited ?? {done:false};
+  task.text = text; task.high = priority.checked;
+  if (!edited) { tasks.unshift(task); view = "all"; query.value = ""; }
+  save(); editor.close(); render(task,edited ? ".edit" : null);
+  notify(edited ? "Изменения сохранены" : "Задача добавлена");
+});
+input.addEventListener("input",() => input.setCustomValidity(""));
+query.addEventListener("input",() => render());
+buttons.forEach(b => b.addEventListener("click",() => { view = b.dataset.view; render(); }));
+$("demo").addEventListener("click",() => {
+  if (tasks.length) return;
+  tasks.push(
+    {text:"Подготовить макет главной страницы",done:false,high:true},
+    {text:"Проверить форму на телефоне",done:false,high:false},
+    {text:"Собрать референсы для проекта",done:true,high:false}
+  ); save(); render(tasks[0],'input[type="checkbox"]'); notify("Примеры добавлены");
+});
+render();
