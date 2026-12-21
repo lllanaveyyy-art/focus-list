@@ -515,3 +515,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 [data-focus-theme="dark"] .list-scope{color:var(--ink)}
 #folder-tabs{scrollbar-color:#bcb7c3 transparent}
 [data-focus-theme="dark"] #folder-tabs{scrollbar-color:#797982 transparent}
+
+/* Keep long folder lists scrollable without the chunky platform bar. */
+#folder-tabs{--folder-scroll-thumb:#bcb7c3}
+[data-focus-theme="dark"] #folder-tabs{--folder-scroll-thumb:#797982}
+@supports selector(::-webkit-scrollbar){
+  #folder-tabs{scrollbar-width:auto;scrollbar-color:auto}
+  #folder-tabs::-webkit-scrollbar{height:5px}
+  #folder-tabs::-webkit-scrollbar-track{background:transparent}
+  #folder-tabs::-webkit-scrollbar-thumb{background:var(--folder-scroll-thumb);border-radius:999px}
+  #folder-tabs::-webkit-scrollbar-button{display:none;width:0;height:0}
+}
