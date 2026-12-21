@@ -60,7 +60,15 @@
     get("account-member").hidden = !signed;
     get("account-email").textContent = signed ? user.primaryEmailAddress?.emailAddress ?? "аккаунт Clerk" : "";
     if (signed && formKind) unmountAuth();
-    document.dispatchEvent(new CustomEvent("focus:account", {detail:{userId:signed ? user.id : null}}));
+    const userId = signed ? user.id : null;
+    document.dispatchEvent(new CustomEvent("focus:account", {detail:{
+      userId, getToken:async () => {
+        if (!userId || clerk?.user?.id !== userId) return null;
+        const session = clerk.session;
+        const token = await session?.getToken();
+        return clerk.session === session && clerk.user?.id === userId ? token : null;
+      }
+    }}));
   }
 
   async function initialize() {

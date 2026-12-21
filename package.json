@@ -1,0 +1,11 @@
+{
+  "name": "focus-list",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@clerk/backend": "3.41.0"
+  }
+}

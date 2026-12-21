@@ -3,6 +3,7 @@
 const $ = id => document.getElementById(id);
 const guestKey = "focus-list.tasks.v1";
 let key = guestKey;
+let accountId = null, accountBaseline = [];
 const list = $("tasks");
 const query = $("query");
 const editor = $("editor");
@@ -15,15 +16,21 @@ let view = "all", edited = null, anchor = null, removed = null, toastTimer;
 
 editor.setAttribute("aria-labelledby","editor-title");
 
-function load() {
+function load(storageKey = key) {
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? "[]");
+    const data = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
     return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
       typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true})) : [];
   } catch { return []; }
 }
 
 function save() {
+  if (accountId) {
+    tasks.forEach((t,i) => { if (!t.id) { t.id = FocusSync.id(); t.created = Date.now()-i; } });
+    FocusSync.save(accountBaseline,tasks);
+    accountBaseline = tasks.map(t => ({...t}));
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(tasks));
     $("storage-warning").hidden = true;
@@ -181,17 +188,45 @@ $("demo").addEventListener("click",() => {
 render();
 
 
-// Account identity comes from the active Clerk session, never from a typed address.
+// Use the active Clerk identity; never carry a list between accounts.
+function showGuestImport() {
+  $("copy-guest").hidden = !accountId || FocusSync.guestImported() || !load(guestKey).length;
+}
+$("copy-guest").addEventListener("click", () => {
+  const copied = FocusSync.copyGuest(load(guestKey));
+  if (!copied.length) return;
+  tasks.unshift(...copied);
+  accountBaseline = tasks.map(t => ({...t}));
+  showGuestImport();
+  render();
+  notify("Задачи добавлены в кабинет");
+});
 document.addEventListener("focus:account", event => {
-  const userId = event.detail?.userId;
-  const nextKey = typeof userId === "string" && /^user_[A-Za-z0-9]+$/.test(userId)
-    ? guestKey + ".account." + userId : guestKey;
-  if (key === nextKey) return;
+  const {userId,getToken} = event.detail ?? {};
+  const nextId = typeof userId === "string" && /^user_[A-Za-z0-9]+$/.test(userId) && typeof getToken === "function" ? userId : null;
+  if (accountId === nextId) return;
   if (editor.open) editor.close();
   hideToast();
-  key = nextKey;
-  tasks = load();
+  accountId = nextId;
+  key = accountId ? guestKey + ".account." + accountId : guestKey;
+  $("sync-prompt").hidden = !!accountId;
+  $("guest-storage").hidden = !!accountId;
+  $("storage-warning").hidden = true;
   query.value = "";
   view = "all";
+  accountBaseline = [];
+  if (!accountId) {
+    FocusSync.setAccount(null);
+    tasks = load();
+  } else {
+    tasks = [];
+    FocusSync.setAccount(accountId,getToken,load(), next => {
+      if (editor.open || JSON.stringify(next) === JSON.stringify(tasks)) return;
+      tasks = next;
+      accountBaseline = next.map(t => ({...t}));
+      render();
+    });
+  }
   render();
+  showGuestImport();
 });

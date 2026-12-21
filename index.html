@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f6fc">
-<meta name="description" content="Фокус — локальный планер задач с приоритетами и поиском.">
+<meta name="description" content="Фокус — планер задач с приоритетами, поиском и личным кабинетом.">
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="./style.css">
+<script defer src="./task-sync.js"></script>
 <script defer src="./app.js"></script>
 <script defer src="./account.js"></script>
 </head>
@@ -34,12 +35,12 @@
 <button data-view="done" aria-pressed="false"><svg><use href="#check"/></svg>Готово<b id="count-done">0</b></button>
 <button data-view="high" aria-pressed="false"><svg><use href="#flag"/></svg>Важное<b id="count-high">0</b></button>
 </nav>
-<div class="local"><i></i><span>Личное пространство<small>Данные на этом устройстве</small></span></div>
+<div class="local" id="guest-storage"><i></i><span>Гостевой режим<small>Задачи на этом устройстве</small></span></div>
 </aside>
 <main>
 <div class="top"><span>Пространство <b>›</b> <strong>Мой планер</strong></span><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
 <section class="hero">
-<div class="hero-copy"><h1>Мои задачи</h1><p>Задачи в кабинете сохраняются в этом браузере.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
+<div class="hero-copy"><h1>Мои задачи</h1><p id="sync-prompt">Войдите в личный кабинет, чтобы сохранять задачи и открывать их на любом устройстве.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
 <svg class="art" viewBox="0 0 480 300" fill="none" aria-hidden="true">
 <defs><linearGradient id="card" x2="1" y2="1"><stop stop-color="#c4b4ff"/><stop offset="1" stop-color="#6944eb"/></linearGradient><linearGradient id="gloss" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d6caff" opacity=".45"/></pattern></defs>
 <rect x="45" y="12" width="380" height="275" fill="url(#dots)"/>
@@ -56,6 +57,7 @@
 <div class="panel-head"><div><span class="caption">СПИСОК ДЕЛ</span><h2 id="list-title">Все задачи</h2></div><label class="search"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label></div>
 <ul id="tasks" aria-label="Список задач"></ul>
 <div id="empty" class="empty"><div class="empty-icon"><svg><use href="#grid"/></svg></div><strong id="empty-title"></strong><p id="empty-description"></p><button id="demo" class="secondary">Добавить примеры</button></div>
+<p id="sync-status" class="muted" role="status" hidden></p>
 <p id="storage-warning" class="warn" role="alert" hidden>Браузер не дал сохранить изменения. После перезагрузки они могут пропасть.</p>
 </section>
 <div class="rail">
@@ -76,13 +78,14 @@
 <dialog id="account" aria-labelledby="account-title">
 <div class="dialog-head"><div><span class="caption">ЛИЧНОЕ ПРОСТРАНСТВО</span><h2 id="account-title">Личный кабинет</h2></div><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>
 <div id="account-guest">
-<p class="account-copy">Войди по почте, чтобы открыть отдельный список задач в этом браузере.</p>
+<p class="account-copy" hidden></p>
 <p id="account-status" class="account-status" role="status">Подключаем вход по почте…</p>
 <div class="account-actions"><button type="button" id="account-signin" class="primary" disabled>Войти по почте</button><button type="button" id="account-signup" class="secondary" disabled>Создать аккаунт</button></div>
 </div>
 <div id="account-member" hidden>
 <p class="account-copy">Ты вошёл как <strong id="account-email"></strong>.</p>
-<p class="account-copy">Задачи этого кабинета сохраняются на этом устройстве. Синхронизации между устройствами пока нет.</p>
+<p class="account-copy">Войдите в этот аккаунт на другом устройстве, чтобы открыть тот же список задач.</p>
+<button id="copy-guest" type="button" class="secondary" hidden>Добавить гостевые задачи в кабинет</button>
 <div class="account-actions"><button type="button" id="account-profile" class="primary">Настройки профиля</button><button type="button" id="account-signout" class="secondary">Выйти</button></div>
 <p id="account-error" class="warn" role="alert" hidden></p>
 </div>
