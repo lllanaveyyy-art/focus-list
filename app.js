@@ -161,15 +161,44 @@ function updateSelection() {
   $("selection-important").hidden = batch.every(t => t.high);
   $("selection-unimportant").hidden = batch.every(t => !t.high);
 }
+const newFolderChoice = "new-folder";
+function configureNewFolder(picker, focus = false) {
+  const field = $(picker.id + "-name");
+  const show = picker.value === newFolderChoice;
+  $(picker.id + "-new").hidden = !show;
+  field.disabled = !show;
+  field.required = show;
+  field.setCustomValidity("");
+  if (show && focus) field.focus();
+}
+function resolveFolderChoice(picker) {
+  const value = picker.value;
+  if (value !== newFolderChoice) return !value || activeLists().some(t => t.id === value) ? value : null;
+  const field = $(picker.id + "-name");
+  const name = field.value.trim();
+  if (!name || listRecords().some(t => t.text.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"))) {
+    field.setCustomValidity(name ? "Папка с таким названием уже есть." : "Введи название папки.");
+    field.reportValidity(); return null;
+  }
+  const id = FocusSync.id();
+  tasks.push({id,text:name,kind:"list",done:false,high:false,created:Date.now()});
+  return id;
+}
+for (const id of ["task-list-picker","move-picker"]) {
+  $(id).addEventListener("change", () => configureNewFolder($(id),true));
+  $(id+"-name").addEventListener("input", () => $(id+"-name").setCustomValidity(""));
+}
 function fillListPicker(picker, empty, value) {
-  const values = [["",empty], ...activeLists().map(t => [t.id,t.text])];
+  const values = [["",empty], ...activeLists().map(t => [t.id,t.text]), [newFolderChoice,"＋ Новая папка"]];
   picker.replaceChildren(...values.map(([id,name]) => {
     const opt = document.createElement("option");
     opt.value = id;
     opt.textContent = name;
     return opt;
   }));
-  picker.value = values.some(([id]) => id === value) ? value : "";
+  picker.value = values.some(([id]) => id !== newFolderChoice && id === value) ? value : "";
+  $(picker.id + "-name").value = "";
+  configureNewFolder(picker);
 }
 const compareTasks = (a,b) => {
   if (a.rank == null && b.rank == null) return Number(b.high)-Number(a.high);
@@ -207,7 +236,6 @@ function render(focusTask, focusControl) {
   $("folder-tabs").setAttribute("aria-label", archivingView ? "Архивные папки" : "Папки задач");
   $("filter-options").hidden = archivingView;
   $("filter-trigger").classList.toggle("filter-active", view !== "all");
-  $("create-list").hidden = !!selectedList || archivingView;
   $("list-options").hidden = !manageFolder;
   if (!manageFolder) $("list-options").open = false;
   $("rename-list").hidden = !manageFolder;
@@ -509,10 +537,10 @@ $("cancel-move").addEventListener("click", () => moveEditor.close());
 moveEditor.addEventListener("close", () => { if (moveAnchor?.isConnected) moveAnchor.focus(); moving = []; });
 $("move-form").addEventListener("submit", event => {
   event.preventDefault();
-  const dest = $("move-picker").value;
-  if (dest && !activeLists().some(t => t.id === dest)) return moveEditor.close();
   const moved = tasks.filter(t => moving.includes(taskKey(t)) && t.kind !== "list");
   if (!moved.length) return moveEditor.close();
+  const dest = resolveFolderChoice($("move-picker"));
+  if (dest === null) return;
   moved.forEach(t => { t.listId = dest || null; });
   save(); moveEditor.close(); finishBulk();
   notify("Перемещено задач: " + moved.length);
@@ -550,14 +578,18 @@ $("task-form").addEventListener("submit",e => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text) { input.setCustomValidity("Введи название задачи."); input.reportValidity(); return; }
+  const picker = $("task-list-picker");
+  const createsFolder = picker.value === newFolderChoice;
+  const assignedList = resolveFolderChoice(picker);
+  if (assignedList === null) return;
   const task = edited ?? {done:false,high:false};
   task.text = text;
   const description = $("task-description").value.trim();
   if (description || task.description) task.description = description || null;
-  const assignedList = $("task-list-picker").value;
   if (assignedList) task.listId = assignedList;
   else if (task.listId) task.listId = null;
   if (!edited) { tasks.unshift(task); if (view === "archived") { selectedList = ""; if (location.hash === "#archive") location.hash = "task-list"; } view = "all"; query.value = ""; }
+  if (createsFolder) { selectedList = assignedList; view = "all"; query.value = ""; selectedKeys.clear(); }
   save(); editor.close(); render(task,edited ? ".row-options summary" : null);
   notify(edited ? "Изменения сохранены" : "Задача добавлена");
 });
@@ -589,7 +621,6 @@ document.addEventListener("keydown", event => {
   current.querySelector("summary")?.focus();
   event.preventDefault();
 });
-$("create-list").addEventListener("click", () => openListEditor());
 $("rename-list").addEventListener("click", () => {
   const record = listRecords().find(t => t.id === selectedList);
   if (record) openListEditor(record);

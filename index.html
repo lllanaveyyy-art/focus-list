@@ -8,9 +8,9 @@
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <script src="./theme.js?v=2"></script>
-<link rel="stylesheet" href="./style.css?v=mobile-header-icons">
+<link rel="stylesheet" href="./style.css?v=folder-picker">
 <script defer src="./task-sync.js?v=inline-details"></script>
-<script defer src="./app.js?v=select-from-menu"></script>
+<script defer src="./app.js?v=folder-picker"></script>
 <script defer src="./account.js?v=standard-wallpaper"></script>
 </head>
 <body>
@@ -67,7 +67,6 @@
 <div class="panel-head task-toolbar">
 <div class="folder-strip">
 <nav id="folder-tabs" class="folder-tabs" aria-label="Папки задач"><button type="button" data-folder="" aria-pressed="true">Все</button></nav>
-<button id="create-list" type="button" class="folder-add" title="Новая папка" aria-label="Новая папка"><svg aria-hidden="true"><use href="#plus"/></svg><span>Папка</span></button>
 <details id="list-options" class="options folder-options" hidden><summary id="folder-menu" aria-label="Управление папками" title="Управление папками"><svg aria-hidden="true"><use href="#more"/></svg></summary>
 <div class="option-panel"><button id="rename-list" type="button" hidden>Переименовать папку</button><button id="archive-folder" type="button" hidden>Архивировать папку</button><button id="remove-list" type="button" class="danger" hidden>Удалить папку</button></div>
 </details><button id="restore-folder" type="button" class="secondary" hidden>Восстановить папку</button></div>
@@ -119,7 +118,7 @@
 <div class="dialog-head"><div><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
 <label for="task-input">Название задачи</label><input id="task-input" maxlength="160" required autofocus>
 <label for="task-description">Описание <span class="description-optional">(необязательно)</span></label><textarea id="task-description" maxlength="300" rows="3"></textarea>
-<label for="task-list-picker">Папка</label><select id="task-list-picker"><option value="">Без папки</option></select>
+<label for="task-list-picker">Папка</label><select id="task-list-picker"><option value="">Без папки</option></select><div id="task-list-picker-new" class="new-folder-field" hidden><label for="task-list-picker-name">Название новой папки</label><input id="task-list-picker-name" maxlength="48" disabled></div>
 <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Отмена</button><button type="submit" class="primary" id="submit-task">Добавить задачу</button></div>
 </form></dialog>
 <dialog id="list-editor" aria-labelledby="list-editor-title"><form id="list-form">
@@ -130,7 +129,7 @@
 <dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить папку?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить папку</button></div></form></dialog>
 <dialog id="move-editor" aria-labelledby="move-title"><form id="move-form">
 <h2 id="move-title">Переместить в папку</h2>
-<label for="move-picker">Папка</label><select id="move-picker"></select>
+<label for="move-picker">Папка</label><select id="move-picker"></select><div id="move-picker-new" class="new-folder-field" hidden><label for="move-picker-name">Название новой папки</label><input id="move-picker-name" maxlength="48" disabled></div>
 <div class="dialog-actions"><button type="button" id="cancel-move" class="secondary">Отмена</button><button type="submit" class="primary">Переместить</button></div>
 </form></dialog>
 <dialog id="account" aria-labelledby="account-title">

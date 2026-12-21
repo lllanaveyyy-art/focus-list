@@ -618,3 +618,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .page-header #account-trigger-name{position:absolute;width:1px;height:1px;max-width:none;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .page-header :is(#account-trigger-icon,#account-trigger-photo){width:24px;height:24px}
 }
+
+.new-folder-field label{display:block;margin:10px 0 5px}
+.new-folder-field input{box-sizing:border-box;width:100%;min-height:39px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+[data-focus-theme=dark] .new-folder-field input{background:#292a30}
