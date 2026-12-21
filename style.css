@@ -647,3 +647,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #demo-toggle[aria-pressed=true]{background:#6044cd;color:#fff;border-color:#6044cd}
 #demo-frame{display:block;border:0;width:100%;height:calc(100dvh - 78px - env(safe-area-inset-bottom));background:var(--surface,#fff)}
 [data-demo-mode] #account-open{display:none}
+
+/* Keep task names readable above expanded notes. */
+.task-select,.archive-task-details>summary{font-size:16px;line-height:1.35}
+.archive-task-details>summary{font-weight:650}
+@media(max-width:640px){.task-select,.archive-task-details>summary{font-size:15px}}
