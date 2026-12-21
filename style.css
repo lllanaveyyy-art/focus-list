@@ -550,7 +550,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .description-optional{color:var(--muted);font-weight:400}
 
 .task-column{min-width:0}
-.archive-board{margin-top:12px;scroll-margin-top:100px}
+.archive-board{min-height:0;margin-top:12px;scroll-margin-top:100px}
+.archive-board:not([open]){padding-block:0}
+.archive-board:not([open])>summary{min-height:44px}
 .archive-board>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--ink);font-weight:700;min-height:34px}
 .archive-board>summary::-webkit-details-marker{display:none}
 .archive-board>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
