@@ -299,3 +299,5 @@ main{max-width:1280px}
 
 .folder-add{align-self:center;display:grid;place-items:center;flex:none;width:35px;height:35px;border:0;border-radius:8px;color:#6942ad;background:#f1e9ff}
 .folder-add:hover{background:#e8d9ff}.folder-add svg{width:17px;height:17px}
+
+.folder-add{display:inline-flex;align-items:center;justify-content:center;width:auto;gap:4px;padding:0 8px;font-size:12px;font-weight:750;white-space:nowrap}
