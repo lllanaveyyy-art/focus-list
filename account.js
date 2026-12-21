@@ -59,7 +59,6 @@
     get("account-guest").hidden = signed;
     get("account-member").hidden = !signed;
     get("account-email").textContent = signed ? user.primaryEmailAddress?.emailAddress ?? "аккаунт Clerk" : "";
-    if (signed && formKind) unmountAuth();
     const userId = signed ? user.id : null;
     document.dispatchEvent(new CustomEvent("focus:account", {detail:{
       userId, getToken:async () => {
@@ -69,6 +68,7 @@
         return clerk.session === session && clerk.user?.id === userId ? token : null;
       }
     }}));
+    if (signed && formKind) unmountAuth();
   }
 
   async function initialize() {

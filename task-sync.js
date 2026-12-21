@@ -18,9 +18,12 @@
   let active = null;
   function display(state, text = "") {
     if (active === state) {
-      const node = document.getElementById("sync-status");
-      node.textContent = text;
-      node.hidden = !text;
+      for (const id of ["sync-status","account-sync-status"]) {
+        const node = document.getElementById(id);
+        if (!node) continue;
+        node.textContent = text;
+        node.hidden = !text;
+      }
     }
   }
   function persist(state) {
@@ -75,9 +78,9 @@
     }
     state.guestReceipt = guest.id;
   }
-  function persistAndRelease(state) {
+  function persistAndRelease(state, confirmed = false) {
     const stored = persist(state);
-    if (stored && state.releaseGuest) {
+    if (stored && confirmed && state.releaseGuest && !Object.keys(state.pending).length) {
       state.releaseGuest();
       state.releaseGuest = null;
     }
@@ -141,13 +144,21 @@
       if (active !== state) return;
       if (!Array.isArray(result.tasks) || result.userId !== state.userId) throw new Error("sync");
       state.remote = index(result.tasks);
+      let unconfirmed = false;
       for (const [key,value] of Object.entries(sent)) {
+        const remote = state.remote[key];
+        const accepted = value === null ? !remote : remote && remote.text === value.text &&
+          remote.done === value.done && remote.high === value.high && remote.created === value.created &&
+          !!remote.archived === !!value.archived && (remote.kind ?? "") === (value.kind ?? "") &&
+          (remote.listId ?? "") === (value.listId ?? "");
+        if (!accepted) { unconfirmed = true; continue; }
         if (state.pending[key] === value) delete state.pending[key];
       }
-      persistAndRelease(state);
+      persistAndRelease(state, !unconfirmed);
       state.onTasks(overlay(state.remote,state.pending));
-      display(state,Object.keys(state.pending).length ? "Синхронизация…" : "Задачи синхронизированы");
-      ok = true;
+      display(state, unconfirmed ? "Сервер ещё не подтвердил сохранение. Задачи пока доступны в этом браузере." :
+        Object.keys(state.pending).length ? "Синхронизация…" : "Задачи синхронизированы");
+      ok = !unconfirmed;
     } catch (error) {
       display(state,error.message === "quota" ? "Место в кабинете закончилось. Удалите ненужные задачи, чтобы продолжить синхронизацию." :
         "Не удалось синхронизировать задачи. Повторим автоматически.");
