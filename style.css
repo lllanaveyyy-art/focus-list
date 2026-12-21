@@ -301,3 +301,14 @@ main{max-width:1280px}
 .folder-add:hover{background:#e8d9ff}.folder-add svg{width:17px;height:17px}
 
 .folder-add{display:inline-flex;align-items:center;justify-content:center;width:auto;gap:4px;padding:0 8px;font-size:12px;font-weight:750;white-space:nowrap}
+
+.task-toolbar{gap:12px;align-items:center;margin:0 0 6px;border-bottom:1px solid #e6ddef;min-width:0}
+.task-toolbar .folder-strip{flex:1 1 0;margin:0;min-width:0;border:0}
+.task-toolbar .list-tools{flex:0 1 220px;padding-bottom:4px}
+.active-task-filter{margin:8px 0 3px;font-size:15px;color:#654887}
+@media(max-width:600px){
+  .task-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;border:0}
+  .task-toolbar .folder-strip{border-bottom:1px solid #e6ddef}
+  .task-toolbar .list-tools{padding:0}
+  .task-toolbar .list-tools .search{flex-basis:auto}
+}

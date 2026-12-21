@@ -143,6 +143,7 @@ function render(focusTask, focusControl) {
   if (selectedList && !listRecords().some(t => t.id === selectedList)) selectedList = "";
   renderFolders();
   $("filter-trigger").classList.toggle("filter-active", view !== "all");
+  $("create-list").hidden = Boolean(selectedList);
   $("list-options").hidden = !selectedList;
   if (!selectedList) $("list-options").open = false;
   $("rename-list").hidden = !selectedList;
