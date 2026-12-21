@@ -19,7 +19,9 @@
   authPanel.append(authBack, authForm);
   new MutationObserver(() => {
     const title = authForm.querySelector("h1,h2");
-    authBack.hidden = !formKind || title?.textContent.trim() !== "Проверь почту";
+    const code = authForm.querySelector('input[aria-label="Enter verification code"]');
+    if (code) code.setAttribute("aria-label", "Код подтверждения");
+    authBack.hidden = !formKind || !/^(Проверь|Подтверди) почту$/.test(title?.textContent.trim() ?? "");
   }).observe(authForm, {subtree:true, childList:true, characterData:true});
   authBack.addEventListener("click", () => {
     if (!formKind) return;
@@ -81,6 +83,8 @@
         localization: {
           locale: "ru-RU",
           backButton: "Назад",
+          identityPreviewEditButton__emailAddress: "Изменить почту",
+          identityPreviewEditButton__identifier: "Изменить адрес",
           lastAuthenticationStrategy: "Ранее",
           dividerText: "или",
           socialButtonsBlockButton: "Продолжить через {{provider|titleize}}",
