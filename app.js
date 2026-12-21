@@ -65,7 +65,7 @@ function demoSeed() {
     entry(16,4,"Выбрать фото на выходных","Выбери по одному удачному снимку с каждой прогулки.\nОставь только те кадры, к которым хочется вернуться, а дубли убери.",true)
   ];
 }
-let tasks = demoMode ? demoSeed() : load();
+let tasks = demoMode ? (document.documentElement.hasAttribute("data-demo-preview-home") ? [] : demoSeed()) : load();
 const listRecords = () => tasks.filter(t => t.kind === "list");
 let archivedFolderIds = new Set();
 const inScope = t => t.kind !== "list" && !archivedFolderIds.has(t.listId) && (!selectedList || t.listId === selectedList);
@@ -561,8 +561,7 @@ function openMove(batch, trigger) {
 $("selection-move").addEventListener("click", () => openMove(chosenTasks(),$("bulk-options").querySelector("summary")));
 $("cancel-move").addEventListener("click", () => moveEditor.close());
 moveEditor.addEventListener("close", () => { if (moveAnchor?.isConnected) moveAnchor.focus(); moving = []; });
-$("move-form").addEventListener("submit", event => {
-  event.preventDefault();
+function commitTaskMove() {
   const moved = tasks.filter(t => moving.includes(taskKey(t)) && t.kind !== "list");
   if (!moved.length) return moveEditor.close();
   const dest = resolveFolderChoice($("move-picker"));
@@ -570,7 +569,9 @@ $("move-form").addEventListener("submit", event => {
   moved.forEach(t => { t.listId = dest || null; });
   save(); moveEditor.close(); finishBulk();
   notify("Перемещено задач: " + moved.length);
-});
+}
+$("confirm-move").addEventListener("click", commitTaskMove);
+$("move-form").addEventListener("submit", event => { event.preventDefault(); commitTaskMove(); });
 $("selection-delete").addEventListener("click", () => {
   const entries = tasks.map((task,index) => ({task,index}))
     .filter(({task}) => matches(task) && selectedKeys.has(taskKey(task)));
@@ -597,10 +598,7 @@ $("selection-archive").addEventListener("click", () => {
 });
 $("dismiss").addEventListener("click",hideToast);
 
-for (const id of ["new-task", "list-add"]) {
-  const trigger = $(id);
-  trigger.addEventListener("click", () => open(null,trigger));
-}
+$("list-add").addEventListener("click", event => open(null,event.currentTarget));
 $("close-editor").addEventListener("click",() => editor.close());
 $("cancel").addEventListener("click",() => editor.close());
 editor.addEventListener("close",() => { if (anchor?.isConnected) anchor.focus(); });
@@ -683,6 +681,7 @@ $("remove-list").addEventListener("click", () => {
 $("archive-delete-folder").addEventListener("click", () => {
   const record = listRecords().find(t => t.id === archiveFolder && t.archived);
   if (!record) return;
+  $("archive-folder-actions").open = false;
   deletingListId = record.id;
   const count = tasks.filter(task => task.kind !== "list" && task.listId === record.id).length;
   $("delete-list-note").textContent = "Папка «" + record.text + "» и все её задачи (" + count + ") будут удалены насовсем. Восстановить их не получится.";
@@ -690,8 +689,7 @@ $("archive-delete-folder").addEventListener("click", () => {
 });
 $("cancel-delete-list").addEventListener("click", () => deleteListEditor.close());
 deleteListEditor.addEventListener("close", () => { deletingListId = ""; });
-$("delete-list-form").addEventListener("submit", event => {
-  event.preventDefault();
+function deleteArchivedFolder() {
   const id = deletingListId;
   if (!id || !listRecords().some(t => t.id === id && t.archived)) return deleteListEditor.close();
   tasks = tasks.filter(t => t.id !== id && t.listId !== id);
@@ -699,7 +697,9 @@ $("delete-list-form").addEventListener("submit", event => {
   save(); deleteListEditor.close(); render();
   ($("archive-tabs").firstElementChild ?? $("archive").querySelector("summary"))?.focus({preventScroll:true});
   notify("Папка и её задачи удалены насовсем");
-});
+}
+$("confirm-delete-list").addEventListener("click", deleteArchivedFolder);
+$("delete-list-form").addEventListener("submit", event => { event.preventDefault(); deleteArchivedFolder(); });
 $("close-list").addEventListener("click", () => listEditor.close());
 $("cancel-list").addEventListener("click", () => listEditor.close());
 listName.addEventListener("input", () => listName.setCustomValidity(""));
@@ -763,8 +763,7 @@ taskDeleteEditor.addEventListener("close", () => {
   pendingTaskRemoval = null;
   if (anchor?.isConnected) anchor.focus();
 });
-$("task-delete-form").addEventListener("submit", event => {
-  event.preventDefault();
+function deleteArchivedTasks() {
   const request = pendingTaskRemoval;
   if (!request || request.accountId !== accountId) return taskDeleteEditor.close();
   const entries = tasks.filter(task => request.keys.has(taskKey(task)) && isTaskInArchive(task));
@@ -780,7 +779,9 @@ $("task-delete-form").addEventListener("submit", event => {
     $("archive").querySelector("summary")?.focus({preventScroll:true});
   }
   notify(entries.length === 1 ? "Задача удалена насовсем" : "Удалено насовсем: " + entries.length);
-});
+}
+$("confirm-delete-task").addEventListener("click", deleteArchivedTasks);
+$("task-delete-form").addEventListener("submit", event => { event.preventDefault(); deleteArchivedTasks(); });
 
 function enterArchive() {
   $("filter-options").open = false;
@@ -812,7 +813,10 @@ function renderArchive() {
     });
     return tab;
   }));
-  $("archive-folder-actions").hidden = !archiveFolder;
+  const folderMenu = $("archive-folder-actions");
+  if (folderMenu.dataset.folder !== archiveFolder) folderMenu.open = false;
+  folderMenu.dataset.folder = archiveFolder;
+  folderMenu.hidden = !archiveFolder;
   const entries = tasks.filter(t => t.kind !== "list" && (archiveFolder ? t.listId === archiveFolder :
     t.archived && !archivedFolderIds.has(t.listId))).sort(compareTasks);
   $("archive-empty").hidden = !!entries.length;
@@ -865,6 +869,7 @@ $("archive").addEventListener("toggle", renderArchive);
 $("archive-restore-folder").addEventListener("click", () => {
   const folder = listRecords().find(t => t.id === archiveFolder && t.archived);
   if (!folder) return;
+  $("archive-folder-actions").open = false;
   delete folder.archived; archiveFolder = "";
   save(); render(); $("archive-tabs").firstElementChild?.focus();
   notify("Папка и её задачи восстановлены");
@@ -880,26 +885,74 @@ buttons.forEach(b => b.addEventListener("click",() => {
 const demoToggle = $("demo-toggle");
 if (demoToggle) {
   const frame = $("demo-frame"), container = $("demo-shell"), planner = $("planner");
-  const footer = $("demo-footer"), demoLabel = $("demo-label");
+  const footer = $("demo-footer"), demoLabel = $("demo-label"), home = $("demo-home");
+  const demoTitle = demoToggle.querySelector(".demo-title");
+  window.addEventListener("message", event => {
+    const theme = event.data?.theme;
+    if (container.hidden || event.source !== frame.contentWindow || event.data?.type !== "focus-demo-theme" || !["light","dark"].includes(theme)) return;
+    if (theme !== document.documentElement.dataset.focusTheme) $("theme-toggle").click();
+  });
   let priorScroll = 0;
   demoToggle.addEventListener("click", () => {
     const opening = demoToggle.getAttribute("aria-pressed") !== "true";
     demoToggle.setAttribute("aria-pressed",String(opening));
+    demoTitle.textContent = opening ? "Выйти из демо" : "Как это работает";
     footer.classList.toggle("demo-active",opening);
     demoLabel.hidden = !opening;
     if (opening) {
       priorScroll = window.scrollY;
-      frame.src = "./demo.html";
+      footer.prepend(demoToggle);
+      footer.hidden = false;
+      const currentTheme = document.documentElement.dataset.focusTheme === "dark" ? "dark" : "light";
+      frame.src = `./demo.html?v=welcome-aligned&theme=${currentTheme}`;
       planner.hidden = true;
       container.hidden = false;
       window.scrollTo(0,0);
+      demoToggle.focus({preventScroll:true});
     } else {
       frame.removeAttribute("src");
       container.hidden = true;
       planner.hidden = false;
+      home.append(demoToggle);
+      footer.hidden = true;
       demoToggle.focus({preventScroll:true});
       window.scrollTo(0,priorScroll);
     }
+  });
+}
+const welcome = $("welcome-panel");
+if (welcome) {
+  const homeNav = $("home-nav");
+  const tasksNav = $("tasks-nav");
+  const welcomeKey = "focus-welcome-seen-v1";
+  let seen = false;
+  try { seen = localStorage.getItem(welcomeKey) === "1"; } catch {}
+  function displayWelcome(show,{focus = false, remember = false} = {}) {
+    welcome.hidden = !show;
+    homeNav.toggleAttribute("aria-current",show);
+    if (show) homeNav.setAttribute("aria-current","page");
+    if (!show && remember) {
+      try { localStorage.setItem(welcomeKey,"1"); } catch {}
+    }
+    if (focus) $(show ? "welcome-title" : "task-list").focus();
+  }
+  const isWorkspaceHash = () => ["#task-list","#progress","#archive"].includes(location.hash);
+  displayWelcome(location.hash === "#welcome-panel" || (!seen && !isWorkspaceHash()));
+  function navigate(show) {
+    const fragment = show ? "#welcome-panel" : "#task-list";
+    if (location.hash !== fragment) history.pushState(null,"",fragment);
+    displayWelcome(show,{focus:true,remember:!show});
+    window.scrollTo(0,0);
+  }
+  homeNav.addEventListener("click", event => { if (!(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {event.preventDefault();navigate(true);} });
+  tasksNav.addEventListener("click", event => { if (!(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {event.preventDefault();navigate(false);} });
+  $("welcome-tasks").addEventListener("click", () => navigate(false));
+  $("planner").addEventListener("click", event => {
+    if (event.target.closest("#archive-nav,a[href='#progress'],#search-toggle") && !welcome.hidden) displayWelcome(false,{remember:true});
+  }, true);
+  window.addEventListener("hashchange", () => {
+    if(location.hash === "#welcome-panel") displayWelcome(true);
+    else if(isWorkspaceHash()) displayWelcome(false,{remember:true});
   });
 }
 const folderNav = $("folder-tabs");
@@ -1047,7 +1100,7 @@ document.addEventListener("focus:account", event => {
   descriptionDrafts.clear();
   accountId = nextId;
   key = accountId ? guestKey + ".account." + accountId : guestKey;
-  $("sync-prompt").hidden = !!accountId;
+  if ($("sync-prompt")) $("sync-prompt").hidden = !!accountId;
   $("guest-storage").hidden = !!accountId;
   $("storage-warning").hidden = true;
   query.value = "";

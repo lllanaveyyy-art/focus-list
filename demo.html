@@ -7,10 +7,725 @@
 <meta name="description" content="Фокус — планер задач с приоритетами, поиском и личным кабинетом.">
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<script src="./theme.js?v=2"></script>
-<link rel="stylesheet" href="./style.css?v=archive-first-delete">
-<script defer src="./task-sync.js?v=inline-details"></script>
-<script defer src="./app.js?v=archive-first-delete"></script>
+<script>(() => {
+  "use strict";
+  const key = "focus-interface-theme";
+  const root = document.documentElement;
+  function readTheme() {
+    const theme = new URLSearchParams(location.search).get("theme");
+    if (theme === "dark" || theme === "light") return root.dataset.demoTheme ||= theme;
+    try { return localStorage.getItem(key) === "dark" ? "dark" : "light"; }
+    catch { return "light"; }
+  }
+  function applyTheme(value) {
+    const dark = value === "dark";
+    root.dataset.focusTheme = dark ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#333439" : "#f7f6fc");
+    const toggle = document.getElementById("theme-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", String(dark));
+      toggle.title = dark ? "Включить светлую тему" : "Включить тёмную тему";
+    }
+  }
+  applyTheme(readTheme());
+  document.addEventListener("DOMContentLoaded", () => {
+    applyTheme(root.dataset.focusTheme);
+    document.getElementById("theme-toggle")?.addEventListener("click", () => {
+      const value = root.dataset.focusTheme === "dark" ? "light" : "dark";
+      applyTheme(value);
+      if (root.dataset.demoTheme) {
+        root.dataset.demoTheme = value;
+        window.parent.postMessage({type:"focus-demo-theme",theme:value},"*");
+        return;
+      }
+      try { localStorage.setItem(key, value); } catch { /* Keep the choice for this visit. */ }
+    });
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === key || event.key === null) applyTheme(readTheme());
+  });
+})();
+</script>
+<style>:root{color-scheme:light;--bg:#f7f6fc;--ink:#1f1a30;--muted:#665e78;--accent:#6840d9;--line:#eae5f3;--surface:#fff;--lav:#f0eaff;--green:#e5f9d8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-width:300px}
+[hidden]{display:none!important}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #8455e8;outline-offset:3px}
+button{transition:background .16s,color .16s,transform .16s}
+button:active{transform:translateY(1px)}
+button svg,.empty-icon svg,.brand-icon svg,.search svg,.overline svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;max-width:1680px;margin:auto}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:33px 20px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;line-height:1.15;font-weight:850;letter-spacing:-.055em;padding:0 8px}
+.brand-icon{height:42px;width:42px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 5px 12px #6840d947}
+.brand-icon svg{fill:currentColor;stroke-width:1}
+.brand small,.local small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0;margin-top:4px}
+.nav-title,.caption{font-size:10px;letter-spacing:.16em;font-weight:800;color:#716586}
+.nav-title{margin:0 0 -5px 10px}
+nav{display:grid;gap:5px}
+nav button{border:0;background:none;color:#55506a;display:flex;align-items:center;gap:10px;font-size:13px;text-align:left;min-height:44px;border-radius:11px;padding:0 10px;white-space:nowrap;font-weight:650}
+nav button:hover{background:#f6f3ff}
+nav button[aria-pressed=true]{background:var(--lav);color:#522bb7}
+nav b{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;color:inherit}
+.local{margin-top:auto;padding:13px 10px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px;font-size:11px;font-weight:750}
+.local i,.metrics i{width:8px;height:8px;border-radius:50%;background:#7b5cd6;display:inline-block;flex:none}
+.local i{background:#58a572}
+main{min-width:0;padding:0 clamp(18px,3.2vw,52px);width:100%;max-width:1480px;margin:auto}
+.top{height:75px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px}
+.top b{margin:0 6px;color:#9186a5}
+.top strong{color:var(--ink)}
+time{text-transform:capitalize;text-align:right}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse at 84% 32%,#613ac0 0,transparent 63%),linear-gradient(130deg,#2b1e52,#211536);color:#fff;min-height:310px;box-shadow:0 10px 28px #33206625;display:flex;align-items:center}
+.hero-copy{position:relative;z-index:1;padding:29px 38px;max-width:64%}
+.overline{display:inline-flex;align-items:center;gap:7px;color:#e1ffb0;letter-spacing:.14em;font-size:10px;font-weight:800}
+.overline svg{height:15px;width:15px}
+h1{font-size:clamp(36px,4.5vw,71px);line-height:.99;margin:14px 0;letter-spacing:-.075em}
+h1 span{color:#e1ffb0}
+.hero p{color:#e7dffb;margin:0 0 23px;font-size:14px;line-height:1.4}
+.art{position:absolute;right:0;top:50%;transform:translateY(-50%);width:54%;max-height:108%;z-index:0;pointer-events:none}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:0 15px;border-radius:11px;border:1px solid transparent;font-size:13px;font-weight:750}
+.primary{background:var(--accent);color:#fff}
+.primary:hover{background:#5630bb}
+.hero .primary{background:#e1ffb0;color:#2d2148}
+.hero .primary:hover{background:#f0ffd7}
+.secondary{background:#fff;border-color:#ded6ef;color:#513096}
+.secondary:hover{background:var(--lav)}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,29%);gap:19px;margin-top:22px;align-items:start}
+.board,.metrics{background:#fff;border:1px solid var(--line);border-radius:21px;padding:20px;box-shadow:0 3px 12px #34225908}
+.board{min-height:350px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h2{font-size:24px;line-height:1.12;letter-spacing:-.05em;margin:4px 0 0}
+.search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:0 8px;width:154px;max-width:47%;color:#77688f}
+.search svg{height:16px;width:16px}
+.search input{min-width:0;width:100%;min-height:38px;border:0;background:none;color:var(--ink);font-size:13px}
+.search:focus-within{outline:2px solid #8455e8;outline-offset:2px}
+.search input:focus{outline:0}
+#tasks{list-style:none;margin:14px 0 0;padding:0}
+.task{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);min-height:59px;padding:7px 0}
+.task label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;font-size:14px;font-weight:650}
+.task label span{overflow-wrap:anywhere}
+input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent);cursor:pointer}
+.task-meta{display:flex;align-items:center;gap:2px}
+.chip{display:inline-flex;white-space:nowrap;font-size:10px;font-weight:750;background:var(--lav);color:#583d93;padding:5px 7px;border-radius:99px;margin-right:4px}
+.chip.urgent{background:#ffead5;color:#854100}
+.chip.finished{background:var(--green);color:#2b653a}
+.icon{display:grid;place-items:center;background:none;border:0;width:32px;height:37px;border-radius:8px;color:#6d607e;font-size:24px}
+.icon svg{width:16px;height:16px}
+.icon:hover,.flag[aria-pressed=true]{background:var(--lav);color:#562fc2}
+.delete:hover{background:#ffe9ee;color:#9b2443}
+.empty{text-align:center;margin:35px 0 23px;color:var(--muted);padding:5px}
+.empty-icon{margin:0 auto 12px;width:48px;height:48px;border-radius:15px;background:var(--lav);color:var(--accent);display:grid;place-items:center}
+.empty strong{color:var(--ink);font-size:17px}
+.empty p{font-size:13px;margin:6px 0 13px;line-height:1.45}
+.rail{display:grid;gap:13px}
+.dial{display:grid;place-items:center;background:conic-gradient(var(--accent) var(--progress),var(--lav) 0);width:130px;aspect-ratio:1;border-radius:50%;margin:17px auto}
+.dial>div{width:111px;height:111px;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:50%}
+.dial strong{font-size:29px;letter-spacing:-.06em}
+.dial span{font-size:11px;color:var(--muted)}
+dl{margin:0}
+dl>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:12px}
+dt{display:flex;align-items:center;gap:7px;color:var(--muted)}
+dl>div:nth-child(2) i{background:#b69ded}
+dl>div:nth-child(3) i{background:#71a864}
+dd{margin:0;font-weight:800}
+footer{font-size:11px;color:var(--muted);padding:19px 0 24px}
+footer span{margin:0 5px}
+.warn{color:#902e3e;font-size:13px}
+dialog{border:1px solid var(--line);border-radius:21px;padding:21px;color:var(--ink);background:#fff;width:min(440px,calc(100% - 24px));box-shadow:0 18px 75px #21153644}
+dialog::backdrop{background:#21153680}
+.dialog-head,.dialog-actions{display:flex;justify-content:space-between;gap:9px;align-items:center}
+.dialog-actions{justify-content:flex-end;margin-top:20px}
+#task-form>label:not(.priority-choice){display:block;margin:16px 0 5px;font-size:13px;font-weight:700}
+#task-input{border:1px solid #d7cde9;border-radius:10px;width:100%;padding:10px;color:var(--ink);background:#fff}
+.priority-choice{display:flex;gap:7px;align-items:center;font-size:13px;margin-top:14px}
+.toast{position:fixed;z-index:2;bottom:15px;right:15px;max-width:calc(100% - 30px);display:flex;align-items:center;gap:9px;padding:8px 10px 8px 14px;border-radius:12px;background:#29213b;color:#fff;font-size:13px;box-shadow:0 5px 25px #21153655}
+.toast button{background:transparent;border:0;color:#e1ffb0;min-height:34px;font-weight:700}
+#dismiss{color:#fff;font-size:19px}
+@media(max-width:1000px){.shell{grid-template-columns:176px minmax(0,1fr)}.sidebar{padding-inline:11px}.board,.metrics{padding:15px}}
+@media(max-width:850px){.shell{display:block}.sidebar{padding:13px 15px 7px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}.nav-title{display:none}nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.top{height:47px}.brand{padding-left:2px;font-size:17px}.brand-icon{width:35px;height:35px}}
+@media(max-width:640px){main{padding-inline:12px}.sidebar{padding-inline:12px}nav button{font-size:11px;gap:4px;min-height:42px;padding:0 4px;justify-content:center}nav button svg{width:13px;height:13px}nav b{margin-left:0;font-size:9px}.top{font-size:11px}.hero{min-height:245px;border-radius:19px}.hero-copy{max-width:100%;padding:20px 15px}.hero h1{font-size:clamp(32px,8.3vw,50px)}.hero p{max-width:220px;font-size:12px;margin-bottom:14px}.art{width:53%;right:-11%;opacity:.58}.columns{grid-template-columns:1fr;gap:13px;margin-top:13px}.board{min-height:280px}.empty{margin-top:20px}.task .icon{width:36px;height:44px}.task label{font-size:13px}.chip{display:none}.metrics{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:11px}.metrics h2{grid-column:1}.metrics dl{grid-column:1;margin-top:10px}.dial{grid-column:2;grid-row:1 / 4;margin:0;width:105px}.dial>div{width:89px;height:89px}}
+@media(max-width:360px){nav button svg{display:none}.top>b{margin:0}.task .icon{width:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.account-trigger{display:inline-flex;align-items:center;gap:5px;padding:0 8px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#513096;font-weight:730}
+.account-trigger:hover{background:var(--lav)}
+.account-trigger svg{width:16px;height:16px}
+.account-copy{font-size:14px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.account-status{font-size:13px;line-height:1.45;color:#5d4a77}
+.account-status:empty{display:none}
+.account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button:disabled{cursor:default;opacity:.55}
+@media(max-width:480px){.top-actions{gap:5px} .top-actions time{display:none}}
+
+/* Focus mark and visible task importance. */
+.brand-icon{background:linear-gradient(145deg,#8e63f5 0%,#653bd4 49%,#412394 100%);border:1px solid #a584fe;box-shadow:0 5px 14px #5131a54d,inset 0 1px 2px #ffffff45}
+.brand-icon svg{width:25px;height:25px;fill:none;overflow:visible}
+.task.important{background:linear-gradient(90deg,#fff0d7 0%,#fff9ef 59%,#fff 100%);border-top-color:transparent;border-radius:10px;box-shadow:inset 3px 0 #efab51;padding-left:8px;padding-right:2px;margin-block:3px}
+.task .flag[aria-pressed=true]{background:#ffe4bd;color:#924300;box-shadow:inset 0 0 0 1px #f0ba76}
+.task .flag[aria-pressed=true] svg{fill:#f5a947}
+.task .flag[aria-pressed=true]:hover{background:#ffd99d}
+@media(prefers-reduced-motion:no-preference){.task.priority-flash{animation:important-glow .42s ease-out}@keyframes important-glow{from{box-shadow:inset 3px 0 #d57420,inset 0 0 0 48px #ffc77a70}to{box-shadow:inset 3px 0 #efab51,inset 0 0 0 48px #ffc77a00}}}
+
+/* Shared page header and fixed guest badge. */
+.shell{--sidebar-width:232px;--content-gutter:clamp(18px,3.2vw,52px);grid-template-columns:var(--sidebar-width) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100svh;
+background:radial-gradient(ellipse at 92% 10%,#e8dafe80,transparent 48%),radial-gradient(ellipse at 36% 78%,#e5f6e659,transparent 54%),linear-gradient(90deg,#8062b710 1px,transparent 1px),linear-gradient(#8062b710 1px,transparent 1px),var(--bg);
+background-size:auto,auto,24px 24px,24px 24px}
+.page-header{grid-column:1/-1;display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr);align-items:center;border-bottom:1px solid #e3dcec;background:#fffefb;min-width:0;box-shadow:0 4px 16px #32224e07}
+.brand{width:max-content;max-width:100%;margin-left:20px;padding:5px 8px;text-decoration:none;color:var(--ink);border-radius:12px}
+.brand:hover{background:var(--lav);color:#513096}
+.brand:focus-visible{outline:3px solid #8455e8;outline-offset:2px}
+.brand-icon{flex:none}
+.page-header .top{padding-inline:var(--content-gutter);min-width:0}
+.top-actions{flex:none}
+.sidebar{padding-top:25px;background:#ffffffed}
+main{padding:22px var(--content-gutter) 0;margin:0 auto}
+.local{position:fixed;z-index:1;inset:auto auto max(14px,env(safe-area-inset-bottom)) max(12px,calc((100% - 1680px)/2 + 14px),env(safe-area-inset-left));margin:0;padding:9px 11px;border:1px solid #e4dbee;border-radius:12px;background:#fffffff5;box-shadow:0 4px 16px #2c1c461b;pointer-events:none}
+@media(max-width:1000px){.shell{--sidebar-width:176px}.brand{margin-left:11px}}
+@media(max-width:850px){
+.shell{--content-gutter:15px}
+.page-header{display:flex;min-height:65px;padding:0 var(--content-gutter);gap:12px}
+.page-header .top{padding:0;min-height:60px;height:auto;flex:1}
+.brand{margin:0;padding:4px}
+.sidebar{padding-top:9px;background:#ffffffeb}
+main{padding-top:14px;padding-bottom:49px}
+.toast{bottom:65px}
+}
+@media(max-width:640px){.shell{--content-gutter:12px}}
+@media(max-width:480px){
+.page-header{gap:8px}
+.brand-name{display:none}
+.local{padding:7px 10px;border-radius:999px}
+.local small{display:none}
+.top b{margin-inline:4px}
+}
+
+/* Sticky navigation and an illustrated backdrop for the task panels. */
+.shell{background:transparent}
+.page-header{position:sticky;top:0;z-index:3;border-bottom-color:#7057920f;background:#fffefbf5;box-shadow:0 4px 14px #32224e0a;backdrop-filter:blur(12px)}
+.page-header .brand{width:auto;min-height:52px;margin:8px 10px 8px 14px;padding:5px 10px}
+.columns{padding:19px 19px 27px;min-height:408px;align-content:start}
+.columns .board,.columns .metrics{background:#ffffffeb;border-color:#e6deed;box-shadow:0 3px 16px #46315d12}
+.columns .dial>div{background:#fff}
+@media(max-width:1000px){.page-header .brand{margin-inline:7px}}
+@media(max-width:850px){.page-header .brand{margin:0;min-height:44px;padding:4px 7px}.page-header .top{gap:6px}}
+@media(max-width:640px){
+.columns{padding:10px 10px 22px;min-height:0}
+.columns .metrics h2{grid-row:1}.columns .metrics dl{grid-row:2}.columns .dial{grid-row:1 / 3}
+}
+@media(max-width:480px){.brand-name{display:block}.brand-name small{display:none}.local{padding-block:8px}}
+@media(max-width:360px){.brand-name{display:none}.page-header .brand{min-width:44px}}
+
+/* Jump between planner sections; keep the links within reach on phones. */
+.section-nav{display:flex;align-items:center;gap:5px;min-width:0}
+.section-nav a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 11px;border-radius:11px;text-decoration:none;color:#564a71;font-size:13px;font-weight:700;white-space:nowrap}
+@media(hover:hover){.section-nav a:hover{background:#685c7710}}
+.section-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#task-list,#progress{scroll-margin-top:94px}
+.list-tools{display:flex;align-items:center;justify-content:flex-end;flex:0 1 202px;gap:7px;min-width:0}
+.list-tools .search{max-width:none;min-width:0;flex:1 1 154px}
+.list-add{width:42px;height:42px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:#5e36c5;color:#fff}
+.list-add:hover{background:#4c269f}
+.section-nav a:focus-visible,.list-add:focus-visible{outline:2px solid #8455e8;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:580px){
+  .page-header{display:grid;grid-template-columns:1fr auto;gap:2px 7px;padding-block:5px}
+  .page-header .top{display:contents}
+  .page-header .brand{grid-column:1;grid-row:1;justify-self:start}
+  .page-header .top-actions{grid-column:2;grid-row:1}
+  .section-nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:3px}
+  .section-nav a{flex:1;justify-content:center;padding-inline:4px;gap:4px;font-size:clamp(11px,3.2vw,13px)}
+  .section-nav svg{width:14px;height:14px}
+  #task-list,#progress{scroll-margin-top:110px}
+  .panel-head{gap:7px}
+  .list-tools{flex-basis:52%;gap:5px}
+  .list-tools .search{padding-inline:5px}
+  .list-add{width:40px}
+}
+
+/* A completed task is green even if it was marked important. */
+.task.done{background:linear-gradient(90deg,#e2f6e4,#f6fbf4);border-top-color:transparent;border-radius:10px;box-shadow:inset 3px 0 #67a976;padding-left:8px;padding-right:2px;margin-block:3px}
+.task.done label span{color:#3b5f44}
+.task.done .flag[aria-pressed=true]{background:transparent;box-shadow:none;color:#4b6d50}
+.task.done .flag[aria-pressed=true] svg{fill:none}
+.task .archive-task{color:#625080}
+.task .archive-task:hover{color:#5128ab;background:#ede5ff}
+@media(max-width:850px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:550px){.sidebar nav button svg{display:none}}
+
+/* Selection is separate from the green completion action. */
+.task.selected{outline:1px solid #9273c9;outline-offset:-1px;border-radius:8px}
+.task .complete-task{color:#337951}
+.task .complete-task:hover,.task .complete-task[aria-pressed=true]{background:#def1e0;color:#246339}
+.selection-bar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:10px 0 5px;padding:5px 7px;border:1px solid #ded0f4;border-radius:11px;background:#f5efff;color:#462e73}
+#selection-count{padding-inline:3px;font-weight:750;font-size:13px;margin-right:auto}
+.selection-bar button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 6px;border:0;border-radius:7px;background:transparent;color:inherit;font-weight:700;font-size:12px}
+.selection-bar button svg{width:15px;height:15px}
+.selection-bar button:hover{background:#e8dcfc}
+.selection-bar #selection-delete{color:#a02745}
+.selection-bar #selection-delete:hover{background:#fbe5ec}
+.selection-bar #selection-clear{font-size:18px;min-width:28px}
+@media(max-width:420px){
+  .task{gap:4px}
+  .task-meta{gap:0}
+  .task .icon{width:30px}
+  .task label{gap:6px}
+}
+
+.select-all-wrap{display:inline-flex;align-items:center;gap:5px;margin:9px 0 4px;color:#564a71;font-size:12px;cursor:pointer}
+.select-all-wrap input{margin:0;accent-color:#6038cc}
+
+.lists-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:11px;margin-bottom:12px;border-bottom:1px solid #e9e0f0}
+.lists-bar label,#list-form>label{color:#52436b;font-size:13px;font-weight:750}
+.lists-bar select,#task-list-picker,#list-name{min-width:0;max-width:100%;border:1px solid #d7cde9;border-radius:10px;padding:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.lists-bar select{flex:1;min-width:85px}
+.lists-bar .secondary{min-height:36px;font-size:12px}
+#task-list-picker,#list-name{width:100%}
+#list-form>label{display:block;margin:12px 0 5px}
+
+.options{position:relative;flex:none}
+.options[open]{z-index:2}
+.options summary{display:grid;place-items:center;width:34px;height:38px;border-radius:8px;list-style:none;cursor:pointer;color:#655674}
+.options summary::-webkit-details-marker{display:none}
+.options summary:hover,.options[open] summary{background:#efe7ff;color:#523196}
+.options summary:focus-visible{outline:2px solid #8455e8;outline-offset:1px}
+.options summary svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1}
+.option-panel{position:absolute;inset:calc(100% + 4px) 0 auto auto;min-width:164px;padding:4px;display:grid;gap:2px;background:#fff;border:1px solid #e6dbee;border-radius:12px;box-shadow:0 10px 26px #34225921}
+.option-panel button,.task .option-panel button{width:100%;min-height:40px;height:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:left}
+.option-panel button:hover,.task .option-panel button:hover{background:#f4efff}
+.option-panel button.danger,.task .option-panel button.delete{color:#9b2844}
+.task .option-panel .flag[aria-pressed=true]{box-shadow:none}
+#delete-list-note{color:var(--muted);font-size:14px;line-height:1.5}
+.lists-bar{gap:6px}
+.selection-bar .select-all-wrap{margin:0;padding:0 4px;min-height:34px}
+@media(max-width:420px){.options summary{width:32px}}
+
+.shell{display:block}
+main{max-width:1280px}
+.list-tools{flex-basis:235px}
+.filter-options>summary{width:40px;height:40px;border:1px solid var(--line);background:#fff}
+.filter-options>summary.filter-active{color:#5128ab;background:#eee6ff;border-color:#d5c2f7}
+.filter-options>summary svg{fill:none;stroke-width:2;stroke-linecap:round}
+.filter-panel{width:min(243px,calc(100vw - 70px));right:-34px;padding:6px}
+.view-options{display:grid;grid-template-columns:1fr;gap:2px}
+.view-options button{display:flex;justify-content:flex-start}
+.view-options b{margin-left:auto}
+.filter-panel .sub-lists{border-top:1px solid var(--line);padding-top:3px;margin-top:3px}
+.filter-panel .sub-lists>summary{display:list-item;width:auto;height:auto;list-style:revert;padding:7px 8px;font-size:13px;font-weight:700}
+.filter-panel .lists-bar{border:0;margin:3px 0 0;padding:2px;gap:4px}
+.filter-panel .lists-bar>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.filter-panel .lists-bar select{width:130px}
+.list-scope{margin-top:8px;border:1px solid #ded0f4;border-radius:999px;background:#f4efff;color:#502b9a;padding:4px 9px;font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-options>summary{width:auto;display:flex;gap:4px;padding-inline:6px;font-size:12px;font-weight:700}
+.bulk-options .option-panel button{white-space:nowrap}
+#move-form label{display:block;margin:12px 0 5px}
+#move-picker{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+@media(max-width:580px){
+  .page-header{grid-template-columns:auto minmax(0,1fr) auto}
+  .section-nav{grid-column:2;grid-row:1;justify-content:center}
+  .page-header .top-actions{grid-column:3;grid-row:1}
+  .section-nav a{flex:0 1 auto;font-size:clamp(10px,2.9vw,13px);gap:3px}
+  .section-nav svg{display:none}
+  #task-list,#progress{scroll-margin-top:78px}
+  .list-tools{flex-basis:57%}
+}
+@media(max-width:370px){.list-tools .search svg{display:none}.filter-options>summary{width:34px}}
+
+.folder-strip{display:flex;align-items:end;min-width:0;gap:4px;margin:11px 0 7px;border-bottom:1px solid #e6ddef}
+.folder-tabs{display:flex;gap:5px;min-width:0;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;scrollbar-color:#dbcbf5 transparent}
+.folder-tabs button{position:relative;display:block;min-height:43px;flex:none;padding:0 12px;color:#6d607c;font-size:13px;border-radius:9px 9px 0 0;background:transparent;max-width:212px;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.folder-tabs button[aria-pressed=true]{color:#5128ab;background:transparent}
+.folder-tabs button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 7px 0;height:3px;border-radius:4px 4px 0 0;background:#7549d6}
+.folder-tabs button:focus-visible{outline:2px solid #8455e8;outline-offset:-3px}
+.folder-options{align-self:center}
+.folder-options>summary{color:#6a508d}
+#tasks,#empty{touch-action:pan-y pinch-zoom}
+
+.folder-add{align-self:center;display:grid;place-items:center;flex:none;width:35px;height:35px;border:0;border-radius:8px;color:#6942ad;background:#f1e9ff}
+.folder-add:hover{background:#e8d9ff}.folder-add svg{width:17px;height:17px}
+
+.folder-add{display:inline-flex;align-items:center;justify-content:center;width:auto;gap:4px;padding:0 8px;font-size:12px;font-weight:750;white-space:nowrap}
+
+.task-toolbar{gap:12px;align-items:center;margin:0 0 6px;border-bottom:1px solid #e6ddef;min-width:0}
+.task-toolbar .folder-strip{flex:1 1 0;margin:0;min-width:0;border:0}
+.task-toolbar .list-tools{flex:0 1 220px;padding-bottom:4px}
+.active-task-filter{margin:8px 0 3px;font-size:15px;color:#654887}
+@media(max-width:600px){
+  .task-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;border:0}
+  .task-toolbar .folder-strip{border-bottom:1px solid #e6ddef}
+  .task-toolbar .list-tools{padding:0}
+  .task-toolbar .list-tools .search{flex-basis:auto}
+}
+
+.task{cursor:pointer}
+.task-select{display:block;align-self:stretch;flex:1;min-width:0;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font:inherit;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.task.done .task-select{color:#3b5f44}
+.task-select:focus-visible{outline:2px solid #8b62d7;outline-offset:-2px}
+.task.selected:not(.done):not(.priority){background-color:#f5f0fc}
+.selection-bar{position:fixed;inset:auto auto max(14px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 24px);margin:0;padding:5px 8px;background:#fffefa;border-color:#e4dbee;box-shadow:0 8px 26px #2c1c4624}
+.selection-bar #selection-count{white-space:nowrap}
+.selection-bar .bulk-options .option-panel{inset:auto 0 calc(100% + 5px) auto}
+body:has(.selection-bar:not([hidden])) .local{visibility:hidden}
+body:has(.selection-bar:not([hidden])) main{padding-bottom:115px}
+body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area-inset-bottom) + 84px))}
+@media(max-width:420px){.selection-bar{gap:2px;padding-inline:5px}.selection-bar button,.selection-bar .bulk-options>summary{padding-inline:4px}.selection-bar .bulk-options .option-panel{right:-32px}}
+
+@media(hover:hover){.task:not(.selected):hover .task-select{background:#e9ddfd40}}
+@media(max-width:640px){.task-select{font-size:13px}}
+
+.selection-bar .bulk-options>summary{width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center;color:#543b79}
+.selection-bar .bulk-options>summary span{font:700 26px/1 system-ui,sans-serif}
+.selection-bar .bulk-options #selection-delete{justify-content:flex-start;padding-inline:9px}
+
+.task-select{user-select:none;-webkit-touch-callout:none}
+#tasks.is-reordering,#tasks.is-reordering *{cursor:grabbing;user-select:none}
+.task.reorder-source{opacity:.57}
+.task.drop-before,.task.drop-after{position:relative}
+.task.drop-before::after,.task.drop-after::after{content:"";height:2px;position:absolute;inset:0 5px auto;border-radius:2px;background:#9374d1;pointer-events:none}
+.task.drop-after::after{inset:auto 5px 0}
+
+/* Focus account and background picker */
+#account-trigger-photo{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}
+#account-trigger-name{max-width:clamp(56px,17vw,132px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#account #account-title{margin:0;font-size:1.38rem}
+.focus-profile{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px;background:#f6f2fc;border-radius:14px}
+.focus-profile-photo{position:relative;display:grid;place-items:center;flex:none;width:60px;height:60px;background:#e9dffb;color:#6840a0;border-radius:50%;overflow:hidden}
+.focus-profile-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.focus-profile-photo svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.75}
+.focus-profile-info{min-width:0;overflow-wrap:anywhere}
+.focus-profile-info strong:empty,.focus-profile-info p:empty{display:none}
+.focus-profile-info p{margin:0 0 6px}
+.focus-profile-info button{min-height:32px;padding:4px 8px;font-size:13px}
+.focus-profile-actions{justify-content:space-between;gap:6px}
+.focus-backgrounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.focus-backgrounds button{display:grid;gap:4px;padding:4px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--ink);font-weight:650;font-size:12px}
+.focus-backgrounds button[aria-pressed="true"]{border-color:#7750db;background:#f0eaff;box-shadow:0 0 0 1px #7750db}
+.focus-backgrounds button span{height:34px;border-radius:5px;background:#e9e1f6 center / cover}
+
+
+:root{--focus-wallpaper:url("https://i.pinimg.com/1200x/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg");--focus-wallpaper-color:#e7c291}
+
+
+body{isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:var(--focus-wallpaper-color);background-image:linear-gradient(180deg,#211a2d17,#211a2d26),var(--focus-wallpaper);background-position:center;background-size:cover;background-repeat:no-repeat}
+
+/* Selection is independent from the task's status. No layout movement. */
+.task.selected{position:relative;outline-color:#7145be;outline-width:1px}
+.task.selected::before{content:"";position:absolute;z-index:1;pointer-events:none;inset:4px auto 4px 3px;width:4px;background:#7136c5;border-radius:999px}
+.task.done.selected{box-shadow:none}
+@media(forced-colors:active){.task.selected::before{background:Highlight;forced-color-adjust:none}}
+
+.focus-profile-photo img:not([hidden])+svg{visibility:hidden}
+#account[data-cropping] .focus-profile,#account[data-cropping] .focus-profile-actions,#account[data-cropping] .focus-backgrounds{display:none}
+.avatar-crop{display:grid;justify-items:center;gap:12px;margin-top:13px}
+.avatar-crop h3{margin:0;font-size:1rem}
+#avatar-canvas{display:block;width:min(100%,280px);height:auto;aspect-ratio:1;border-radius:18px;background:#24202e;outline:1px solid #ddd1f3;cursor:grab;touch-action:none}
+#avatar-canvas:active{cursor:grabbing}
+#avatar-canvas:focus-visible{outline:3px solid #8455e8;outline-offset:3px}
+.avatar-zoom,.avatar-actions{width:100%;display:flex;gap:12px;align-items:center}
+.avatar-zoom label{font-size:13px;font-weight:650}
+.avatar-zoom input{accent-color:var(--accent);flex:1;min-width:0}
+.avatar-actions{justify-content:flex-end}
+
+.account-trigger:has(img:not([hidden])) #account-trigger-icon{display:none}
+#account[data-cropping] #account-sync-status{display:none}
+
+.focus-backgrounds button span{height:clamp(40px,9vw,62px)}
+
+
+
+:root[data-focus-background="wine"]{--focus-wallpaper:url("https://i.pinimg.com/1200x/2f/af/8e/2faf8e415537d240fa0bcaa3a5a6fa90.jpg");--focus-wallpaper-color:#a44959}
+.focus-backgrounds button[data-background="wine"] span{background-image:url("https://i.pinimg.com/1200x/2f/af/8e/2faf8e415537d240fa0bcaa3a5a6fa90.jpg")}
+:root[data-focus-background="amber"]{--focus-wallpaper:url("https://i.pinimg.com/1200x/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg");--focus-wallpaper-color:#e7c291}
+.focus-backgrounds button[data-background="amber"] span{background-image:url("https://i.pinimg.com/1200x/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg")}
+:root[data-focus-background="silk"]{--focus-wallpaper:url("https://i.pinimg.com/1200x/5b/29/ed/5b29ed9d2da8e3f563eae3a3b9d2f24d.jpg");--focus-wallpaper-color:#52515a}
+.focus-backgrounds button[data-background="silk"] span{background-image:url("https://i.pinimg.com/1200x/5b/29/ed/5b29ed9d2da8e3f563eae3a3b9d2f24d.jpg")}
+:root[data-focus-background="city"]{--focus-wallpaper:url("https://i.pinimg.com/originals/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg");--focus-wallpaper-color:#a9b7b7}
+.focus-backgrounds button[data-background="city"] span{background-image:url("https://i.pinimg.com/originals/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg")}
+:root[data-focus-background="peaks"]{--focus-wallpaper:url("https://i.pinimg.com/736x/f9/2a/74/f92a74e95baecce3f1b67d5c976547ce.jpg");--focus-wallpaper-color:#dcc2db}
+.focus-backgrounds button[data-background="peaks"] span{background-image:url("https://i.pinimg.com/736x/f9/2a/74/f92a74e95baecce3f1b67d5c976547ce.jpg")}
+:root[data-focus-background="fir"]{--focus-wallpaper:url("https://i.pinimg.com/736x/fe/c1/bf/fec1bfde1165f925e867a3674a0699bb.jpg");--focus-wallpaper-color:#98755d}
+.focus-backgrounds button[data-background="fir"] span{background-image:url("https://i.pinimg.com/736x/fe/c1/bf/fec1bfde1165f925e867a3674a0699bb.jpg")}
+/* Shared edges and equal card heights; keep most width for tasks. */
+.columns{padding:0;min-height:0;gap:19px;align-items:stretch}
+@media(min-width:851px){.columns{grid-template-columns:minmax(0,1fr) minmax(240px,30%)}}
+@media(max-width:850px){.columns{grid-template-columns:minmax(0,1fr);gap:13px}}
+.focus-backgrounds button{min-width:0}
+.focus-backgrounds button span{width:100%;height:auto;aspect-ratio:16 / 10}
+
+/* Keep the street's vanishing point in the landscape crop. */
+:root[data-focus-background="city"] body::before{background-position:center,center 65%}
+.focus-backgrounds button[data-background="city"] span{background-position:center 65%}
+
+/* The selected city file has its horizon rotated a quarter turn. */
+:root[data-focus-background="city"] body::before{
+  inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;
+  transform:translate(-50%,-50%) rotate(-90deg);
+  background-image:linear-gradient(90deg,#211a2d26,#211a2d17),var(--focus-wallpaper);
+  background-position:center,center;
+}
+.focus-backgrounds button[data-background="city"] span{background-image:none;position:relative;overflow:hidden}
+.focus-backgrounds button[data-background="city"] span::before{
+  content:"";position:absolute;left:50%;top:50%;width:62.5%;height:160%;
+  transform:translate(-50%,-50%) rotate(-90deg);
+  background:url("https://i.pinimg.com/originals/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg") center / cover no-repeat;
+}
+/* Use the high-resolution copy only where the screen benefits from it. */
+@media(min-width:1300px),(min-resolution:1.5dppx) and (min-width:740px){
+  :root[data-focus-background="amber"]{
+    --focus-wallpaper:url("https://i.pinimg.com/originals/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg")
+  }
+}
+
+/* Progress keeps its own height when the task list grows. */
+@media(min-width:851px){.columns .metrics{align-self:start;min-height:350px}}
+
+/* The default is intentionally image-free and shared by guests and new profiles. */
+:root,:root[data-focus-background="standard"]{--focus-wallpaper-color:#f1edf6;--focus-wallpaper:none}
+:root:not([data-focus-background]) body::before,:root[data-focus-background="standard"] body::before{
+  background-image:linear-gradient(145deg,#f7f4f9,#eeebf4 60%,#f3f0f6);
+}
+.focus-backgrounds button[data-background="standard"] span{
+  background-image:linear-gradient(145deg,#f7f4f9,#e9e4f1);
+}
+
+
+/* Theme is independent of the account wallpaper. */
+
+
+
+
+
+
+:root[data-focus-theme="dark"]{
+  color-scheme:dark;
+  --bg:#292a2e;--surface:#38393e;--raised:#44454b;--inset:#303136;
+  --ink:#f2f1f4;--muted:#c6c4cd;--accent:#c5a9f5;--accent-button:#714db3;
+  --line:#575862;--lav:#464151;--green:#394b43;
+}
+[data-focus-theme="dark"][data-focus-background="standard"]{--focus-wallpaper-color:#292a2e}
+[data-focus-theme="dark"][data-focus-background="standard"] body::before{
+  background-image:linear-gradient(145deg,#38393e,#292a2e 65%,#323238);
+}
+[data-focus-theme="dark"] .focus-backgrounds button[data-background="standard"] span{background-image:linear-gradient(145deg,#47484f,#292a2e)}
+[data-focus-theme="dark"] .page-header{background:#333439f2;border-bottom-color:#ffffff18;box-shadow:none}
+[data-focus-theme="dark"] .columns :is(.board,.metrics){background:#38393ef7;border-color:#ffffff1e;box-shadow:0 3px 16px #0002}
+[data-focus-theme="dark"] :is(dialog,.option-panel,.selection-bar,.local){background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 10px 32px #0005}
+[data-focus-theme="dark"] dialog::backdrop{background:#1010148a}
+[data-focus-theme="dark"] :is(.secondary,.account-trigger,.focus-backgrounds button,.filter-options>summary,.focus-profile,.empty-icon){background:var(--raised);border-color:var(--line);color:var(--ink)}
+[data-focus-theme="dark"] :is(.brand,.account-copy,.account-status,.section-nav a,.icon,.options summary,.search,.folder-tabs button,.active-task-filter,.selection-bar .bulk-options>summary){color:var(--muted)}
+[data-focus-theme="dark"] :is(.folder-tabs button[aria-pressed=true],.folder-options>summary,.list-scope,.filter-options>summary.filter-active){color:var(--accent)}
+[data-focus-theme="dark"] :is(.folder-tabs button[aria-pressed=true]::after,.task.selected::before){background:var(--accent)}
+[data-focus-theme="dark"] :is(.list-scope,.folder-add,.filter-options>summary.filter-active,.focus-profile-photo,.chip){background:var(--lav);border-color:var(--line);color:#e2d6f6}
+[data-focus-theme="dark"] :is(.brand:hover,.secondary:hover,.account-trigger:hover,.icon:hover,.option-panel button:hover,.task .option-panel button:hover,.options[open] summary,.options summary:hover,.folder-add:hover,.selection-bar button:hover){background:var(--lav);color:var(--ink)}
+@media(hover:hover){
+  [data-focus-theme="dark"] .section-nav a:hover{background:#ffffff12}
+  [data-focus-theme="dark"] .task:not(.selected):hover .task-select{background:#ffffff0d}
+}
+[data-focus-theme="dark"] :is(.primary,.list-add){background:var(--accent-button);color:#fff}
+[data-focus-theme="dark"] :is(.primary:hover,.list-add:hover){background:#7a55be}
+[data-focus-theme="dark"] .hero{background:radial-gradient(ellipse at 84% 32%,#484453 0,transparent 66%),linear-gradient(130deg,#33343a,#303035);box-shadow:0 3px 16px #0002}
+[data-focus-theme="dark"] .hero .primary{background:#dbe3c8;color:#262b21}
+[data-focus-theme="dark"] .hero .primary:hover{background:#e9eddc}
+[data-focus-theme="dark"] :is(.task-toolbar,.folder-strip){border-bottom-color:var(--line)}
+[data-focus-theme="dark"] :is(#task-input,#task-list-picker,#list-name,#move-picker,.lists-bar select,.search){background:var(--inset);border-color:var(--line);color:var(--ink)}
+[data-focus-theme="dark"] input::placeholder{color:var(--muted);opacity:1}
+[data-focus-theme="dark"] .columns .dial>div{background:var(--surface)}
+[data-focus-theme="dark"] .task.important:not(.done){background:linear-gradient(90deg,#624b35,#433b36);box-shadow:inset 4px 0 #eab26e}
+[data-focus-theme="dark"] .task.done{background:linear-gradient(90deg,#36584b,#374941);box-shadow:inset 4px 0 #8cceaa}
+[data-focus-theme="dark"] :is(.task.done .task-select,.task .complete-task){color:#d3ecdf}
+[data-focus-theme="dark"] :is(.chip.finished,.task .complete-task:hover,.task .complete-task[aria-pressed=true]){background:#456253;color:#d3ecdf}
+[data-focus-theme="dark"] :is(.chip.urgent,.task .flag[aria-pressed=true]){background:#705237;color:#ffe4b9;box-shadow:none}
+[data-focus-theme="dark"] .task.done .flag[aria-pressed=true]{background:transparent;color:#c5e5d0}
+[data-focus-theme="dark"] .task.selected{outline-color:var(--accent)}
+[data-focus-theme="dark"] .task.selected:not(.done):not(.important){background-color:#454051}
+[data-focus-theme="dark"] .task.done.selected{box-shadow:none}
+[data-focus-theme="dark"] .focus-backgrounds button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+[data-focus-theme="dark"] :is(.warn,.option-panel button.danger,.task .option-panel button.delete){color:#ffc3cc}
+[data-focus-theme="dark"] :is(.selection-bar #selection-delete:hover,.delete:hover){background:#54383f;color:#ffc3cc}
+
+@media(max-width: 850px){#sync-status.sync-retrying,#account-sync-status.sync-retrying{display:none}}
+
+.page-header .top-actions{display:flex;align-items:center;gap:6px}
+.theme-toggle{width:44px;height:44px;display:grid;place-items:center;flex:none;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);padding:0}
+.theme-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .theme-moon,[data-focus-theme="dark"] .theme-toggle .theme-sun{display:none}
+[data-focus-theme="dark"] .theme-toggle .theme-moon{display:block}
+.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.theme-toggle:hover{background:var(--lav);color:var(--ink)}}
+@media(max-width:480px){.page-header .top-actions{gap:4px}.theme-toggle{width:40px}.page-header .top{min-width:0}}
+
+/* Folder text stays neutral and legible; color only denotes the underline. */
+[data-focus-theme="dark"] #folder-tabs button{color:var(--muted)}
+[data-focus-theme="dark"] #folder-tabs button[aria-pressed="true"],
+[data-focus-theme="dark"] .list-scope{color:var(--ink)}
+#folder-tabs{scrollbar-color:#bcb7c3 transparent}
+[data-focus-theme="dark"] #folder-tabs{scrollbar-color:#797982 transparent}
+
+/* Folder tabs scroll naturally without an always-visible scrollbar. */
+#folder-tabs{scrollbar-width:none}
+#folder-tabs::-webkit-scrollbar{display:none}
+
+.archive-anchor{display:block;height:0;scroll-margin-top:92px}
+#restore-folder{flex:none;min-height:38px;padding-inline:9px;white-space:nowrap;font-size:12px}
+.board[aria-label="Архив"] .task-select:is(span){cursor:default}
+@media(max-width:580px){
+  .page-header{grid-template-columns:minmax(0,1fr) auto}
+  .page-header .top-actions{grid-column:2;grid-row:1}
+  .page-header .section-nav{grid-column:1/-1;grid-row:2;justify-content:center}
+  .page-header .section-nav a{flex:1;min-height:34px;font-size:12px}
+  .page-header .section-nav a svg{display:block;width:14px;height:14px}
+  #task-list,#progress,.archive-anchor{scroll-margin-top:120px}
+}
+
+/* The current folder is a neutral chip in light and dark modes. */
+#folder-tabs button{border-radius:9px}
+#folder-tabs button[aria-pressed=true]{background:#ebe9ee;color:#332d3c;box-shadow:inset 0 0 0 1px #d9d5df}
+#folder-tabs button[aria-pressed=true]::after{content:none}
+[data-focus-theme=dark] #folder-tabs button[aria-pressed=true]{background:#454650;color:#f5f5f7;box-shadow:inset 0 0 0 1px #60616d}
+
+/* One inline detail panel, without moving the task out of its list. */
+.task{flex-wrap:wrap}
+.task-details{flex:0 0 100%;min-width:0;padding:2px 10px 9px;color:var(--ink);font-size:13px;line-height:1.5;cursor:auto;animation:task-detail-in 150ms ease-out}
+.task-details p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-detail-add{background:transparent;color:var(--accent);border:0;padding:4px 0;cursor:pointer;text-align:left;font:inherit;font-weight:650}
+@keyframes task-detail-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.task-details{animation:none}}
+#task-description{box-sizing:border-box;width:100%;min-height:68px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--paper,#fff);color:var(--ink);font:inherit}
+[data-focus-theme=dark] #task-description{background:var(--field,#2f3036)}
+.description-optional{color:var(--muted);font-weight:400}
+
+.task-column{min-width:0}
+.archive-board{min-height:0;margin-top:12px;scroll-margin-top:100px}
+.archive-board:not([open]){padding-block:0}
+.archive-board:not([open])>summary{min-height:44px}
+.archive-board>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--ink);font-weight:700;min-height:34px}
+.archive-board>summary::-webkit-details-marker{display:none}
+.archive-board>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.archive-caret{margin-inline-start:auto;color:var(--muted)}
+.archive-board[open] .archive-caret{transform:rotate(180deg)}
+.archive-body{padding-top:9px}
+#archive-tabs{scrollbar-width:none}
+#archive-tabs::-webkit-scrollbar{display:none}
+#archive-tabs button{border-radius:9px}
+#archive-tabs button[aria-pressed=true]{background:#ebe9ee;color:#332d3c;box-shadow:inset 0 0 0 1px #d9d5df}
+#archive-tabs button[aria-pressed=true]::after{content:none}
+[data-focus-theme=dark] #archive-tabs button[aria-pressed=true]{background:#454650;color:#f5f5f7;box-shadow:inset 0 0 0 1px #60616d}
+#archive-tasks{margin:6px 0 0;padding:0;list-style:none}
+.archive-task-details{flex:1;min-width:0;padding:4px 8px;font-size:14px}
+.archive-task-details p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Search opens from the header; the task toolbar keeps only its actions. */
+.header-search{position:relative;flex:none}
+.search-popover{position:absolute;z-index:2;top:calc(100% + 8px);right:0;display:flex;align-items:center;width:min(300px,calc(100vw - 24px));border:1px solid var(--line);border-radius:12px;padding:4px;background:#fffefb;box-shadow:0 8px 24px #1d142b28}
+.search-popover .search{display:flex;flex:1;min-width:0;margin:0;max-width:none}
+.search-popover #query{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:0 10px;font-size:16px}
+.search-popover #query::-webkit-search-cancel-button{display:none}
+.search-popover #search-clear{width:36px;height:36px;flex:none;font-size:21px}
+#search-toggle.has-query{box-shadow:inset 0 -2px 0 var(--accent)}
+[data-focus-theme=dark] .search-popover{background:#34353b}
+.task-toolbar .list-tools{flex:0 0 auto}
+@media(max-width:580px){
+  .header-search{position:static}
+  .search-popover{right:var(--content-gutter,12px);top:calc(100% + 4px)}
+  .page-header .top-actions .theme-toggle{width:34px}
+  .page-header .account-trigger{min-width:0;max-width:38vw}
+  .page-header .brand-name{min-width:0}
+}
+
+.task-detail-edit{display:block;width:100%;border:0;border-radius:6px;padding:3px 0;background:transparent;color:var(--ink);text-align:left;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.task-detail-edit.task-detail-add{color:var(--accent);cursor:pointer}
+.task-detail-edit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.task-description-input{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+[data-focus-theme=dark] .task-description-input{background:#292a30}
+.task-description-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.task-description-actions button{min-height:36px;padding:6px 10px}
+
+/* Same status colors in both themes, balanced for their background. */
+:root:not([data-focus-theme=dark]) .task.done{background:linear-gradient(90deg,#d5efdf 0%,#eff9f2 100%)}
+:root:not([data-focus-theme=dark]) .task.important:not(.done){background:linear-gradient(90deg,#ffe7bc 0%,#fff5e5 100%)}
+:root:not([data-focus-theme=dark]) .task.done:not(.selected){box-shadow:inset 4px 0 #278450}
+:root:not([data-focus-theme=dark]) .task.important:not(.done):not(.selected){box-shadow:inset 4px 0 #b36a12}
+:root:not([data-focus-theme=dark]) .task.done .task-select,
+:root:not([data-focus-theme=dark]) .task .complete-task[aria-pressed=true]{color:#205a39}
+
+/* Use the exact same status badge colors regardless of interface theme. */
+:root[data-focus-theme] .task .chip.finished{background:#456253;color:#d3ecdf}
+:root[data-focus-theme] .task .chip.urgent{background:#705237;color:#ffe4b9}
+
+/* Phone header: six icon controls on one line; desktop is unchanged. */
+@media(max-width:580px){
+  .page-header{grid-template-columns:minmax(0,1fr) auto;gap:4px;padding-inline:8px;min-height:54px}
+  .page-header .brand{display:none}
+  .page-header .section-nav{grid-column:1;grid-row:1;display:flex;justify-content:flex-start;gap:2px;min-width:0}
+  .page-header .section-nav a{flex:0 1 44px;box-sizing:border-box;min-width:0;min-height:44px;padding:0;justify-content:center;gap:0}
+  .page-header .section-nav a svg{display:block;width:20px;height:20px}
+  .page-header .section-nav .nav-caption{display:none}
+  .page-header .top-actions{grid-column:2;grid-row:1;gap:2px;justify-self:end}
+  .page-header .top-actions :is(.theme-toggle,.account-trigger){box-sizing:border-box;width:44px;max-width:none;min-height:44px;padding:0;justify-content:center;gap:0}
+  .page-header #account-trigger-name{position:absolute;width:1px;height:1px;max-width:none;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .page-header :is(#account-trigger-icon,#account-trigger-photo){width:24px;height:24px}
+}
+
+.new-folder-field label{display:block;margin:10px 0 5px}
+.new-folder-field input{box-sizing:border-box;width:100%;min-height:39px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+[data-focus-theme=dark] .new-folder-field input{background:#292a30}
+
+/* Keep folder tabs and task actions together even on narrow phones. */
+.task-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.task-toolbar .folder-strip{flex:1 1 0;align-items:center;min-width:0;border:0}
+.task-toolbar #folder-tabs{flex:1 1 0;min-width:0}
+.task-toolbar .folder-options{flex:0 0 auto}
+.task-toolbar .list-tools{flex:0 0 auto;min-width:0;gap:4px;padding:0}
+@media(max-width:580px){
+  .task-toolbar{gap:4px}
+  .task-toolbar :is(.list-add,.filter-options>summary,.folder-options>summary){box-sizing:border-box;width:34px;min-height:38px}
+  .task-toolbar #folder-tabs button{padding-inline:9px}
+}
+
+/* Leave breathing room below the last panel on desktop. */
+@media(min-width:851px){main{padding-bottom:24px}}
+
+.demo-footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:5px 12px calc(20px + env(safe-area-inset-bottom));color:var(--ink)}
+.demo-footer.demo-active{position:fixed;inset:auto 0 0;z-index:20;background:var(--surface,#fff);border-top:1px solid var(--line);padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+#demo-label{font-size:12px}
+#demo-toggle{min-height:44px}
+#demo-toggle[aria-pressed=true]{background:#6044cd;color:#fff;border-color:#6044cd}
+#demo-frame{display:block;border:0;width:100%;height:calc(100dvh - 78px - env(safe-area-inset-bottom));background:var(--surface,#fff)}
+[data-demo-mode] #account-open{display:none}
+
+/* Keep task names readable above expanded notes. */
+.task-select,.archive-task-details>summary{font-size:16px;line-height:1.35}
+.archive-task-details>summary{font-weight:650}
+@media(max-width:640px){.task-select,.archive-task-details>summary{font-size:15px}}
+
+/* Both destructive and restore actions remain reachable on narrow screens. */
+.archive-folder-strip{align-items:center}
+.archive-folder-strip .folder-tabs{flex:1;min-width:0}
+.archive-folder-actions>summary{min-width:44px;min-height:44px}
+.archive-folder-actions .danger{color:#a02745}
+[data-focus-theme="dark"] .archive-folder-actions .danger{color:#ffc3cc}
+
+.demo-home{display:flex;justify-content:flex-end}
+.demo-home #demo-toggle{font-size:13px;min-height:36px}
+@media(max-width:850px){.demo-home #demo-toggle{min-height:44px}}
+
+.planner-heading{padding:4px 0 0}.planner-heading h1{margin:0;color:var(--ink);font-size:clamp(24px,4vw,34px);line-height:1.2}.planner-heading p{margin:8px 0 0}.welcome-panel{margin-top:14px;padding:clamp(16px,3vw,25px);border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 3px 16px #46315d12}.welcome-panel h2{margin:0 0 7px;font-size:clamp(18px,3vw,22px)}.welcome-panel p,.welcome-panel ol{margin:0 0 12px;line-height:1.5}.welcome-panel ol{padding-inline-start:21px}.welcome-actions{display:flex;gap:8px;flex-wrap:wrap}.welcome-actions button{min-height:44px}
+
+.welcome-panel{padding:10px 0;margin-top:3px;box-shadow:none;border:0;border-radius:0;background:transparent;display:flex;align-items:center;gap:8px 16px;justify-content:space-between;flex-wrap:wrap}.welcome-panel p{margin:0;color:var(--ink)}.welcome-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#welcome-panel{min-height:clamp(185px,26vw,285px);align-content:center;align-items:flex-start;justify-content:center;flex-direction:column;padding:18px 0;gap:14px}#welcome-panel h1{margin:0;color:var(--ink);font-size:clamp(30px,5vw,54px);line-height:1.08;letter-spacing:-.045em}#welcome-panel p{max-width:35rem}
+@media(max-width:580px){.page-header:has(#home-nav){grid-template-columns:44px minmax(0,1fr) auto;gap:2px}.page-header #home-nav{display:flex;grid-column:1;grid-row:1;align-items:center;justify-content:center;width:44px;min-width:0;padding:0}.page-header #home-nav .brand-name{display:none}.page-header #home-nav .brand-icon{width:30px;height:30px}.page-header:has(#home-nav) .section-nav{grid-column:2}.page-header:has(#home-nav) .top-actions{grid-column:3}}
+
+.welcome-benefits{display:flex;flex-wrap:wrap;gap:7px;padding:0;margin:0;list-style:none}.welcome-benefits li{font-size:13px;font-weight:650;padding:5px 10px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink)}
+
+#welcome-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);align-items:center;gap:clamp(18px,3vw,40px);margin:6px 0 22px;padding:clamp(15px,2.4vw,28px);border:1px solid var(--line);border-radius:20px;min-height:0;background:var(--surface);box-shadow:0 4px 18px #46315d14;justify-content:stretch}.welcome-copy{display:grid;gap:12px;justify-items:start}#welcome-panel h1{font-size:clamp(24px,3.5vw,43px);font-weight:850;max-width:20ch;line-height:1.08}#welcome-panel p{font-size:clamp(13px,1.25vw,16px);line-height:1.5;max-width:32rem}.welcome-scene{display:block;width:100%;height:clamp(180px,20vw,245px);border-radius:13px;object-fit:cover;object-position:52% 48%}.welcome-actions .primary{min-height:44px}
+@media(max-width:640px){#welcome-panel{grid-template-columns:minmax(0,1fr);gap:13px;margin-bottom:15px;padding:13px;border-radius:16px}.welcome-scene{grid-row:1;height:clamp(112px,34vw,160px);border-radius:10px}.welcome-copy{gap:9px}}
+</style>
+
+
 
 </head>
 <body>
@@ -48,19 +763,7 @@
 <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 15.1A8.9 8.9 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9Z"/></svg></button><button id="account-open" class="account-trigger" type="button"><svg id="account-trigger-icon" aria-hidden="true"><use href="#person"/></svg><img id="account-trigger-photo" alt="" hidden><span id="account-trigger-name">Кабинет</span></button></div></div>
 </header>
 <main>
-<section class="hero">
-<div class="hero-copy"><h1>Мои задачи</h1><p id="sync-prompt">Демо-режим. Здесь можно всё попробовать: примеры не сохраняются.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
-<svg class="art" viewBox="0 0 480 300" fill="none" aria-hidden="true">
-<defs><linearGradient id="card" x2="1" y2="1"><stop stop-color="#c4b4ff"/><stop offset="1" stop-color="#6944eb"/></linearGradient><linearGradient id="gloss" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d6caff" opacity=".45"/></pattern></defs>
-<rect x="45" y="12" width="380" height="275" fill="url(#dots)"/>
-<ellipse cx="265" cy="158" rx="177" ry="63" transform="rotate(-23 265 158)" stroke="#ad97ff" stroke-opacity=".55"/>
-<ellipse cx="265" cy="158" rx="148" ry="100" transform="rotate(23 265 158)" stroke="#ad97ff" stroke-opacity=".24"/>
-<ellipse cx="265" cy="158" rx="177" ry="86" transform="rotate(-23 265 158)" stroke="#ad97ff" stroke-opacity=".25"/>
-<g transform="translate(149 44) rotate(-13 98 104)"><rect x="16" y="15" width="192" height="205" rx="26" fill="#120b3a" opacity=".5"/><rect width="192" height="205" rx="26" fill="url(#card)" stroke="#d6caff" stroke-opacity=".8"/><rect x="12" y="12" width="168" height="181" rx="19" fill="url(#gloss)"/><circle cx="55" cy="59" r="21" fill="#e1ffb0"/><path d="m46 59 6 6 11-13" stroke="#302348" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="89" y="50" width="66" height="8" rx="4" fill="#fff" opacity=".9"/><rect x="89" y="65" width="48" height="5" rx="2.5" fill="#fff" opacity=".38"/><rect x="34" y="97" width="120" height="22" rx="11" fill="#2d1a75" opacity=".3"/><rect x="34" y="133" width="120" height="22" rx="11" fill="#2d1a75" opacity=".3"/><circle cx="46" cy="108" r="4" fill="#fff" opacity=".6"/><circle cx="46" cy="144" r="4" fill="#fff" opacity=".6"/></g>
-<g transform="translate(327 183) rotate(11 43 36)"><rect width="94" height="70" rx="17" fill="#e1ffb0"/><path d="m30 36 10 10 24-24" stroke="#312447" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
-<path d="M401 60v28m-14-14h28M94 187v18m-9-9h18" stroke="#e1ffb0" stroke-width="2.5" stroke-linecap="round"/><circle cx="371" cy="113" r="5" fill="#e1ffb0"/><circle cx="109" cy="99" r="4" fill="#c2aeff"/>
-</svg>
-</section>
+<header class="planner-heading"><h1>Мои задачи</h1><p class="muted" id="sync-prompt">Демо-режим. Здесь можно всё попробовать: изменения не сохраняются.</p></header>
 <div class="columns">
 <div class="task-column"><section id="task-list" class="board" aria-label="Задачи" tabindex="-1">
 
@@ -102,7 +805,7 @@
 <details id="archive" class="board archive-board">
 <summary><span>Архив</span><span class="archive-caret" aria-hidden="true">⌄</span></summary>
 <div class="archive-body">
-<div class="folder-strip"><nav id="archive-tabs" class="folder-tabs" aria-label="Архивные папки"></nav></div><div id="archive-folder-actions" class="archive-folder-actions" hidden><button type="button" id="archive-restore-folder" class="folder-add">Восстановить папку</button><button type="button" id="archive-delete-folder" class="folder-add danger">Удалить насовсем</button></div>
+<div class="folder-strip archive-folder-strip"><nav id="archive-tabs" class="folder-tabs" aria-label="Архивные папки"></nav><details id="archive-folder-actions" class="options archive-folder-actions" hidden><summary aria-label="Действия с выбранной папкой" title="Действия с выбранной папкой"><svg aria-hidden="true"><use href="#more"/></svg></summary><div class="option-panel"><button type="button" id="archive-restore-folder">Восстановить папку</button><button type="button" id="archive-delete-folder" class="danger">Удалить насовсем</button></div></details></div>
 <ul id="archive-tasks" aria-label="Архивные задачи"></ul><p id="archive-empty" class="muted"></p>
 </div></details></div>
 <div class="rail">
@@ -126,12 +829,12 @@
 <label for="list-name">Название папки</label><input id="list-name" maxlength="48" required autofocus>
 <div class="dialog-actions"><button id="cancel-list" type="button" class="secondary">Отмена</button><button type="submit" id="list-submit" class="primary">Создать</button></div>
 </form></dialog>
-<dialog id="task-delete-editor" aria-labelledby="task-delete-title" aria-describedby="task-delete-note"><form id="task-delete-form"><h2 id="task-delete-title">Удалить насовсем?</h2><p id="task-delete-note"></p><div class="dialog-actions"><button id="task-delete-cancel" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить насовсем</button></div></form></dialog>
-<dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить папку насовсем?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить насовсем</button></div></form></dialog>
+<dialog id="task-delete-editor" aria-labelledby="task-delete-title" aria-describedby="task-delete-note"><form id="task-delete-form"><h2 id="task-delete-title">Удалить насовсем?</h2><p id="task-delete-note"></p><div class="dialog-actions"><button id="task-delete-cancel" type="button" class="secondary" autofocus>Отмена</button><button id="confirm-delete-task" type="button" class="primary">Удалить насовсем</button></div></form></dialog>
+<dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить папку насовсем?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button id="confirm-delete-list" type="button" class="primary">Удалить насовсем</button></div></form></dialog>
 <dialog id="move-editor" aria-labelledby="move-title"><form id="move-form">
 <h2 id="move-title">Переместить в папку</h2>
 <label for="move-picker">Папка</label><select id="move-picker"></select><div id="move-picker-new" class="new-folder-field" hidden><label for="move-picker-name">Название новой папки</label><input id="move-picker-name" maxlength="48" disabled></div>
-<div class="dialog-actions"><button type="button" id="cancel-move" class="secondary">Отмена</button><button type="submit" class="primary">Переместить</button></div>
+<div class="dialog-actions"><button type="button" id="cancel-move" class="secondary">Отмена</button><button id="confirm-move" type="button" class="primary">Переместить</button></div>
 </form></dialog>
 <dialog id="account" aria-labelledby="account-title">
 <div class="dialog-head"><h2 id="account-title">Кабинет</h2><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>
@@ -166,5 +869,1298 @@
 </div>
 </dialog>
 <div id="toast" class="toast" hidden><span id="message" role="status"></span><button id="undo" hidden>Вернуть</button><button id="dismiss" aria-label="Закрыть уведомление">×</button></div>
-</body>
+<script>(() => {
+  "use strict";
+  const endpoint = "/api/tasks?lists=1";
+  const accountStorage = "focus-list.sync.v1.";
+  const id = () => crypto.randomUUID();
+  const valid = task => task && typeof task.id === "string" && typeof task.text === "string" &&
+    typeof task.done === "boolean" && typeof task.high === "boolean" && Number.isSafeInteger(task.created) &&
+    (task.archived === undefined || typeof task.archived === "boolean");
+  const ordered = items => Object.values(items).filter(valid).sort((a,b) => b.created-a.created || a.id.localeCompare(b.id));
+  const index = items => Object.fromEntries(items.filter(valid).map(t => [t.id,t]));
+  const overlay = (items, pending) => {
+    const combined = {...items};
+    for (const [key,value] of Object.entries(pending)) {
+      if (value === null) delete combined[key]; else combined[key] = value;
+    }
+    return ordered(combined);
+  };
+  let active = null;
+  function display(state, text = "", retrying = false) {
+    if (active === state) {
+      for (const id of ["sync-status","account-sync-status"]) {
+        const node = document.getElementById(id);
+        if (!node) continue;
+        node.classList.toggle("sync-retrying", retrying);
+        node.textContent = text;
+        node.hidden = !text;
+      }
+    }
+  }
+  function persist(state) {
+    try {
+      localStorage.setItem(accountStorage + state.userId, JSON.stringify({
+        remote:state.remote, pending:state.pending, migrated:true, imported:state.imported, guestReceipt:state.guestReceipt
+      }));
+      return true;
+    } catch { return false; }
+  }
+  function read(userId) {
+    try {return JSON.parse(localStorage.getItem(accountStorage + userId) ?? "null") ?? {};}
+    catch {return {};}
+  }
+  function importTasks(state, items) {
+    const ids = new Map(items.filter(t => t.kind === "list").map(t => [t.id,id()]));
+    const added = items.map((t,i) => ({
+      id:t.kind === "list" ? ids.get(t.id) : id(),text:t.text,done:t.done,high:t.high,created:Date.now()-i,
+      ...(t.kind !== "list" && t.description ? {description:t.description} : {}),
+      ...(t.kind === "list" ? {kind:"list"} : {}), ...(t.archived ? {archived:true} : {}),
+      ...(ids.has(t.listId) ? {listId:ids.get(t.listId)} : {})
+    }));
+    for (const t of added) state.pending[t.id] = t;
+    return added;
+  }
+  function mergeGuest(state, guest) {
+    if (!guest?.id || !Array.isArray(guest.items) || state.guestReceipt === guest.id) return;
+    const prior = overlay(state.remote, state.pending);
+    const existingIds = new Set(prior.map(t => t.id));
+    const listMap = new Map();
+    const used = new Set();
+    const oldManual = guest.legacy && state.imported;
+    const priorLists = prior.filter(t => t.kind === "list");
+    const norm = text => text.trim().toLocaleLowerCase("ru");
+    for (const t of guest.items.filter(valid).filter(t => t.kind === "list")) {
+      const exists = priorLists.find(other => other.id === t.id || norm(other.text) === norm(t.text));
+      listMap.set(t.id, exists?.id ?? t.id);
+      if (!exists) {
+        priorLists.push(t);
+        state.pending[t.id] = t;
+      }
+    }
+    for (const t of guest.items.filter(valid).filter(t => t.kind !== "list")) {
+      if (existingIds.has(t.id)) continue;
+      const listId = listMap.get(t.listId) ?? (existingIds.has(t.listId) ? t.listId : undefined);
+      if (oldManual) {
+        const match = prior.find(other => other.kind !== "list" && !used.has(other.id) && other.text === t.text &&
+          other.done === t.done && other.high === t.high && !!other.archived === !!t.archived && other.listId === listId && (other.description ?? "") === (t.description ?? ""));
+        if (match) { used.add(match.id); continue; }
+      }
+      const {listId:ignored,...withoutList} = t;
+      state.pending[t.id] = listId ? {...withoutList,listId} : withoutList;
+    }
+    state.guestReceipt = guest.id;
+  }
+  function persistAndRelease(state, confirmed = false) {
+    const stored = persist(state);
+    if (stored && confirmed && state.releaseGuest && !Object.keys(state.pending).length) {
+      state.releaseGuest();
+      state.releaseGuest = null;
+    }
+    return stored;
+  }
+  function setAccount(userId, getToken, legacy, onTasks, guest) {
+    if (!userId) {
+      active = null;
+      display(null);
+      return;
+    }
+    const saved = read(userId);
+    const state = {userId,getToken,onTasks,remote:index(Object.values(saved.remote ?? {})),
+      pending:saved.pending ?? {}, imported:saved.imported === true, running:false,
+      guestReceipt:saved.guestReceipt, releaseGuest:guest?.complete};
+    active = state;
+    if (!saved.migrated) importTasks(state,legacy);
+    mergeGuest(state,guest);
+    persistAndRelease(state);
+    onTasks(overlay(state.remote,state.pending));
+    display(state);
+    sync();
+    return state;
+  }
+  function save(before, after) {
+    const state = active;
+    if (!state) return;
+    const old = index(before), next = index(after);
+    for (const key of Object.keys(old)) if (!next[key]) state.pending[key] = null;
+    for (const [key,value] of Object.entries(next)) {
+      if (JSON.stringify(value) !== JSON.stringify(old[key])) state.pending[key] = {...value};
+    }
+    const stored = persistAndRelease(state);
+    display(state, stored ? "" : "Не удалось сохранить копию в браузере. Не закрывайте вкладку.");
+    sync();
+  }
+  async function sync() {
+    const state = active;
+    if (!state || state.running || document.hidden || !navigator.onLine) {
+      if (state && !navigator.onLine) display(state, "Нет интернета. Изменения будут отправлены после подключения.");
+      return;
+    }
+    state.running = true;
+    let ok = false;
+    try {
+      const token = await state.getToken();
+      if (active !== state || !token) return;
+      const sent = Object.fromEntries(Object.entries(state.pending).sort((a,b) => Number(b[1] === null)-Number(a[1] === null)).slice(0,40));
+      const writing = Object.keys(sent).length > 0;
+      const response = await fetch(endpoint,{
+        method:writing ? "PATCH" : "GET", cache:"no-store", credentials:"omit",
+        headers:{Authorization:"Bearer " + token, ...(writing ? {"Content-Type":"application/json"} : {})},
+        ...(writing ? {body:JSON.stringify({changes:sent})} : {}), signal:AbortSignal.timeout(10000)
+      });
+      if (active !== state) return;
+      if (!response.ok) {
+        if (response.status === 413) throw new Error("quota");
+        throw new Error("sync");
+      }
+      const result = await response.json();
+      if (active !== state) return;
+      if (!Array.isArray(result.tasks) || result.userId !== state.userId) throw new Error("sync");
+      state.remote = index(result.tasks);
+      let unconfirmed = false;
+      for (const [key,value] of Object.entries(sent)) {
+        const remote = state.remote[key];
+        const accepted = value === null ? !remote : remote && remote.text === value.text &&
+          remote.done === value.done && remote.high === value.high && remote.created === value.created &&
+          !!remote.archived === !!value.archived && (remote.kind ?? "") === (value.kind ?? "") &&
+          (remote.listId ?? "") === (value.listId ?? "") && (remote.rank ?? null) === (value.rank ?? null) &&
+          (!("description" in value) || (remote.description ?? "") === (value.description ?? ""));
+        if (!accepted) { unconfirmed = true; continue; }
+        if (state.pending[key] === value) delete state.pending[key];
+      }
+      persistAndRelease(state, !unconfirmed);
+      state.onTasks(overlay(state.remote,state.pending));
+      display(state, unconfirmed ? "Сервер ещё не подтвердил сохранение. Задачи пока доступны в этом браузере." :
+        "");
+      ok = !unconfirmed;
+    } catch (error) {
+      display(state,error.message === "quota" ? "Место в кабинете закончилось. Удалите ненужные задачи, чтобы продолжить синхронизацию." :
+        "Не удалось синхронизировать задачи. Повторим автоматически.", error.message !== "quota");
+    } finally {
+      state.running = false;
+      if (ok && active === state && Object.keys(state.pending).length) setTimeout(sync,0);
+    }
+  }
+  window.FocusSync = {setAccount,save,sync,id};
+  addEventListener("online",sync);
+  addEventListener("focus",sync);
+  document.addEventListener("visibilitychange",sync);
+  setInterval(sync,30000);
+})();
+</script><script>"use strict";
+
+const $ = id => document.getElementById(id);
+const guestKey = "focus-list.tasks.v1";
+let key = guestKey;
+let accountId = null, accountBaseline = [];
+const list = $("tasks");
+const query = $("query");
+const editor = $("editor");
+const taskDeleteEditor = $("task-delete-editor");
+const input = $("task-input");
+
+function dismissOnBackdrop(dialog) {
+  const outside = event => {
+    const rect = dialog.getBoundingClientRect();
+    return event.target === dialog &&
+      (event.clientX < rect.left || event.clientX >= rect.right ||
+       event.clientY < rect.top || event.clientY >= rect.bottom);
+  };
+  let pressedOutside = false;
+  dialog.addEventListener("pointerdown", event => {
+    pressedOutside = event.isPrimary && event.button === 0 && outside(event);
+  });
+  dialog.addEventListener("pointercancel", () => { pressedOutside = false; });
+  dialog.addEventListener("close", () => { pressedOutside = false; });
+  dialog.addEventListener("click", event => {
+    const dismiss = pressedOutside && outside(event);
+    pressedOutside = false;
+    if (dismiss && dialog.open) dialog.close();
+  });
+}
+
+document.querySelectorAll("dialog").forEach(dismissOnBackdrop);
+const buttons = [...document.querySelectorAll("[data-view]")];
+const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
+const selectedKeys = new Set();
+let batchMode = false, detailSequence = 0;
+const openedTasks = new Set();
+const descriptionDrafts = new Map();
+let ignoreRowClickUntil = 0;
+let reorderGesture = null;
+const taskByRow = new WeakMap();
+let selectedList = "";
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const demoMode = document.documentElement.hasAttribute("data-demo-mode");
+function demoSeed() {
+  const id = n => "00000000-0000-4000-8000-" + String(n).padStart(12,"0");
+  const folder = (n,text,archived=false) => ({id:id(n),kind:"list",text,done:false,archived,created:n});
+  const entry = (n,group,text,description,done=false,high=false) => ({
+    id:id(n),listId:id(group),text,description,done,high,created:n,rank:n
+  });
+  return [
+    folder(1,"Работа"),folder(2,"Личное"),folder(3,"Готовый проект",true),folder(4,"Выходные",true),
+    entry(5,1,"Проверить макет на телефоне","Открой главную на телефоне и проверь, что меню не перекрывает кнопку заказа.\nПрокрути до формы и попробуй заполнить её одной рукой.",false,true),
+    entry(6,1,"Собрать идеи для главной","Подбери три примера главных страниц с разной подачей.\nДля каждого выпиши, что стоит взять: заголовок, фото или расположение кнопки.",true),
+    entry(7,2,"Запланировать неделю","Выбери три главных дела и разнеси их по разным дням.\nОдин вечер оставь свободным, чтобы неделя не была забита под завязку."),
+    entry(8,2,"Собрать сумку на тренировку","Положи в сумку форму, полотенце, воду и наушники.\nПоставь сумку у двери, чтобы утром не искать вещи по квартире."),
+    entry(9,3,"Передать финальный макет","Открой финальный макет и проверь, что в нём нет старых комментариев.\nСохрани ссылку на последнюю версию рядом с файлом проекта.",true),
+    entry(10,4,"Подвести итоги недели","Выпиши два дела, которые удалось закончить без спешки.\nТо, что ещё актуально, перенеси в план на следующую неделю.",true),
+    entry(11,1,"Проверить ссылки перед сдачей","Открой все пункты меню, кнопки и ссылки внизу страницы.\nЕсли какая-то ведёт не туда, запиши её название и правильный адрес."),
+    entry(12,2,"Составить список покупок","Проверь, что уже есть в холодильнике и на полках.\nРазбей список на продукты и бытовые мелочи, чтобы не ходить по магазину кругами.",true),
+    entry(13,3,"Записать правки по проекту","Собери замечания после первого показа в один список.\nОтдельно отметь, что уже исправлено, а что осталось на потом.",true),
+    entry(14,3,"Сложить исходники","Сложи макеты, картинки и экспорт в одну папку.\nДай файлам понятные имена, чтобы не искать нужный вариант по датам.",true),
+    entry(15,4,"Разобрать заметки","Перечитай заметки, оставленные на бегу, и выбери стоящие идеи.\nПохожие мысли объедини, а всё устаревшее спокойно вычеркни.",true),
+    entry(16,4,"Выбрать фото на выходных","Выбери по одному удачному снимку с каждой прогулки.\nОставь только те кадры, к которым хочется вернуться, а дубли убери.",true)
+  ];
+}
+let tasks = demoMode ? demoSeed() : load();
+const listRecords = () => tasks.filter(t => t.kind === "list");
+let archivedFolderIds = new Set();
+const inScope = t => t.kind !== "list" && !archivedFolderIds.has(t.listId) && (!selectedList || t.listId === selectedList);
+const listedFolders = () => listRecords().filter(t => !!t.archived === (view === "archived"));
+const activeLists = () => listRecords().filter(t => !t.archived);
+const browsingArchivedFolder = () => view === "archived" && archivedFolderIds.has(selectedList);
+const taskKey = task => task.id ?? task;
+let view = "all", archiveFolder = "", edited = null, anchor = null, removed = null, toastTimer;
+
+editor.setAttribute("aria-labelledby","editor-title");
+
+function readGuest() {
+  const raw = JSON.parse(localStorage.getItem(guestKey) ?? "[]");
+  return Array.isArray(raw) ? {tasks:raw,inbox:{},legacy:true} :
+    {tasks:raw?.tasks ?? [],inbox:raw?.inbox ?? {},legacy:false};
+}
+
+function cleanTasks(data) {
+  return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
+      typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true,...(t.archived === true ? {archived:true} : {}), ...(t.kind !== "list" && typeof t.description === "string" && t.description.trim() ? {description:t.description.slice(0,300)} : {}),
+        ...(uuid.test(t.id ?? "") ? {id:t.id} : {}), ...(Number.isSafeInteger(t.created) ? {created:t.created} : {}), ...(Number.isSafeInteger(t.rank) && t.rank >= 0 ? {rank:t.rank} : {}),
+        ...(t.kind === "list" && uuid.test(t.id ?? "") ? {kind:"list"} : {}), ...(uuid.test(t.listId ?? "") ? {listId:t.listId} : {})})) : [];
+}
+
+function load(storageKey = key) {
+  try {
+    return cleanTasks(storageKey === guestKey ? readGuest().tasks : JSON.parse(localStorage.getItem(storageKey) ?? "[]"));
+  } catch { return []; }
+}
+
+function reserveGuest(userId) {
+  try {
+    const data = readGuest();
+    const batch = data.inbox[userId];
+    const fresh = cleanTasks(data.tasks);
+    if (!fresh.length) return batch ?? null;
+    const stamp = Date.now();
+    const incoming = fresh.map((t,i) => ({...t,id:t.id ?? FocusSync.id(),created:t.created ?? stamp-i}));
+    const next = {id:FocusSync.id(), items:[...(batch?.items ?? []),...incoming], legacy:data.legacy || batch?.legacy === true};
+    localStorage.setItem(guestKey,JSON.stringify({tasks:[],inbox:{...data.inbox,[userId]:next}}));
+    return next;
+  } catch {
+    $("storage-warning").hidden = false;
+    return null;
+  }
+}
+
+function clearGuestReservation(userId, id) {
+  try {
+    const data = readGuest();
+    if (data.inbox[userId]?.id !== id) return;
+    delete data.inbox[userId];
+    localStorage.setItem(guestKey,JSON.stringify({tasks:data.tasks,inbox:data.inbox}));
+  } catch { /* A saved reservation can be retried without duplicating its IDs. */ }
+}
+
+function save() {
+  if (demoMode) return;
+  if (accountId) {
+    tasks.forEach((t,i) => { if (!t.id) { t.id = FocusSync.id(); t.created = Date.now()-i; } });
+    FocusSync.save(accountBaseline,tasks);
+    accountBaseline = tasks.map(t => ({...t}));
+    return;
+  }
+  try {
+    const guest = readGuest();
+    localStorage.setItem(guestKey, JSON.stringify({tasks,inbox:guest.inbox}));
+    $("storage-warning").hidden = true;
+  } catch { $("storage-warning").hidden = false; }
+}
+
+function matches(t) {
+  if (t.kind === "list") return false;
+  if (view !== "archived" && !inScope(t)) return false;
+  const filter = view === "archived"
+    ? (selectedList ? t.listId === selectedList && archivedFolderIds.has(selectedList) : !!t.archived && !archivedFolderIds.has(t.listId))
+    : !t.archived && {all:true, active:!t.done, done:t.done, high:t.high}[view];
+  return filter && t.text.toLocaleLowerCase("ru").includes(query.value.trim().toLocaleLowerCase("ru"));
+}
+
+function summary() {
+  const scoped = tasks.filter(inScope);
+  const current = view === "archived"
+    ? tasks.filter(t => t.kind !== "list" && (selectedList ? t.listId === selectedList :
+      t.archived || archivedFolderIds.has(t.listId)))
+    : scoped.filter(t => !t.archived);
+  const total = current.length;
+  const done = current.filter(t => t.done).length;
+  const active = current.filter(t => !t.done).length;
+  const progressTotal = active + done;
+  const high = current.filter(t => t.high).length;
+  const pct = progressTotal ? Math.round(done / progressTotal * 100) : 0;
+  const counts = {"count-all":total, total:progressTotal,
+    "count-active":active, "active-total":active,
+    "count-done":done, "done-total":done, "count-high":high,
+    "count-archived":scoped.filter(t => t.archived).length + (selectedList ? 0 : archivedFolderIds.size)};
+  Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
+  $("percent").textContent = pct + "%";
+  $("dial").style.setProperty("--progress", pct + "%");
+  $("list-title").hidden = view === "all";
+  $("list-title").textContent = view === "all" ? "" : (browsingArchivedFolder() ? listRecords().find(t => t.id === selectedList)?.text : null) ?? pageNames[view];
+  buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+}
+
+function updateSelection() {
+  const visible = new Set((browsingArchivedFolder() ? [] : tasks.filter(matches)).map(taskKey));
+  for (const key of selectedKeys) if (!visible.has(key)) selectedKeys.delete(key);
+  $("select-all").checked = visible.size > 0 && selectedKeys.size === visible.size;
+  $("select-all").indeterminate = selectedKeys.size > 0 && selectedKeys.size < visible.size;
+  const batch = tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
+  $("selection-archive").hidden = view === "done" && batch.every(t => t.archived);
+  $("selection-bar").hidden = !batchMode;
+  $("bulk-options").hidden = selectedKeys.size === 0;
+  $("selection-count").textContent = selectedKeys.size ? "Выбрано: " + selectedKeys.size : "";
+  $("selection-archive").setAttribute("aria-label", view === "archived" ? "Вернуть выбранные из архива" : "Добавить выбранные в архив");
+  $("selection-archive").querySelector("use").setAttribute("href", view === "archived" ? "#restore-task" : "#archive-box");
+  $("selection-archive").querySelector("span").textContent = view === "archived" ? "Вернуть из архива" : "В архив";
+  $("selection-important").hidden = batch.every(t => t.high);
+  $("selection-unimportant").hidden = batch.every(t => !t.high);
+}
+const newFolderChoice = "new-folder";
+function configureNewFolder(picker, focus = false) {
+  const field = $(picker.id + "-name");
+  const show = picker.value === newFolderChoice;
+  $(picker.id + "-new").hidden = !show;
+  field.disabled = !show;
+  field.required = show;
+  field.setCustomValidity("");
+  if (show && focus) field.focus();
+}
+function resolveFolderChoice(picker) {
+  const value = picker.value;
+  if (value !== newFolderChoice) return !value || activeLists().some(t => t.id === value) ? value : null;
+  const field = $(picker.id + "-name");
+  const name = field.value.trim();
+  if (!name || listRecords().some(t => t.text.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"))) {
+    field.setCustomValidity(name ? "Папка с таким названием уже есть." : "Введи название папки.");
+    field.reportValidity(); return null;
+  }
+  const id = FocusSync.id();
+  tasks.push({id,text:name,kind:"list",done:false,high:false,created:Date.now()});
+  return id;
+}
+for (const id of ["task-list-picker","move-picker"]) {
+  $(id).addEventListener("change", () => configureNewFolder($(id),true));
+  $(id+"-name").addEventListener("input", () => $(id+"-name").setCustomValidity(""));
+}
+function fillListPicker(picker, empty, value) {
+  const values = [["",empty], ...activeLists().map(t => [t.id,t.text]), [newFolderChoice,"＋ Новая папка"]];
+  picker.replaceChildren(...values.map(([id,name]) => {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = name;
+    return opt;
+  }));
+  picker.value = values.some(([id]) => id !== newFolderChoice && id === value) ? value : "";
+  $(picker.id + "-name").value = "";
+  configureNewFolder(picker);
+}
+const compareTasks = (a,b) => {
+  if (a.rank == null && b.rank == null) return Number(b.high)-Number(a.high);
+  if (a.rank == null || b.rank == null) return a.rank == null ? -1 : 1;
+  return a.rank-b.rank || (a.id ?? "").localeCompare(b.id ?? "");
+};
+const visibleTasks = () => tasks.filter(matches).sort(compareTasks);
+function moveTaskInOrder(from,to) {
+  const visible = visibleTasks();
+  if (from === to || !visible.includes(from) || !visible.includes(to)) return false;
+  const original = new Set(visible), source = visible.indexOf(from), target = visible.indexOf(to);
+  visible.splice(source,1);
+  visible.splice(target,0,from);
+  let index = 0;
+  const ordered = tasks.filter(t => t.kind !== "list").sort(compareTasks)
+    .map(task => original.has(task) ? visible[index++] : task);
+  ordered.forEach((task, rank) => { task.rank = rank; });
+  save(); render(from, ".task-select");
+  notify("Порядок задач сохранён");
+  return true;
+}
+function render(focusTask, focusControl) {
+  cancelReorder();
+  archivedFolderIds = new Set(listRecords().filter(t => t.archived).map(t => t.id));
+  if (descriptionDrafts.size || openedTasks.size) {
+    const present = new Set(tasks.map(taskKey));
+    for (const id of descriptionDrafts.keys()) if (!present.has(id)) descriptionDrafts.delete(id);
+    for (const id of openedTasks) if (!present.has(id)) openedTasks.delete(id);
+  }
+  if (selectedList && !listedFolders().some(t => t.id === selectedList)) selectedList = "";
+  const archivingView = view === "archived";
+  const manageFolder = !!selectedList && !archivingView;
+  const restoreFolder = browsingArchivedFolder();
+
+  $("task-list").setAttribute("aria-label", archivingView ? "Архив" : "Задачи");
+  $("folder-tabs").setAttribute("aria-label", archivingView ? "Архивные папки" : "Папки задач");
+  $("filter-options").hidden = archivingView;
+  $("filter-trigger").classList.toggle("filter-active", view !== "all");
+  $("list-options").hidden = !manageFolder;
+  if (!manageFolder) $("list-options").open = false;
+  $("rename-list").hidden = !manageFolder;
+  $("archive-folder").hidden = !manageFolder;
+  $("remove-list").hidden = !manageFolder;
+  $("restore-folder").hidden = !restoreFolder;
+  renderFolders();
+  const found = visibleTasks();
+  if (!found.length || browsingArchivedFolder()) {batchMode = false; selectedKeys.clear();}
+  list.replaceChildren(...found.map(row));
+  updateSelection();
+  summary();
+  $("search-toggle").classList.toggle("has-query", Boolean(query.value.trim()));
+  $("search-clear").hidden = !query.value;
+  renderArchive();
+  $("empty").hidden = found.length > 0 || (archivingView && !selectedList && archivedFolderIds.size > 0);
+  $("list-add").hidden = view === "archived";
+  const copy = query.value.trim() ? ["Совпадений нет", "Попробуй другой запрос."] :
+    view === "all" ? ["Пока нет задач", "Добавь своё дело или попробуй на примерах."] :
+    view === "archived" ? (restoreFolder ? ["Папка пустая", "В ней нет задач."] : ["Архив пуст", "Здесь будут архивные папки и задачи."]) :
+    view === "high" ? ["Нет важных задач", "Пометь задачу флажком, чтобы увидеть её здесь."] :
+    view === "active" ? ["Нет задач в работе", "Новые и незавершённые задачи появятся здесь."] :
+    ["Пока ничего не выполнено", "Отмеченные задачи появятся здесь."];
+  $("empty-title").textContent = copy[0];
+  $("empty-description").textContent = copy[1];
+  if (focusTask && focusControl) {
+    const newRow = list.children[found.indexOf(focusTask)];
+    (newRow?.querySelector(focusControl) ?? $("filter-trigger")).focus();
+  }
+}
+
+function icon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const use = document.createElementNS(svg.namespaceURI,"use");
+  svg.setAttribute("aria-hidden","true");
+  use.setAttribute("href","#" + id);
+  svg.append(use);
+  return svg;
+}
+
+function action(iconId, name, fn, extra = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "icon " + extra;
+  button.setAttribute("aria-label", name);
+  button.title = name;
+  button.append(icon(iconId));
+  button.addEventListener("click", fn);
+  return button;
+}
+
+function row(t) {
+  const li = document.createElement("li");
+  taskByRow.set(li,t);
+  li.className = "task" + (t.done ? " done" : "") + (t.high && !t.done ? " important" : "") + (t.archived ? " archived" : "");
+  const select = document.createElement("button");
+  select.type = "button";
+  select.className = "task-select";
+  select.textContent = t.text;
+  const readOnly = browsingArchivedFolder();
+  const detail = document.createElement("div");
+  detail.className = "task-details";
+  detail.id = "task-detail-" + ++detailSequence;
+  const detailKey = taskKey(t);
+  if (readOnly) {
+    if (t.description) {
+      const paragraph = document.createElement("p"); paragraph.textContent = t.description; detail.append(paragraph);
+    }
+  } else {
+    const editDescription = document.createElement("button");
+    editDescription.type = "button";
+    editDescription.className = "task-detail-edit";
+    editDescription.textContent = t.description || "Добавить описание";
+    editDescription.title = t.description ? "Изменить описание" : "Добавить описание";
+    if (t.description) editDescription.setAttribute("aria-label", "Изменить описание. " + t.description);
+    else editDescription.classList.add("task-detail-add");
+    const editForm = document.createElement("form"); editForm.className = "task-description-form";
+    const field = document.createElement("textarea");
+    field.className = "task-description-input"; field.rows = 3; field.maxLength = 300;
+    field.setAttribute("aria-label", "Описание задачи");
+    const actions = document.createElement("div"); actions.className = "task-description-actions";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "secondary"; cancel.textContent = "Отмена";
+    const saveButton = document.createElement("button"); saveButton.type = "submit"; saveButton.className = "primary"; saveButton.textContent = "Сохранить";
+    actions.append(cancel,saveButton); editForm.append(field,actions);
+    function updateEditor() {
+      const draft = descriptionDrafts.get(detailKey);
+      editForm.hidden = draft === undefined; editDescription.hidden = draft !== undefined;
+      if (draft !== undefined && field.value !== draft) field.value = draft;
+    }
+    editDescription.addEventListener("click", () => {
+      descriptionDrafts.set(detailKey,t.description ?? ""); updateEditor(); field.focus();
+    });
+    field.addEventListener("input", () => descriptionDrafts.set(detailKey, field.value));
+    function cancelEdit() {descriptionDrafts.delete(detailKey); updateEditor(); editDescription.focus();}
+    cancel.addEventListener("click", cancelEdit);
+    editForm.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault(); event.stopPropagation(); cancelEdit();
+    });
+    editForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const description = field.value.trim();
+      if (description === (t.description ?? "")) return cancelEdit();
+      descriptionDrafts.delete(detailKey);
+      t.description = description || null;
+      save(); render(t, ".task-detail-edit"); notify("Описание сохранено");
+    });
+    updateEditor();
+    detail.append(editDescription,editForm);
+  }
+  const expandable = Boolean(t.description) || !readOnly;
+  function paintDetail() {
+    const expanded = expandable && !batchMode && openedTasks.has(detailKey);
+    detail.hidden = !expanded;
+    if (!batchMode && expandable) {
+      select.setAttribute("aria-expanded", String(expanded));
+      select.setAttribute("aria-controls", detail.id);
+    }
+  }
+  function activate(event) {
+    if (event.detail !== 0 && Date.now() < ignoreRowClickUntil) return;
+    if (batchMode && !readOnly) {
+      const key = taskKey(t);
+      if (selectedKeys.has(key)) selectedKeys.delete(key); else selectedKeys.add(key);
+      reflectSelection(); updateSelection();
+    } else if (expandable) {
+      if (openedTasks.has(detailKey)) openedTasks.delete(detailKey);
+      else openedTasks.add(detailKey);
+      paintDetail();
+    }
+  }
+  select.setAttribute("aria-label", (batchMode ? "Выбрать задачу: " : "Описание задачи: ") + t.text);
+  select.addEventListener("click", activate);
+  paintDetail();
+  function reflectSelection() {
+    const pressed = selectedKeys.has(taskKey(t));
+    li.classList.toggle("selected", pressed);
+    if (batchMode) select.setAttribute("aria-pressed", String(pressed));
+  }
+  reflectSelection();
+  const meta = document.createElement("div");
+  meta.className = "task-meta";
+  const tag = document.createElement("span");
+  tag.className = "chip " + (t.done ? "finished" : t.high ? "urgent" : "");
+  tag.textContent = t.done ? "Выполнено" : t.high ? "Важное" : "В работе";
+  if (browsingArchivedFolder()) {
+    const label = document.createElement("span");
+    label.className = "task-select";
+    label.textContent = t.text;
+    meta.append(tag);
+    li.append(expandable ? select : label,meta,detail);
+    return li;
+  }
+  const flag = action("flag", "Важность: " + t.text, () => {
+    t.high = !t.high; save(); render(t, ".row-options summary");
+    if (t.high) list.querySelector(".row-options summary:focus")?.closest(".task")?.classList.add("priority-flash");
+  }, "flag");
+  flag.setAttribute("aria-pressed",String(t.high));
+  const edit = action("edit","Изменить: " + t.text,() => open(t,more),"edit");
+  const del = action("trash",(t.archived ? "Удалить насовсем: " : "Удалить: ") + t.text,() => {
+    if (t.archived) return confirmTaskRemoval([t],more);
+    const i = tasks.indexOf(t);
+    if (i < 0) return;
+    const neighbor = tasks.slice(i+1).find(matches) ?? tasks.slice(0,i).reverse().find(matches);
+    sendTasksToArchive([t]);
+    render(neighbor,".row-options summary");
+    if (!neighbor) $("filter-trigger").focus();
+    notify("Задача перемещена в архив");
+  },"delete");
+  select.addEventListener("keydown", event => {
+    if (!event.altKey || !["ArrowUp","ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const rows=visibleTasks(), target=rows[rows.indexOf(t)+(event.key==="ArrowUp"?-1:1)];
+    if (target) moveTaskInOrder(t,target);
+  });
+  li.addEventListener("click", event => {
+    if (event.target.closest("button,a,summary,input,select,details,.task-details")) return;
+    activate(event);
+  });
+  const complete = action(t.done ? "restore-task" : "check", (t.done ? "Вернуть в работу: " : "Выполнить: ") + t.text, () => {
+    selectedKeys.delete(taskKey(t));
+    t.done = !t.done;
+    if (!t.done) delete t.archived;
+    save();
+    render(t, ".complete-task");
+    notify(t.done ? "Задача выполнена" : "Задача снова в работе");
+  }, "complete-task");
+  complete.setAttribute("aria-pressed", String(t.done));
+  const archive = action(t.archived ? "restore-task" : "archive-box",
+    (t.archived ? "Вернуть из архива: " : "Добавить в архив: ") + t.text, () => {
+      const wasArchived = t.archived;
+      const next = tasks.find(other => other !== t && matches(other));
+      selectedKeys.delete(taskKey(t));
+      if (wasArchived) delete t.archived; else t.archived = true;
+      save();
+      render(next, ".row-options summary");
+      if (!next) $("filter-trigger").focus();
+      notify(wasArchived ? "Задача возвращена из архива" : "Задача добавлена в архив");
+    }, "archive-task");
+  meta.append(tag);
+  if (!t.archived || t.done) meta.append(complete);
+  const options = document.createElement("details");
+  options.className = "options row-options";
+  const more = document.createElement("summary");
+  more.title = "Действия с задачей";
+  more.setAttribute("aria-label", "Действия с задачей: " + t.text);
+  more.append(icon("more"));
+  const panel = document.createElement("div");
+  panel.className = "option-panel";
+  const move = action("grid","Переместить в папку: " + t.text,() => openMove([t],more),"move-task");
+  const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[move,"Переместить в папку"],[del,"Удалить насовсем"]] :
+    [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в папку"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
+  if (!batchMode) {
+    const choose = action("check","Выбрать: " + t.text, () => {
+      batchMode = true; selectedKeys.clear(); selectedKeys.add(taskKey(t));
+      render(t, ".task-select");
+    },"select-task-action");
+    actions.unshift([choose,"Выбрать"]);
+  }
+  for (const [btn,title] of actions) {
+    const name = document.createElement("span");
+    name.textContent = title;
+    btn.append(name);
+    btn.addEventListener("click", () => { options.open = false; });
+    panel.append(btn);
+  }
+  options.append(more,panel);
+  meta.append(options);
+  li.append(select,meta,detail);
+  return li;
+}
+
+function open(task, trigger) {
+  edited = task;
+  anchor = trigger;
+  $("editor-title").textContent = task ? "Изменить задачу" : "Новая задача";
+  $("submit-task").textContent = task ? "Сохранить" : "Добавить задачу";
+  input.value = task?.text ?? "";
+  $("task-description").value = task?.description ?? "";
+  input.setCustomValidity("");
+  fillListPicker($("task-list-picker"), "Без папки", task ? task.listId ?? "" : selectedList);
+  editor.showModal();
+}
+
+function notify(message, undo = null) {
+  removed = undo;
+  $("message").textContent = message;
+  $("undo").hidden = !undo;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 10000 : 3300);
+}
+function hideToast() { $("toast").hidden = true; removed = null; }
+$("undo").addEventListener("click", () => {
+  if (!removed) return;
+  const entries = Array.isArray(removed) ? removed : [removed];
+  for (const {task,index} of entries) tasks.splice(index,0,task);
+  save(); render(entries[0].task,".task-select");
+  notify(entries.length === 1 ? "Задача возвращена" : "Задачи возвращены");
+});
+function finishBulk() {
+  batchMode = false;
+  $("bulk-options").open = false;
+  selectedKeys.clear();
+  render();
+  const focus = list.querySelector(".task-select") ?? $("filter-trigger");
+  focus?.focus();
+}
+$("select-all").addEventListener("change", () => {
+  selectedKeys.clear();
+  if ($("select-all").checked) tasks.filter(matches).forEach(task => selectedKeys.add(taskKey(task)));
+  render();
+});
+$("selection-clear").addEventListener("click", () => {
+  batchMode = false; finishBulk();
+});
+const chosenTasks = () => tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
+for (const [button,value] of [["selection-important",true],["selection-unimportant",false]]) {
+  $(button).addEventListener("click", () => {
+    const batch = chosenTasks();
+    if (!batch.length) return;
+    batch.forEach(t => { t.high = value; });
+    save(); finishBulk();
+    notify((value ? "Отмечено важными: " : "Важность снята: ") + batch.length);
+  });
+}
+const moveEditor = $("move-editor");
+let moving = [], moveAnchor;
+function openMove(batch, trigger) {
+  if (!batch.length) return;
+  moving = batch.map(taskKey);
+  moveAnchor = trigger;
+  $("bulk-options").open = false;
+  fillListPicker($("move-picker"), "Без папки", batch.every(t => t.listId === batch[0].listId) ? batch[0].listId ?? "" : "");
+  moveEditor.showModal();
+}
+$("selection-move").addEventListener("click", () => openMove(chosenTasks(),$("bulk-options").querySelector("summary")));
+$("cancel-move").addEventListener("click", () => moveEditor.close());
+moveEditor.addEventListener("close", () => { if (moveAnchor?.isConnected) moveAnchor.focus(); moving = []; });
+function commitTaskMove() {
+  const moved = tasks.filter(t => moving.includes(taskKey(t)) && t.kind !== "list");
+  if (!moved.length) return moveEditor.close();
+  const dest = resolveFolderChoice($("move-picker"));
+  if (dest === null) return;
+  moved.forEach(t => { t.listId = dest || null; });
+  save(); moveEditor.close(); finishBulk();
+  notify("Перемещено задач: " + moved.length);
+}
+$("confirm-move").addEventListener("click", commitTaskMove);
+$("move-form").addEventListener("submit", event => { event.preventDefault(); commitTaskMove(); });
+$("selection-delete").addEventListener("click", () => {
+  const entries = tasks.map((task,index) => ({task,index}))
+    .filter(({task}) => matches(task) && selectedKeys.has(taskKey(task)));
+  if (!entries.length) return;
+  const selected = entries.map(({task}) => task);
+  if (view === "archived") {
+    $("bulk-options").open = false;
+    return confirmTaskRemoval(selected,$("bulk-options").querySelector("summary"));
+  }
+  sendTasksToArchive(selected);
+  finishBulk();
+  notify("Перемещено в архив: " + selected.length);
+});
+$("selection-archive").addEventListener("click", () => {
+  if (browsingArchivedFolder()) return;
+  const restoring = view === "archived";
+  const entries = tasks.filter(task => matches(task) && selectedKeys.has(taskKey(task)) && !!task.archived === restoring);
+  if (!entries.length) return;
+  for (const task of entries) {
+    if (restoring) delete task.archived; else task.archived = true;
+  }
+  save(); finishBulk();
+  notify((restoring ? "Возвращено задач: " : "В архиве: ") + entries.length);
+});
+$("dismiss").addEventListener("click",hideToast);
+
+$("list-add").addEventListener("click", event => open(null,event.currentTarget));
+$("close-editor").addEventListener("click",() => editor.close());
+$("cancel").addEventListener("click",() => editor.close());
+editor.addEventListener("close",() => { if (anchor?.isConnected) anchor.focus(); });
+$("task-form").addEventListener("submit",e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) { input.setCustomValidity("Введи название задачи."); input.reportValidity(); return; }
+  const picker = $("task-list-picker");
+  const createsFolder = picker.value === newFolderChoice;
+  const assignedList = resolveFolderChoice(picker);
+  if (assignedList === null) return;
+  const task = edited ?? {done:false,high:false};
+  task.text = text;
+  const description = $("task-description").value.trim();
+  if (description || task.description) task.description = description || null;
+  if (assignedList) task.listId = assignedList;
+  else if (task.listId) task.listId = null;
+  if (!edited) { tasks.unshift(task); if (view === "archived") { selectedList = ""; if (location.hash === "#archive") location.hash = "task-list"; } view = "all"; query.value = ""; }
+  if (createsFolder) { selectedList = assignedList; view = "all"; query.value = ""; selectedKeys.clear(); }
+  save(); editor.close(); render(task,edited ? ".row-options summary" : null);
+  notify(edited ? "Изменения сохранены" : "Задача добавлена");
+});
+const listEditor = $("list-editor");
+dismissOnBackdrop(listEditor);
+const listName = $("list-name");
+const deleteListEditor = $("delete-list-editor");
+let editingListId = "", deletingListId = "";
+function openListEditor(record) {
+  editingListId = record?.id ?? "";
+  $("list-options").open = false;
+  $("list-editor-title").textContent = record ? "Переименовать папку" : "Новая папка";
+  $("list-submit").textContent = record ? "Сохранить" : "Создать";
+  listName.value = record?.text ?? "";
+  listName.setCustomValidity("");
+  listEditor.showModal();
+}
+document.addEventListener("click", event => {
+  const current = event.target.closest?.("details.options");
+  document.querySelectorAll("details.options[open]").forEach(option => {
+    if (option !== current && !option.contains(event.target)) option.open = false;
+  });
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const current = event.target.closest?.("details.options[open]");
+  if (!current) return;
+  current.open = false;
+  current.querySelector("summary")?.focus();
+  event.preventDefault();
+});
+$("rename-list").addEventListener("click", () => {
+  const record = listRecords().find(t => t.id === selectedList);
+  if (record) openListEditor(record);
+});
+$("archive-folder").addEventListener("click", () => {
+  const folder = activeLists().find(t => t.id === selectedList);
+  if (!folder) return;
+  folder.archived = true;
+  selectedList = ""; view = "all"; selectedKeys.clear(); query.value = "";
+  save(); render(); activeFolderTab()?.focus();
+  notify("Папка и её задачи в архиве");
+});
+$("restore-folder").addEventListener("click", () => {
+  const folder = listRecords().find(t => t.id === selectedList && t.archived);
+  if (!folder) return;
+  delete folder.archived;
+  selectedList = ""; selectedKeys.clear(); query.value = "";
+  save(); render(); activeFolderTab()?.focus();
+  notify("Папка и её задачи восстановлены");
+});
+$("remove-list").addEventListener("click", () => {
+  const folder = activeLists().find(t => t.id === selectedList);
+  if (!folder) return;
+  folder.archived = true;
+  $("list-options").open = false;
+  selectedList = ""; selectedKeys.clear(); query.value = ""; view = "all";
+  save(); render(); activeFolderTab()?.focus();
+  notify("Папка и её задачи перемещены в архив");
+});
+$("archive-delete-folder").addEventListener("click", () => {
+  const record = listRecords().find(t => t.id === archiveFolder && t.archived);
+  if (!record) return;
+  $("archive-folder-actions").open = false;
+  deletingListId = record.id;
+  const count = tasks.filter(task => task.kind !== "list" && task.listId === record.id).length;
+  $("delete-list-note").textContent = "Папка «" + record.text + "» и все её задачи (" + count + ") будут удалены насовсем. Восстановить их не получится.";
+  deleteListEditor.showModal();
+});
+$("cancel-delete-list").addEventListener("click", () => deleteListEditor.close());
+deleteListEditor.addEventListener("close", () => { deletingListId = ""; });
+function deleteArchivedFolder() {
+  const id = deletingListId;
+  if (!id || !listRecords().some(t => t.id === id && t.archived)) return deleteListEditor.close();
+  tasks = tasks.filter(t => t.id !== id && t.listId !== id);
+  archiveFolder = "";
+  save(); deleteListEditor.close(); render();
+  ($("archive-tabs").firstElementChild ?? $("archive").querySelector("summary"))?.focus({preventScroll:true});
+  notify("Папка и её задачи удалены насовсем");
+}
+$("confirm-delete-list").addEventListener("click", deleteArchivedFolder);
+$("delete-list-form").addEventListener("submit", event => { event.preventDefault(); deleteArchivedFolder(); });
+$("close-list").addEventListener("click", () => listEditor.close());
+$("cancel-list").addEventListener("click", () => listEditor.close());
+listName.addEventListener("input", () => listName.setCustomValidity(""));
+$("list-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const text = listName.value.trim();
+  if (!text || listRecords().some(t => t.id !== editingListId && t.text.toLocaleLowerCase("ru") === text.toLocaleLowerCase("ru"))) {
+    listName.setCustomValidity(text ? "Папка с таким названием уже есть." : "Введите название папки.");
+    listName.reportValidity(); return;
+  }
+  const existing = listRecords().find(t => t.id === editingListId);
+  const id = existing?.id ?? FocusSync.id();
+  if (existing) existing.text = text;
+  else tasks.push({id,text,kind:"list",done:false,high:false,created:Date.now()});
+  selectedList = id; selectedKeys.clear(); query.value = ""; view = "all";
+  save(); listEditor.close(); render(); activeFolderTab()?.focus(); notify(existing ? "Папка переименована" : "Папка создана");
+});
+input.addEventListener("input",() => input.setCustomValidity(""));
+query.addEventListener("input",() => render());
+query.addEventListener("search",() => render());
+function setSearchOpen(open, returnFocus = false) {
+  $("search-popover").hidden = !open;
+  $("search-toggle").setAttribute("aria-expanded", String(open));
+  if (open) query.focus();
+  else if (returnFocus) $("search-toggle").focus();
+}
+$("search-toggle").addEventListener("click", () => setSearchOpen($("search-popover").hidden, true));
+$("search-popover").addEventListener("submit", event => {event.preventDefault(); setSearchOpen(false,true);});
+$("search-clear").addEventListener("click", () => {query.value = ""; render(); query.focus();});
+$("header-search").addEventListener("keydown", event => {
+  if (event.key !== "Escape" || $("search-popover").hidden) return;
+  event.preventDefault(); setSearchOpen(false,true);
+});
+document.addEventListener("pointerdown", event => {
+  if (!$("search-popover").hidden && !$("header-search").contains(event.target)) setSearchOpen(false);
+});
+function isTaskInArchive(task) {
+  return task.kind !== "list" && (task.archived === true ||
+    tasks.some(folder => folder.kind === "list" && folder.id === task.listId && folder.archived));
+}
+function sendTasksToArchive(entries) {
+  for (const task of entries) {
+    if (!tasks.includes(task) || task.kind === "list") continue;
+    task.archived = true;
+    selectedKeys.delete(taskKey(task));
+  }
+  save();
+}
+let pendingTaskRemoval = null;
+function confirmTaskRemoval(entries, anchor) {
+  const keys = new Set(entries.filter(task => tasks.includes(task) && isTaskInArchive(task)).map(taskKey));
+  if (!keys.size || taskDeleteEditor.open) return;
+  pendingTaskRemoval = {keys,anchor,accountId};
+  $("task-delete-note").textContent = keys.size === 1 ? "Эту задачу больше нельзя будет восстановить." :
+    "Задач будет удалено: " + keys.size + ". Восстановить их не получится.";
+  taskDeleteEditor.showModal();
+}
+$("task-delete-cancel").addEventListener("click", () => taskDeleteEditor.close());
+taskDeleteEditor.addEventListener("close", () => {
+  const anchor = pendingTaskRemoval?.anchor;
+  pendingTaskRemoval = null;
+  if (anchor?.isConnected) anchor.focus();
+});
+function deleteArchivedTasks() {
+  const request = pendingTaskRemoval;
+  if (!request || request.accountId !== accountId) return taskDeleteEditor.close();
+  const entries = tasks.filter(task => request.keys.has(taskKey(task)) && isTaskInArchive(task));
+  if (!entries.length) return taskDeleteEditor.close();
+  const deleting = new Set(entries);
+  tasks = tasks.filter(task => !deleting.has(task));
+  for (const id of request.keys) selectedKeys.delete(id);
+  pendingTaskRemoval = null;
+  taskDeleteEditor.close();
+  save();
+  if (batchMode) finishBulk(); else {
+    render();
+    $("archive").querySelector("summary")?.focus({preventScroll:true});
+  }
+  notify(entries.length === 1 ? "Задача удалена насовсем" : "Удалено насовсем: " + entries.length);
+}
+$("confirm-delete-task").addEventListener("click", deleteArchivedTasks);
+$("task-delete-form").addEventListener("submit", event => { event.preventDefault(); deleteArchivedTasks(); });
+
+function enterArchive() {
+  $("filter-options").open = false;
+  const section = $("archive");
+  section.open = true; renderArchive();
+  section.scrollIntoView({block:"start"});
+  section.querySelector("summary").focus({preventScroll:true});
+}
+$("archive-nav").addEventListener("click", event => {
+  event.preventDefault();
+  enterArchive();
+});
+window.addEventListener("hashchange", () => { if (location.hash === "#archive") enterArchive(); });
+function renderArchive() {
+  const section = $("archive");
+  if (!section.open) return;
+  const folders = listRecords().filter(t => t.archived);
+  if (archiveFolder && !folders.some(t => t.id === archiveFolder)) archiveFolder = "";
+  const tabList = $("archive-tabs");
+  if (demoMode && !archiveFolder && folders.length) archiveFolder = folders[0].id;
+  const tabs = [...(demoMode ? [] : [["","Все"]]), ...folders.map(t => [t.id,t.text])];
+  tabList.replaceChildren(...tabs.map(([id,name]) => {
+    const tab = document.createElement("button"); tab.type = "button"; tab.textContent = name;
+    tab.dataset.archiveFolder = id;
+    tab.setAttribute("aria-pressed", String(id === archiveFolder));
+    tab.addEventListener("click", () => {
+      archiveFolder = id; renderArchive();
+      [...tabList.children].find(item => item.dataset.archiveFolder === id)?.focus();
+    });
+    return tab;
+  }));
+  const folderMenu = $("archive-folder-actions");
+  if (folderMenu.dataset.folder !== archiveFolder) folderMenu.open = false;
+  folderMenu.dataset.folder = archiveFolder;
+  folderMenu.hidden = !archiveFolder;
+  const entries = tasks.filter(t => t.kind !== "list" && (archiveFolder ? t.listId === archiveFolder :
+    t.archived && !archivedFolderIds.has(t.listId))).sort(compareTasks);
+  $("archive-empty").hidden = !!entries.length;
+  $("archive-empty").textContent = archiveFolder ? "В этой папке нет задач." : folders.length ?
+    "Выбери папку, чтобы посмотреть её задачи." : "Пока здесь ничего нет.";
+  const makeArchivedRow = (task, individual) => {
+    const li = document.createElement("li"); li.className = "task archived" + (task.done ? " done" : "");
+    const label = document.createElement("span"); label.className = "task-select"; label.textContent = task.text;
+    if (task.description) {
+      const disclosure = document.createElement("details"); disclosure.className = "archive-task-details";
+      const title = document.createElement("summary"); title.textContent = task.text;
+      const note = document.createElement("p"); note.textContent = task.description;
+      disclosure.append(title,note); li.append(disclosure);
+    } else li.append(label);
+    if (isTaskInArchive(task)) {
+      const options = document.createElement("details"); options.className = "options row-options";
+      const more = document.createElement("summary"); more.setAttribute("aria-label","Действия с задачей: " + task.text); more.append(icon("more"));
+      const panel = document.createElement("div"); panel.className = "option-panel";
+      const restore = action("restore-task","Вернуть из архива: " + task.text, () => {
+        if (archivedFolderIds.has(task.listId)) task.listId = null;
+        delete task.archived; save(); render(); notify("Задача возвращена из архива");
+      });
+      const move = action("grid","Переместить в папку: " + task.text, () => {options.open = false; openMove([task],more);});
+      const del = action("trash","Удалить насовсем: " + task.text, () => {options.open = false; confirmTaskRemoval([task],more);});
+      const actions = [[restore,"Вернуть из архива"]];
+      if (individual) actions.push([move,"Переместить в папку"]);
+      actions.push([del,"Удалить насовсем"]);
+      for (const [button,caption] of actions) {
+        const text = document.createElement("span"); text.textContent = caption; button.append(text); panel.append(button);
+      }
+      options.append(more,panel); li.append(options);
+    }
+    return li;
+  };
+  const rows = entries.map(task => makeArchivedRow(task,!archiveFolder));
+  if (demoMode && archiveFolder) {
+    const loose = tasks.filter(t => t.kind !== "list" && t.archived &&
+      !archivedFolderIds.has(t.listId)).sort(compareTasks);
+    if (loose.length) {
+      const heading = document.createElement("li");
+      heading.className = "muted";
+      heading.textContent = "Отдельные задачи";
+      $("archive-empty").hidden = true;
+      rows.push(heading,...loose.map(task => makeArchivedRow(task,true)));
+    }
+  }
+  $("archive-tasks").replaceChildren(...rows);
+}
+$("archive").addEventListener("toggle", renderArchive);
+$("archive-restore-folder").addEventListener("click", () => {
+  const folder = listRecords().find(t => t.id === archiveFolder && t.archived);
+  if (!folder) return;
+  $("archive-folder-actions").open = false;
+  delete folder.archived; archiveFolder = "";
+  save(); render(); $("archive-tabs").firstElementChild?.focus();
+  notify("Папка и её задачи восстановлены");
+});
+buttons.forEach(b => b.addEventListener("click",() => {
+  if (b.dataset.view === "archived") {
+    enterArchive();
+    return;
+  }
+  if (view !== b.dataset.view) selectedKeys.clear();
+  view = b.dataset.view; $("filter-options").open = false; render(); $("filter-trigger").focus();
+}));
+const demoToggle = $("demo-toggle");
+if (demoToggle) {
+  const frame = $("demo-frame"), container = $("demo-shell"), planner = $("planner");
+  const footer = $("demo-footer"), demoLabel = $("demo-label"), home = $("demo-home");
+  let priorScroll = 0;
+  demoToggle.addEventListener("click", () => {
+    const opening = demoToggle.getAttribute("aria-pressed") !== "true";
+    demoToggle.setAttribute("aria-pressed",String(opening));
+    footer.classList.toggle("demo-active",opening);
+    demoLabel.hidden = !opening;
+    if (opening) {
+      priorScroll = window.scrollY;
+      footer.prepend(demoToggle);
+      footer.hidden = false;
+      frame.src = "./demo.html";
+      planner.hidden = true;
+      container.hidden = false;
+      window.scrollTo(0,0);
+      demoToggle.focus({preventScroll:true});
+    } else {
+      frame.removeAttribute("src");
+      container.hidden = true;
+      planner.hidden = false;
+      home.append(demoToggle);
+      footer.hidden = true;
+      demoToggle.focus({preventScroll:true});
+      window.scrollTo(0,priorScroll);
+    }
+  });
+}
+const welcome = $("welcome-panel");
+if (welcome) {
+  const homeNav = $("home-nav");
+  const tasksNav = $("tasks-nav");
+  const welcomeKey = "focus-welcome-seen-v1";
+  let seen = false;
+  try { seen = localStorage.getItem(welcomeKey) === "1"; } catch {}
+  function displayWelcome(show,{focus = false, remember = false} = {}) {
+    welcome.hidden = !show;
+    homeNav.toggleAttribute("aria-current",show);
+    if (show) homeNav.setAttribute("aria-current","page");
+    if (!show && remember) {
+      try { localStorage.setItem(welcomeKey,"1"); } catch {}
+    }
+    if (focus) $(show ? "welcome-title" : "task-list").focus();
+  }
+  const isWorkspaceHash = () => ["#task-list","#progress","#archive"].includes(location.hash);
+  displayWelcome(location.hash === "#welcome-panel" || (!seen && !isWorkspaceHash()));
+  function navigate(show) {
+    const fragment = show ? "#welcome-panel" : "#task-list";
+    if (location.hash !== fragment) history.pushState(null,"",fragment);
+    displayWelcome(show,{focus:true,remember:!show});
+    window.scrollTo(0,0);
+  }
+  homeNav.addEventListener("click", event => { if (!(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {event.preventDefault();navigate(true);} });
+  tasksNav.addEventListener("click", event => { if (!(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {event.preventDefault();navigate(false);} });
+  $("welcome-tasks").addEventListener("click", () => navigate(false));
+  $("planner").addEventListener("click", event => {
+    if (event.target.closest("#archive-nav,a[href='#progress'],#search-toggle") && !welcome.hidden) displayWelcome(false,{remember:true});
+  }, true);
+  window.addEventListener("hashchange", () => {
+    if(location.hash === "#welcome-panel") displayWelcome(true);
+    else if(isWorkspaceHash()) displayWelcome(false,{remember:true});
+  });
+}
+const folderNav = $("folder-tabs");
+function wheels(nav) { nav.addEventListener("wheel", event => {
+  // Leave horizontal trackpad gestures, Shift-wheel and zoom to the browser.
+  if (event.defaultPrevented || !event.cancelable || event.deltaX || !event.deltaY || event.shiftKey || event.ctrlKey || event.metaKey) return;
+  const max = nav.scrollWidth - nav.clientWidth;
+  const left = nav.scrollLeft;
+  if (max <= 1 || (event.deltaY < 0 ? left <= 0.5 : left >= max - 0.5)) return;
+  const unit = event.deltaMode === 1 ? 22 : event.deltaMode === 2 ? nav.clientWidth : 1;
+  nav.scrollLeft = Math.max(0, Math.min(max, left + event.deltaY * unit));
+  if (nav.scrollLeft !== left) event.preventDefault();
+}, {passive:false}); }
+wheels(folderNav); wheels($("archive-tabs"));
+let folderSignature;
+function renderFolders() {
+  const entries = [["","Все"], ...listedFolders()
+    .slice().sort((a,b) => a.created - b.created || a.text.localeCompare(b.text,"ru")).map(t => [t.id,t.text])];
+  const signature = JSON.stringify(entries);
+  if (signature !== folderSignature) {
+    folderSignature = signature;
+    folderNav.replaceChildren(...entries.map(([id,title]) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.dataset.folder = id;
+      tab.textContent = title;
+      tab.title = title;
+      tab.addEventListener("click", () => switchFolder(id));
+      return tab;
+    }));
+  }
+  for (const tab of folderNav.children) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.folder === selectedList));
+  }
+}
+function activeFolderTab() {
+  return [...folderNav.children].find(tab => tab.dataset.folder === selectedList);
+}
+function switchFolder(id, reveal = false) {
+  if (id === selectedList) return;
+  selectedList = id;
+  batchMode = false;
+  selectedKeys.clear(); query.value = ""; if (view !== "archived") view = "all";
+  render();
+  if (reveal) activeFolderTab()?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function cancelReorder() {
+  const state = reorderGesture; reorderGesture = null;
+  if (!state) return;
+  clearTimeout(state.timer);
+  state.row.classList.remove("reorder-source");
+  state.over?.classList.remove("drop-before","drop-after");
+  list.classList.remove("is-reordering");
+}
+function beginReorder(target,id,x,y,touch) {
+  if (browsingArchivedFolder() || reorderGesture || list.children.length < 2 || target.closest("button:not(.task-select),input,textarea,summary,a,select,.options,.task-details")) return;
+  const row = target.closest(".task");
+  if (!row || row.parentElement !== list) return;
+  const state = {id,x,y,row,touch,active:false};
+  reorderGesture = state;
+  if (touch) state.timer = setTimeout(() => activateReorder(state),340);
+}
+function activateReorder(state) {
+  if (state !== reorderGesture) return;
+  state.active = true;
+  state.row.classList.add("reorder-source");
+  list.classList.add("is-reordering");
+}
+function moveReorder(id,x,y,event) {
+  const state = reorderGesture;
+  if (!state || state.id !== id) return;
+  if (!state.active && Math.hypot(x-state.x,y-state.y)>9) {
+    if (state.touch || Math.abs(x-state.x)>Math.abs(y-state.y)*1.4) { cancelReorder(); return; }
+    activateReorder(state);
+  }
+  if (!state.active) return;
+  if (event.cancelable) event.preventDefault();
+  const boxes = [...list.children].map(row => ({row,box:row.getBoundingClientRect()}));
+  const entry=boxes.find(({box})=>y<box.bottom) ?? boxes.at(-1);
+  if (!entry) return;
+  state.over?.classList.remove("drop-before","drop-after");
+  state.over=entry.row;
+  if(state.over!==state.row) state.over.classList.add(state.row.compareDocumentPosition(state.over) & Node.DOCUMENT_POSITION_FOLLOWING ? "drop-after":"drop-before");
+}
+function endReorder(id,event) {
+  const state = reorderGesture;
+  if (!state || state.id!==id) return;
+  cancelReorder();
+  if (!state.active) return;
+  ignoreRowClickUntil=Date.now()+400;
+  if (event.cancelable) event.preventDefault();
+  if (state.over) moveTaskInOrder(taskByRow.get(state.row),taskByRow.get(state.over));
+}
+list.addEventListener("pointerdown", e => { if (e.pointerType!=="touch" && e.button===0) beginReorder(e.target,e.pointerId,e.clientX,e.clientY,false); });
+window.addEventListener("pointermove", e => { if(e.pointerType!=="touch") moveReorder(e.pointerId,e.clientX,e.clientY,e); });
+window.addEventListener("pointerup",e=>{if(e.pointerType!=="touch") endReorder(e.pointerId,e);});
+window.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch") cancelReorder();});
+window.addEventListener("blur",cancelReorder);
+list.addEventListener("touchstart",e=>{if(e.touches.length!==1) {cancelReorder(); return;} const t=e.changedTouches[0];beginReorder(e.target,t.identifier,t.clientX,t.clientY,true);},{passive:true});
+list.addEventListener("touchmove",e=>{for(const t of e.changedTouches) moveReorder(t.identifier,t.clientX,t.clientY,e);},{passive:false});
+list.addEventListener("touchend",e=>{for(const t of e.changedTouches) endReorder(t.identifier,e);},{passive:false});
+list.addEventListener("touchcancel",cancelReorder,{passive:true});
+list.addEventListener("contextmenu",e=>{if(reorderGesture?.touch || list.classList.contains("is-reordering")) e.preventDefault();});
+for (const surface of [$("tasks"),$("empty")]) {
+  let start;
+  surface.addEventListener("pointerdown", event => {
+    start = event.pointerType === "touch" && event.isPrimary &&
+      (!event.target.closest("button,input,summary,a,select") || event.target.closest(".task-select"))
+      ? {x:event.clientX,y:event.clientY,id:event.pointerId} : null;
+  });
+  surface.addEventListener("pointercancel", () => { start = null; });
+  surface.addEventListener("pointerup", event => {
+    if (!start || start.id !== event.pointerId || reorderGesture?.active) {start=null;return;}
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
+    const tabs = [...folderNav.children];
+    const index = tabs.indexOf(activeFolderTab());
+    const target = tabs[index + (dx < 0 ? 1 : -1)];
+    if (target) {
+      ignoreRowClickUntil = Date.now() + 350;
+      switchFolder(target.dataset.folder,true);
+    }
+  });
+}
+
+render();
+if (location.hash === "#archive") enterArchive();
+
+// Use the active Clerk identity; never carry a list between accounts.
+document.addEventListener("focus:account", event => {
+  const {userId,getToken} = event.detail ?? {};
+  const nextId = typeof userId === "string" && /^user_[A-Za-z0-9]+$/.test(userId) && typeof getToken === "function" ? userId : null;
+  if (accountId === nextId) return;
+  if (editor.open) editor.close();
+  if (listEditor.open) listEditor.close();
+  if (deleteListEditor.open) { deletingListId = ""; deleteListEditor.close(); }
+  if (taskDeleteEditor.open) { pendingTaskRemoval = null; taskDeleteEditor.close(); }
+  if (moveEditor.open) moveEditor.close();
+  $("list-options").open = false;
+  selectedList = "";
+  hideToast();
+  selectedKeys.clear();
+  batchMode = false; openedTasks.clear();
+  descriptionDrafts.clear();
+  accountId = nextId;
+  key = accountId ? guestKey + ".account." + accountId : guestKey;
+  if ($("sync-prompt")) $("sync-prompt").hidden = !!accountId;
+  $("guest-storage").hidden = !!accountId;
+  $("storage-warning").hidden = true;
+  query.value = "";
+  view = "all"; archiveFolder = "";
+  accountBaseline = [];
+  if (!accountId) {
+    FocusSync.setAccount(null);
+    tasks = load();
+  } else {
+    tasks = [];
+    const reservation = reserveGuest(nextId);
+    FocusSync.setAccount(nextId,getToken,load(), next => {
+      if (editor.open || moveEditor.open || JSON.stringify(next) === JSON.stringify(tasks)) return;
+      tasks = next;
+      accountBaseline = next.map(t => ({...t}));
+      render();
+    }, reservation && {...reservation, complete:() => clearGuestReservation(nextId,reservation.id)});
+  }
+  render();
+});
+</script></body>
 </html>
