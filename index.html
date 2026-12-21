@@ -8,9 +8,9 @@
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <script src="./theme.js?v=2"></script>
-<link rel="stylesheet" href="./style.css?v=inline-archive">
+<link rel="stylesheet" href="./style.css?v=header-search">
 <script defer src="./task-sync.js?v=inline-details"></script>
-<script defer src="./app.js?v=inline-archive"></script>
+<script defer src="./app.js?v=header-search"></script>
 <script defer src="./account.js?v=standard-wallpaper"></script>
 </head>
 <body>
@@ -38,7 +38,12 @@
 <a href="#progress"><svg aria-hidden="true"><use href="#check"/></svg>Прогресс</a>
 <a id="archive-nav" href="#archive"><svg aria-hidden="true"><use href="#archive-box"/></svg>Архив</a>
 
-</nav><div class="top-actions"><button type="button" id="theme-toggle" class="theme-toggle" title="Тёмная тема" aria-label="Тёмная тема" aria-pressed="false">
+</nav><div class="top-actions"><div id="header-search" class="header-search">
+<button type="button" id="search-toggle" class="theme-toggle" aria-label="Поиск по задачам" title="Поиск по задачам" aria-expanded="false" aria-controls="search-popover"><svg aria-hidden="true"><use href="#search"/></svg></button>
+<form id="search-popover" class="search-popover" role="search" aria-label="Поиск по задачам" hidden>
+<label class="search"><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск по задачам"></label>
+<button type="button" id="search-clear" class="icon" aria-label="Очистить поиск" title="Очистить поиск" hidden>×</button>
+</form></div><button type="button" id="theme-toggle" class="theme-toggle" title="Тёмная тема" aria-label="Тёмная тема" aria-pressed="false">
 <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
 <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 15.1A8.9 8.9 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9Z"/></svg></button><button id="account-open" class="account-trigger" type="button"><svg id="account-trigger-icon" aria-hidden="true"><use href="#person"/></svg><img id="account-trigger-photo" alt="" hidden><span id="account-trigger-name">Кабинет</span></button></div></div>
 </header>
@@ -66,7 +71,7 @@
 <details id="list-options" class="options folder-options" hidden><summary id="folder-menu" aria-label="Управление папками" title="Управление папками"><svg aria-hidden="true"><use href="#more"/></svg></summary>
 <div class="option-panel"><button id="rename-list" type="button" hidden>Переименовать папку</button><button id="archive-folder" type="button" hidden>Архивировать папку</button><button id="remove-list" type="button" class="danger" hidden>Удалить папку</button></div>
 </details><button id="restore-folder" type="button" class="secondary" hidden>Восстановить папку</button></div>
-<div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label>
+<div class="list-tools">
 <details id="filter-options" class="options filter-options"><summary id="filter-trigger" aria-label="Фильтры задач" title="Фильтры задач"><svg aria-hidden="true"><use href="#filter-icon"/></svg></summary>
 <div class="option-panel filter-panel"><nav class="view-options" aria-label="Фильтры задач">
 <button data-view="all" aria-pressed="true"><svg><use href="#grid"/></svg>Без фильтра<b id="count-all">0</b></button>

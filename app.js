@@ -218,6 +218,8 @@ function render(focusTask, focusControl) {
   list.replaceChildren(...found.map(row));
   updateSelection();
   summary();
+  $("search-toggle").classList.toggle("has-query", Boolean(query.value.trim()));
+  $("search-clear").hidden = !query.value;
   renderArchive();
   $("empty").hidden = found.length > 0 || (archivingView && !selectedList && archivedFolderIds.size > 0);
   $("list-add").hidden = view === "archived";
@@ -605,6 +607,23 @@ $("list-form").addEventListener("submit", event => {
 });
 input.addEventListener("input",() => input.setCustomValidity(""));
 query.addEventListener("input",() => render());
+query.addEventListener("search",() => render());
+function setSearchOpen(open, returnFocus = false) {
+  $("search-popover").hidden = !open;
+  $("search-toggle").setAttribute("aria-expanded", String(open));
+  if (open) query.focus();
+  else if (returnFocus) $("search-toggle").focus();
+}
+$("search-toggle").addEventListener("click", () => setSearchOpen($("search-popover").hidden, true));
+$("search-popover").addEventListener("submit", event => {event.preventDefault(); setSearchOpen(false,true);});
+$("search-clear").addEventListener("click", () => {query.value = ""; render(); query.focus();});
+$("header-search").addEventListener("keydown", event => {
+  if (event.key !== "Escape" || $("search-popover").hidden) return;
+  event.preventDefault(); setSearchOpen(false,true);
+});
+document.addEventListener("pointerdown", event => {
+  if (!$("search-popover").hidden && !$("header-search").contains(event.target)) setSearchOpen(false);
+});
 function enterArchive() {
   $("filter-options").open = false;
   const section = $("archive");

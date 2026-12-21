@@ -567,3 +567,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #archive-tasks{margin:6px 0 0;padding:0;list-style:none}
 .archive-task-details{flex:1;min-width:0;padding:4px 8px;font-size:14px}
 .archive-task-details p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Search opens from the header; the task toolbar keeps only its actions. */
+.header-search{position:relative;flex:none}
+.search-popover{position:absolute;z-index:2;top:calc(100% + 8px);right:0;display:flex;align-items:center;width:min(300px,calc(100vw - 24px));border:1px solid var(--line);border-radius:12px;padding:4px;background:#fffefb;box-shadow:0 8px 24px #1d142b28}
+.search-popover .search{display:flex;flex:1;min-width:0;margin:0;max-width:none}
+.search-popover #query{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:0 10px;font-size:16px}
+.search-popover #query::-webkit-search-cancel-button{display:none}
+.search-popover #search-clear{width:36px;height:36px;flex:none;font-size:21px}
+#search-toggle.has-query{box-shadow:inset 0 -2px 0 var(--accent)}
+[data-focus-theme=dark] .search-popover{background:#34353b}
+.task-toolbar .list-tools{flex:0 0 auto}
+@media(max-width:580px){
+  .header-search{position:static}
+  .search-popover{right:var(--content-gutter,12px);top:calc(100% + 4px)}
+  .page-header .top-actions .theme-toggle{width:34px}
+  .page-header .account-trigger{min-width:0;max-width:38vw}
+  .page-header .brand-name{min-width:0}
+}
