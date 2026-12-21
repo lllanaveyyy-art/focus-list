@@ -209,7 +209,7 @@ main{padding-top:14px;padding-bottom:49px}
 @media(max-width:550px){.sidebar nav button svg{display:none}}
 
 /* Selection is separate from the green completion action. */
-.task.selected{outline:2px solid #9b7ce4;outline-offset:-2px;border-radius:10px}
+.task.selected{outline:1px solid #9273c9;outline-offset:-1px;border-radius:8px}
 .task .complete-task{color:#337951}
 .task .complete-task:hover,.task .complete-task[aria-pressed=true]{background:#def1e0;color:#246339}
 .selection-bar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:10px 0 5px;padding:5px 7px;border:1px solid #ded0f4;border-radius:11px;background:#f5efff;color:#462e73}
@@ -316,6 +316,14 @@ main{max-width:1280px}
 .task-select{display:block;align-self:stretch;flex:1;min-width:0;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font:inherit;font-size:14px;font-weight:650;overflow-wrap:anywhere}
 .task.done .task-select{color:#3b5f44}
 .task-select:focus-visible{outline:2px solid #8b62d7;outline-offset:-2px}
-.task.selected{outline-color:#8b62d7;box-shadow:inset 0 0 0 99px #9566e71c;background-color:#f3ebff}
+.task.selected:not(.done):not(.priority){background-color:#f5f0fc}
+.selection-bar{position:fixed;inset:auto auto max(14px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 24px);margin:0;padding:5px 8px;background:#fffefa;border-color:#e4dbee;box-shadow:0 8px 26px #2c1c4624}
+.selection-bar #selection-count{white-space:nowrap}
+.selection-bar .bulk-options .option-panel{inset:auto 0 calc(100% + 5px) auto}
+body:has(.selection-bar:not([hidden])) .local{visibility:hidden}
+body:has(.selection-bar:not([hidden])) main{padding-bottom:115px}
+body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area-inset-bottom) + 84px))}
+@media(max-width:420px){.selection-bar{gap:2px;padding-inline:5px}.selection-bar button,.selection-bar .bulk-options>summary{padding-inline:4px}.selection-bar .bulk-options .option-panel{right:-32px}}
+
 @media(hover:hover){.task:not(.selected):hover .task-select{background:#e9ddfd40}}
 @media(max-width:640px){.task-select{font-size:13px}}

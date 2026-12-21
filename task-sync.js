@@ -101,7 +101,7 @@
     mergeGuest(state,guest);
     persistAndRelease(state);
     onTasks(overlay(state.remote,state.pending));
-    display(state, "Синхронизация…");
+    display(state);
     sync();
     return state;
   }
@@ -114,7 +114,7 @@
       if (JSON.stringify(value) !== JSON.stringify(old[key])) state.pending[key] = {...value};
     }
     const stored = persistAndRelease(state);
-    display(state, stored ? "Синхронизация…" : "Не удалось сохранить копию в браузере. Не закрывайте вкладку.");
+    display(state, stored ? "" : "Не удалось сохранить копию в браузере. Не закрывайте вкладку.");
     sync();
   }
   async function sync() {
@@ -157,7 +157,7 @@
       persistAndRelease(state, !unconfirmed);
       state.onTasks(overlay(state.remote,state.pending));
       display(state, unconfirmed ? "Сервер ещё не подтвердил сохранение. Задачи пока доступны в этом браузере." :
-        Object.keys(state.pending).length ? "Синхронизация…" : "Задачи синхронизированы");
+        "");
       ok = !unconfirmed;
     } catch (error) {
       display(state,error.message === "quota" ? "Место в кабинете закончилось. Удалите ненужные задачи, чтобы продолжить синхронизацию." :
