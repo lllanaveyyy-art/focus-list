@@ -653,6 +653,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .archive-task-details>summary{font-weight:650}
 @media(max-width:640px){.task-select,.archive-task-details>summary{font-size:15px}}
 
-/* Bulk actions read as one left-aligned menu, even without an icon. */
-.selection-bar .bulk-options .option-panel button{justify-content:flex-start;text-align:left;padding-inline:9px;gap:8px}
-.selection-bar .bulk-options .option-panel button:not(:has(>svg))::before{content:"";flex:none;width:15px}
+/* Both destructive and restore actions remain reachable on narrow screens. */
+.archive-folder-actions{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 7px}
+.archive-folder-actions .danger{color:#a02745}
+[data-focus-theme="dark"] .archive-folder-actions .danger{color:#ffc3cc}

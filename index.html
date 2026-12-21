@@ -8,9 +8,9 @@
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <script src="./theme.js?v=2"></script>
-<link rel="stylesheet" href="./style.css?v=bulk-actions-left">
+<link rel="stylesheet" href="./style.css?v=archive-first-delete">
 <script defer src="./task-sync.js?v=inline-details"></script>
-<script defer src="./app.js?v=demo-archive-folders"></script>
+<script defer src="./app.js?v=archive-first-delete"></script>
 <script defer src="./account.js?v=standard-wallpaper"></script>
 </head>
 <body>
@@ -102,7 +102,7 @@
 <details id="archive" class="board archive-board">
 <summary><span>Архив</span><span class="archive-caret" aria-hidden="true">⌄</span></summary>
 <div class="archive-body">
-<div class="folder-strip"><nav id="archive-tabs" class="folder-tabs" aria-label="Архивные папки"></nav><button type="button" id="archive-restore-folder" class="folder-add" hidden>Восстановить папку</button></div>
+<div class="folder-strip"><nav id="archive-tabs" class="folder-tabs" aria-label="Архивные папки"></nav></div><div id="archive-folder-actions" class="archive-folder-actions" hidden><button type="button" id="archive-restore-folder" class="folder-add">Восстановить папку</button><button type="button" id="archive-delete-folder" class="folder-add danger">Удалить насовсем</button></div>
 <ul id="archive-tasks" aria-label="Архивные задачи"></ul><p id="archive-empty" class="muted"></p>
 </div></details></div>
 <div class="rail">
@@ -128,7 +128,8 @@
 <label for="list-name">Название папки</label><input id="list-name" maxlength="48" required autofocus>
 <div class="dialog-actions"><button id="cancel-list" type="button" class="secondary">Отмена</button><button type="submit" id="list-submit" class="primary">Создать</button></div>
 </form></dialog>
-<dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить папку?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить папку</button></div></form></dialog>
+<dialog id="task-delete-editor" aria-labelledby="task-delete-title" aria-describedby="task-delete-note"><form id="task-delete-form"><h2 id="task-delete-title">Удалить насовсем?</h2><p id="task-delete-note"></p><div class="dialog-actions"><button id="task-delete-cancel" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить насовсем</button></div></form></dialog>
+<dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить папку насовсем?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить насовсем</button></div></form></dialog>
 <dialog id="move-editor" aria-labelledby="move-title"><form id="move-form">
 <h2 id="move-title">Переместить в папку</h2>
 <label for="move-picker">Папка</label><select id="move-picker"></select><div id="move-picker-new" class="new-folder-field" hidden><label for="move-picker-name">Название новой папки</label><input id="move-picker-name" maxlength="48" disabled></div>
