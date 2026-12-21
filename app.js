@@ -12,6 +12,7 @@ const priority = $("priority");
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();
+let ignoreRowClickUntil = 0;
 let selectedList = "";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 let tasks = load();
@@ -192,15 +193,17 @@ function action(iconId, name, fn, extra = "") {
 function row(t) {
   const li = document.createElement("li");
   li.className = "task" + (t.done ? " done" : "") + (t.high && !t.done ? " important" : "") + (t.archived ? " archived" : "");
-  const check = document.createElement("input");
-  check.type = "checkbox";
-  check.checked = selectedKeys.has(taskKey(t));
-  li.classList.toggle("selected", check.checked);
-  check.setAttribute("aria-label", "Выбрать задачу: " + t.text);
-  const label = document.createElement("label");
-  const title = document.createElement("span");
-  title.textContent = t.text;
-  label.append(check,title);
+  const select = document.createElement("button");
+  select.type = "button";
+  select.className = "task-select";
+  select.textContent = t.text;
+  select.setAttribute("aria-label", "Выбрать задачу: " + t.text);
+  function reflectSelection() {
+    const pressed = selectedKeys.has(taskKey(t));
+    li.classList.toggle("selected", pressed);
+    select.setAttribute("aria-pressed", String(pressed));
+  }
+  reflectSelection();
   const meta = document.createElement("div");
   meta.className = "task-meta";
   const tag = document.createElement("span");
@@ -220,11 +223,17 @@ function row(t) {
     if (!neighbor) $("filter-trigger").focus();
     notify("Задача удалена", {task:t,index:i});
   },"delete");
-  check.addEventListener("change", () => {
-    if (check.checked) selectedKeys.add(taskKey(t));
-    else selectedKeys.delete(taskKey(t));
-    li.classList.toggle("selected", check.checked);
+  function toggleSelection(event) {
+    if (event.detail !== 0 && Date.now() < ignoreRowClickUntil) return;
+    const key = taskKey(t);
+    if (selectedKeys.has(key)) selectedKeys.delete(key); else selectedKeys.add(key);
+    reflectSelection();
     updateSelection();
+  }
+  select.addEventListener("click", toggleSelection);
+  li.addEventListener("click", event => {
+    if (event.target.closest("button,a,summary,input,select,details")) return;
+    toggleSelection(event);
   });
   const complete = action(t.done ? "restore-task" : "check", (t.done ? "Вернуть в работу: " : "Выполнить: ") + t.text, () => {
     selectedKeys.delete(taskKey(t));
@@ -268,7 +277,7 @@ function row(t) {
   }
   options.append(more,panel);
   meta.append(options);
-  li.append(label,meta);
+  li.append(select,meta);
   return li;
 }
 
@@ -297,14 +306,14 @@ $("undo").addEventListener("click", () => {
   if (!removed) return;
   const entries = Array.isArray(removed) ? removed : [removed];
   for (const {task,index} of entries) tasks.splice(index,0,task);
-  save(); render(entries[0].task,'input[type="checkbox"]');
+  save(); render(entries[0].task,".task-select");
   notify(entries.length === 1 ? "Задача возвращена" : "Задачи возвращены");
 });
 function finishBulk() {
   $("bulk-options").open = false;
   selectedKeys.clear();
   render();
-  const focus = list.querySelector('input[type="checkbox"]') ?? $("filter-trigger");
+  const focus = list.querySelector(".task-select") ?? $("filter-trigger");
   focus?.focus();
 }
 $("select-all").addEventListener("change", () => {
@@ -478,7 +487,7 @@ $("demo").addEventListener("click",() => {
     {text:"Подготовить макет главной страницы",done:false,high:true},
     {text:"Проверить форму на телефоне",done:false,high:false},
     {text:"Собрать референсы для проекта",done:true,high:false}
-  ); save(); render(tasks[0],'input[type="checkbox"]'); notify("Примеры добавлены");
+  ); save(); render(tasks[0],".task-select"); notify("Примеры добавлены");
 });
 const folderNav = $("folder-tabs");
 let folderSignature;
@@ -515,7 +524,8 @@ function switchFolder(id, reveal = false) {
 for (const surface of [$("tasks"),$("empty")]) {
   let start;
   surface.addEventListener("pointerdown", event => {
-    start = event.pointerType === "touch" && event.isPrimary && !event.target.closest("button,input,summary,a,select")
+    start = event.pointerType === "touch" && event.isPrimary &&
+      (!event.target.closest("button,input,summary,a,select") || event.target.closest(".task-select"))
       ? {x:event.clientX,y:event.clientY,id:event.pointerId} : null;
   });
   surface.addEventListener("pointercancel", () => { start = null; });
@@ -527,7 +537,10 @@ for (const surface of [$("tasks"),$("empty")]) {
     const tabs = [...folderNav.children];
     const index = tabs.indexOf(activeFolderTab());
     const target = tabs[index + (dx < 0 ? 1 : -1)];
-    if (target) switchFolder(target.dataset.folder,true);
+    if (target) {
+      ignoreRowClickUntil = Date.now() + 350;
+      switchFolder(target.dataset.folder,true);
+    }
   });
 }
 
