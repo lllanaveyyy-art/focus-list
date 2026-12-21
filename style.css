@@ -373,7 +373,7 @@ body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area
 #account[data-cropping] .focus-profile,#account[data-cropping] .focus-profile-actions,#account[data-cropping] .focus-backgrounds{display:none}
 .avatar-crop{display:grid;justify-items:center;gap:12px;margin-top:13px}
 .avatar-crop h3{margin:0;font-size:1rem}
-#avatar-canvas{display:block;width:min(100%,224px);height:auto;aspect-ratio:1;border-radius:50%;outline:1px solid #ddd1f3;cursor:grab;touch-action:none}
+#avatar-canvas{display:block;width:min(100%,280px);height:auto;aspect-ratio:1;border-radius:18px;background:#24202e;outline:1px solid #ddd1f3;cursor:grab;touch-action:none}
 #avatar-canvas:active{cursor:grabbing}
 #avatar-canvas:focus-visible{outline:3px solid #8455e8;outline-offset:3px}
 .avatar-zoom,.avatar-actions{width:100%;display:flex;gap:12px;align-items:center}

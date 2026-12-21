@@ -140,17 +140,37 @@
     if (refocus && dialog.open && !get("account-member").hidden) photoButton.focus();
   }
 
+  const cropSize = 512;
+
   function drawCrop() {
     if (!cropState) return;
     const s = cropState, N = cropCanvas.width, im = s.image;
-    const scale = Math.max(N / im.naturalWidth, N / im.naturalHeight) * Number(zoom.value);
+    const R = cropSize / 2, mid = N / 2;
+    const scale = Math.max(cropSize / im.naturalWidth, cropSize / im.naturalHeight) * Number(zoom.value);
     const w = im.naturalWidth * scale, h = im.naturalHeight * scale;
-    s.x = Math.max((N-w)/2, Math.min((w-N)/2, s.x));
-    s.y = Math.max((N-h)/2, Math.min((h-N)/2, s.y));
+    s.x = Math.max((cropSize-w)/2, Math.min((w-cropSize)/2, s.x));
+    s.y = Math.max((cropSize-h)/2, Math.min((h-cropSize)/2, s.y));
+    s.frame = [(N-w)/2+s.x, (N-h)/2+s.y, w, h];
     const ctx = cropCanvas.getContext("2d");
-    ctx.fillStyle = "#f6f2fc";
+    ctx.fillStyle = "#24202e";
     ctx.fillRect(0, 0, N, N);
-    ctx.drawImage(im, (N-w)/2+s.x, (N-h)/2+s.y, w, h);
+    ctx.drawImage(im, ...s.frame);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, N, N);
+    ctx.arc(mid, mid, R, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(15, 11, 22, 0.64)";
+    ctx.fill("evenodd");
+    ctx.beginPath();
+    ctx.arc(mid, mid, R, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(20, 13, 35, 0.64)";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.setLineDash([14, 10]);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    ctx.restore();
   }
 
   zoom.addEventListener("input", drawCrop);
@@ -187,7 +207,15 @@
     cropSave.disabled = true; cancel.disabled = true; zoom.disabled = true;
     profileError("");
     try {
-      const image = await new Promise(resolve => cropCanvas.toBlob(resolve, "image/jpeg", 0.91));
+      const output = document.createElement("canvas");
+      output.width = output.height = cropSize;
+      const ctx = output.getContext("2d");
+      const margin = (cropCanvas.width - cropSize) / 2;
+      const [x, y, w, h] = work.frame;
+      ctx.fillStyle = "#f6f2fc";
+      ctx.fillRect(0, 0, cropSize, cropSize);
+      ctx.drawImage(work.image, x-margin, y-margin, w, h);
+      const image = await new Promise(resolve => output.toBlob(resolve, "image/jpeg", 0.91));
       if (work !== cropState || user.id !== clerk.user?.id) return;
       if (!image) throw new Error("encode");
       await user.setProfileImage({file:new File([image], "avatar.jpg", {type:"image/jpeg"})});
