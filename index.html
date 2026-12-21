@@ -63,6 +63,13 @@
 <div class="columns">
 <section id="task-list" class="board" aria-labelledby="list-title" tabindex="-1">
 <div class="panel-head"><div><h2 id="list-title">Все задачи</h2></div><div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label><button type="button" id="list-add" class="list-add" aria-label="Добавить задачу" title="Добавить задачу"><svg aria-hidden="true"><use href="#plus"/></svg></button></div></div>
+<label id="select-all-wrap" class="select-all-wrap" hidden><input type="checkbox" id="select-all"> Выбрать все</label>
+<div id="selection-bar" class="selection-bar" role="group" aria-label="Действия с выбранными задачами" hidden>
+<span id="selection-count" role="status"></span>
+<button type="button" id="selection-archive"><svg aria-hidden="true"><use href="#archive-box"/></svg></button>
+<button type="button" id="selection-delete"><svg aria-hidden="true"><use href="#trash"/></svg>Удалить</button>
+<button type="button" id="selection-clear" title="Снять выделение" aria-label="Снять выделение">×</button>
+</div>
 <ul id="tasks" aria-label="Список задач"></ul>
 <div id="empty" class="empty"><div class="empty-icon"><svg><use href="#grid"/></svg></div><strong id="empty-title"></strong><p id="empty-description"></p><button id="demo" class="secondary">Добавить примеры</button></div>
 <p id="sync-status" class="muted" role="status" hidden></p>

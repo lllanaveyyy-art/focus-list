@@ -60,7 +60,6 @@ h2{font-size:24px;line-height:1.12;letter-spacing:-.05em;margin:4px 0 0}
 .task label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;font-size:14px;font-weight:650}
 .task label span{overflow-wrap:anywhere}
 input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent);cursor:pointer}
-.task.done label span{text-decoration:line-through;color:var(--muted)}
 .task-meta{display:flex;align-items:center;gap:2px}
 .chip{display:inline-flex;white-space:nowrap;font-size:10px;font-weight:750;background:var(--lav);color:#583d93;padding:5px 7px;border-radius:99px;margin-right:4px}
 .chip.urgent{background:#ffead5;color:#854100}
@@ -207,12 +206,32 @@ main{padding-top:14px;padding-bottom:49px}
 /* A completed task is green even if it was marked important. */
 .task.done{background:linear-gradient(90deg,#e2f6e4,#f6fbf4);border-top-color:transparent;border-radius:10px;box-shadow:inset 3px 0 #67a976;padding-left:8px;padding-right:2px;margin-block:3px}
 .task.done label span{color:#3b5f44}
-.task.done input[type=checkbox]{accent-color:#3c8650}
 .task.done .flag[aria-pressed=true]{background:transparent;box-shadow:none;color:#4b6d50}
 .task.done .flag[aria-pressed=true] svg{fill:none}
 .task .archive-task{color:#625080}
 .task .archive-task:hover{color:#5128ab;background:#ede5ff}
-.archive-label{display:none}
-@media(min-width:1130px){.task .archive-task{width:auto;gap:4px;padding-inline:6px;display:inline-flex;align-items:center}.archive-label{display:inline;font-size:11px;white-space:nowrap}}
 @media(max-width:850px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:550px){.sidebar nav button svg{display:none}}
+
+/* Selection is separate from the green completion action. */
+.task label input[type=checkbox]{margin:0;flex:none;width:16px;height:16px;accent-color:#6038cc}
+.task.selected{outline:2px solid #9b7ce4;outline-offset:-2px;border-radius:10px}
+.task .complete-task{color:#337951}
+.task .complete-task:hover,.task .complete-task[aria-pressed=true]{background:#def1e0;color:#246339}
+.selection-bar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:10px 0 5px;padding:5px 7px;border:1px solid #ded0f4;border-radius:11px;background:#f5efff;color:#462e73}
+#selection-count{padding-inline:3px;font-weight:750;font-size:13px;margin-right:auto}
+.selection-bar button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 6px;border:0;border-radius:7px;background:transparent;color:inherit;font-weight:700;font-size:12px}
+.selection-bar button svg{width:15px;height:15px}
+.selection-bar button:hover{background:#e8dcfc}
+.selection-bar #selection-delete{color:#a02745}
+.selection-bar #selection-delete:hover{background:#fbe5ec}
+.selection-bar #selection-clear{font-size:18px;min-width:28px}
+@media(max-width:420px){
+  .task{gap:4px}
+  .task-meta{gap:0}
+  .task .icon{width:30px}
+  .task label{gap:6px}
+}
+
+.select-all-wrap{display:inline-flex;align-items:center;gap:5px;margin:9px 0 4px;color:#564a71;font-size:12px;cursor:pointer}
+.select-all-wrap input{margin:0;accent-color:#6038cc}

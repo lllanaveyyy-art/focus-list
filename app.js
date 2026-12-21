@@ -12,6 +12,8 @@ const priority = $("priority");
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 let tasks = load();
+const selectedKeys = new Set();
+const taskKey = task => task.id ?? task;
 let view = "all", edited = null, anchor = null, removed = null, toastTimer;
 
 editor.setAttribute("aria-labelledby","editor-title");
@@ -38,21 +40,23 @@ function save() {
 }
 
 function matches(t) {
-  const filter = view === "archived" ? t.archived === true : !t.archived &&
-    {all:true, active:!t.done, done:t.done, high:t.high}[view];
+  const filter = view === "archived" ? t.archived === true : view === "done" ? t.done : !t.archived &&
+    {all:true, active:!t.done, high:t.high}[view];
   return filter && t.text.toLocaleLowerCase("ru").includes(query.value.trim().toLocaleLowerCase("ru"));
 }
 
 function summary() {
   const current = tasks.filter(t => !t.archived);
   const total = current.length;
-  const done = current.filter(t => t.done).length;
+  const done = tasks.filter(t => t.done).length;
+  const active = current.filter(t => !t.done).length;
+  const progressTotal = active + done;
   const high = current.filter(t => t.high).length;
-  const pct = total ? Math.round(done / total * 100) : 0;
-  const counts = {"count-all":total, total,
-    "count-active":total-done, "active-total":total-done,
+  const pct = progressTotal ? Math.round(done / progressTotal * 100) : 0;
+  const counts = {"count-all":total, total:progressTotal,
+    "count-active":active, "active-total":active,
     "count-done":done, "done-total":done, "count-high":high,
-    "plan-active":total-done, "plan-high":high, "count-archived":tasks.length-total};
+    "plan-active":active, "plan-high":high, "count-archived":tasks.length-total};
   Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
   $("percent").textContent = pct + "%";
   $("dial").style.setProperty("--progress", pct + "%");
@@ -60,9 +64,24 @@ function summary() {
   buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
 }
 
+function updateSelection() {
+  const visible = new Set(tasks.filter(matches).map(taskKey));
+  for (const key of selectedKeys) if (!visible.has(key)) selectedKeys.delete(key);
+  $("select-all-wrap").hidden = visible.size === 0;
+  $("select-all").checked = visible.size > 0 && selectedKeys.size === visible.size;
+  $("select-all").indeterminate = selectedKeys.size > 0 && selectedKeys.size < visible.size;
+  const batch = tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
+  $("selection-archive").hidden = view === "done" && batch.every(t => t.archived);
+  $("selection-bar").hidden = selectedKeys.size === 0;
+  $("selection-count").textContent = selectedKeys.size ? "Выбрано: " + selectedKeys.size : "";
+  $("selection-archive").setAttribute("aria-label", view === "archived" ? "Вернуть выбранные из архива" : "Добавить выбранные в архив");
+  $("selection-archive").querySelector("use").setAttribute("href", view === "archived" ? "#restore-task" : "#archive-box");
+  $("selection-archive").title = view === "archived" ? "Вернуть из архива" : "Добавить в архив";
+}
 function render(focusTask, focusControl) {
   const found = tasks.filter(matches).sort((a, b) => Number(b.high) - Number(a.high));
   list.replaceChildren(...found.map(row));
+  updateSelection();
   summary();
   $("empty").hidden = found.length > 0;
   $("list-add").hidden = view === "archived";
@@ -106,9 +125,9 @@ function row(t) {
   li.className = "task" + (t.done ? " done" : "") + (t.high && !t.done ? " important" : "") + (t.archived ? " archived" : "");
   const check = document.createElement("input");
   check.type = "checkbox";
-  check.checked = t.done;
-  check.disabled = !!t.archived;
-  check.setAttribute("aria-label", t.text);
+  check.checked = selectedKeys.has(taskKey(t));
+  li.classList.toggle("selected", check.checked);
+  check.setAttribute("aria-label", "Выбрать задачу: " + t.text);
   const label = document.createElement("label");
   const title = document.createElement("span");
   title.textContent = t.text;
@@ -127,28 +146,40 @@ function row(t) {
   const del = action("trash","Удалить: " + t.text,() => {
     const i = tasks.indexOf(t);
     const neighbor = tasks.slice(i+1).find(matches) ?? tasks.slice(0,i).reverse().find(matches);
+    selectedKeys.delete(taskKey(t));
     tasks.splice(i,1); save(); render(neighbor,".delete");
     if (!neighbor) buttons.find(b => b.dataset.view === view)?.focus();
     notify("Задача удалена", {task:t,index:i});
   },"delete");
   check.addEventListener("change", () => {
-    t.done = check.checked; save(); render(t,'input[type="checkbox"]');
+    if (check.checked) selectedKeys.add(taskKey(t));
+    else selectedKeys.delete(taskKey(t));
+    li.classList.toggle("selected", check.checked);
+    updateSelection();
   });
+  const complete = action(t.done ? "restore-task" : "check", (t.done ? "Вернуть в работу: " : "Выполнить: ") + t.text, () => {
+    selectedKeys.delete(taskKey(t));
+    t.done = !t.done;
+    if (t.done) t.archived = true;
+    else delete t.archived;
+    save();
+    render(t, ".complete-task");
+    notify(t.done ? "Задача выполнена и добавлена в архив" : "Задача снова в работе");
+  }, "complete-task");
+  complete.setAttribute("aria-pressed", String(t.done));
   const archive = action(t.archived ? "restore-task" : "archive-box",
     (t.archived ? "Вернуть из архива: " : "Добавить в архив: ") + t.text, () => {
       const wasArchived = t.archived;
       const next = tasks.find(other => other !== t && matches(other));
+      selectedKeys.delete(taskKey(t));
       if (wasArchived) delete t.archived; else t.archived = true;
       save();
       render(next, ".archive-task");
       if (!next) buttons.find(b => b.dataset.view === view)?.focus();
       notify(wasArchived ? "Задача возвращена из архива" : "Задача добавлена в архив");
     }, "archive-task");
-  const archiveLabel = document.createElement("span");
-  archiveLabel.className = "archive-label";
-  archiveLabel.textContent = t.archived ? "Вернуть" : "В архив";
-  archive.append(archiveLabel);
   meta.append(tag);
+  if (!t.archived || t.done) meta.append(complete);
   if (!t.archived) meta.append(flag,edit);
   meta.append(archive,del);
   li.append(label,meta);
@@ -177,9 +208,41 @@ function notify(message, undo = null) {
 function hideToast() { $("toast").hidden = true; removed = null; }
 $("undo").addEventListener("click", () => {
   if (!removed) return;
-  const {task,index} = removed;
-  tasks.splice(index,0,task); save(); render(task,'input[type="checkbox"]');
-  notify("Задача возвращена");
+  const entries = Array.isArray(removed) ? removed : [removed];
+  for (const {task,index} of entries) tasks.splice(index,0,task);
+  save(); render(entries[0].task,'input[type="checkbox"]');
+  notify(entries.length === 1 ? "Задача возвращена" : "Задачи возвращены");
+});
+function finishBulk() {
+  selectedKeys.clear();
+  render();
+  const focus = list.querySelector('input[type="checkbox"]') ?? buttons.find(b => b.dataset.view === view);
+  focus?.focus();
+}
+$("select-all").addEventListener("change", () => {
+  selectedKeys.clear();
+  if ($("select-all").checked) tasks.filter(matches).forEach(task => selectedKeys.add(taskKey(task)));
+  render();
+});
+$("selection-clear").addEventListener("click", finishBulk);
+$("selection-delete").addEventListener("click", () => {
+  const entries = tasks.map((task,index) => ({task,index}))
+    .filter(({task}) => matches(task) && selectedKeys.has(taskKey(task)));
+  if (!entries.length) return;
+  const deleting = new Set(entries.map(({task}) => task));
+  tasks = tasks.filter(task => !deleting.has(task));
+  save(); finishBulk();
+  notify("Удалено задач: " + entries.length, entries);
+});
+$("selection-archive").addEventListener("click", () => {
+  const restoring = view === "archived";
+  const entries = tasks.filter(task => matches(task) && selectedKeys.has(taskKey(task)) && !!task.archived === restoring);
+  if (!entries.length) return;
+  for (const task of entries) {
+    if (restoring) delete task.archived; else task.archived = true;
+  }
+  save(); finishBulk();
+  notify((restoring ? "Возвращено задач: " : "В архиве: ") + entries.length);
 });
 $("dismiss").addEventListener("click",hideToast);
 
@@ -201,6 +264,7 @@ document.querySelectorAll("[data-plan-view]").forEach(link => {
   link.addEventListener("click", event => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     query.value = "";
+    selectedKeys.clear();
     view = link.dataset.planView;
     render();
   });
@@ -220,7 +284,10 @@ $("task-form").addEventListener("submit",e => {
 });
 input.addEventListener("input",() => input.setCustomValidity(""));
 query.addEventListener("input",() => render());
-buttons.forEach(b => b.addEventListener("click",() => { view = b.dataset.view; render(); }));
+buttons.forEach(b => b.addEventListener("click",() => {
+  if (view !== b.dataset.view) selectedKeys.clear();
+  view = b.dataset.view; render();
+}));
 $("demo").addEventListener("click",() => {
   if (tasks.length) return;
   tasks.push(
@@ -251,6 +318,7 @@ document.addEventListener("focus:account", event => {
   if (accountId === nextId) return;
   if (editor.open) editor.close();
   hideToast();
+  selectedKeys.clear();
   accountId = nextId;
   key = accountId ? guestKey + ".account." + accountId : guestKey;
   $("sync-prompt").hidden = !!accountId;
