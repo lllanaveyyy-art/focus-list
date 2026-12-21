@@ -508,3 +508,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(hover:hover){.theme-toggle:hover{background:var(--lav);color:var(--ink)}}
 @media(max-width:480px){.page-header .top-actions{gap:4px}.theme-toggle{width:40px}.page-header .top{min-width:0}}
+
+/* Folder text stays neutral and legible; color only denotes the underline. */
+[data-focus-theme="dark"] #folder-tabs button{color:var(--muted)}
+[data-focus-theme="dark"] #folder-tabs button[aria-pressed="true"],
+[data-focus-theme="dark"] .list-scope{color:var(--ink)}
+#folder-tabs{scrollbar-color:#bcb7c3 transparent}
+[data-focus-theme="dark"] #folder-tabs{scrollbar-color:#797982 transparent}
