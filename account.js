@@ -72,7 +72,7 @@
           formFieldInputPlaceholder__signUpPassword: "Придумай пароль",
           footerActionLink__useAnotherMethod: "Выбрать другой способ",
           signIn: {
-            start: {title:"Вход в Фокус", subtitle:"", actionText:"Нет аккаунта?", actionLink:"Зарегистрироваться"},
+            start: {title:"Вход в Фокус", titleCombined:"Вход в Фокус", subtitle:"", subtitleCombined:"", actionText:"Нет аккаунта?", actionLink:"Зарегистрироваться"},
             emailCode: {title:"Проверь почту", subtitle:"", formTitle:"Код из письма", resendButton:"Отправить код ещё раз"},
             password: {title:"Введи пароль", subtitle:"", actionLink:"Забыли пароль?"},
             alternativeMethods: {title:"Другой способ входа", blockButton__emailCode:"Отправить код на {{identifier}}"}
