@@ -592,3 +592,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 [data-focus-theme=dark] .task-description-input{background:#292a30}
 .task-description-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
 .task-description-actions button{min-height:36px;padding:6px 10px}
+
+/* Same status colors in both themes, balanced for their background. */
+:root:not([data-focus-theme=dark]) .task.done{background:linear-gradient(90deg,#d5efdf 0%,#eff9f2 100%)}
+:root:not([data-focus-theme=dark]) .task.important:not(.done){background:linear-gradient(90deg,#ffe7bc 0%,#fff5e5 100%)}
+:root:not([data-focus-theme=dark]) .task.done:not(.selected){box-shadow:inset 4px 0 #278450}
+:root:not([data-focus-theme=dark]) .task.important:not(.done):not(.selected){box-shadow:inset 4px 0 #b36a12}
+:root:not([data-focus-theme=dark]) .chip.finished{background:#c3e7d0;color:#16482d;box-shadow:inset 0 0 0 1px #6ca883}
+:root:not([data-focus-theme=dark]) .chip.urgent{background:#ffdaa0;color:#673600;box-shadow:inset 0 0 0 1px #bd812a}
+:root:not([data-focus-theme=dark]) .task.done .task-select,
+:root:not([data-focus-theme=dark]) .task .complete-task[aria-pressed=true]{color:#205a39}
