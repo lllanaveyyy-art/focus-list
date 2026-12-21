@@ -16,11 +16,12 @@
     return ordered(combined);
   };
   let active = null;
-  function display(state, text = "") {
+  function display(state, text = "", retrying = false) {
     if (active === state) {
       for (const id of ["sync-status","account-sync-status"]) {
         const node = document.getElementById(id);
         if (!node) continue;
+        node.classList.toggle("sync-retrying", retrying);
         node.textContent = text;
         node.hidden = !text;
       }
@@ -161,7 +162,7 @@
       ok = !unconfirmed;
     } catch (error) {
       display(state,error.message === "quota" ? "Место в кабинете закончилось. Удалите ненужные задачи, чтобы продолжить синхронизацию." :
-        "Не удалось синхронизировать задачи. Повторим автоматически.");
+        "Не удалось синхронизировать задачи. Повторим автоматически.", error.message !== "quota");
     } finally {
       state.running = false;
       if (ok && active === state && Object.keys(state.pending).length) setTimeout(sync,0);

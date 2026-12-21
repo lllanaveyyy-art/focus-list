@@ -497,3 +497,5 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 [data-focus-theme="dark"] .focus-backgrounds button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 [data-focus-theme="dark"] :is(.warn,.option-panel button.danger,.task .option-panel button.delete){color:#ffc3cc}
 [data-focus-theme="dark"] :is(.selection-bar #selection-delete:hover,.delete:hover){background:#54383f;color:#ffc3cc}
+
+@media(max-width: 850px){#sync-status.sync-retrying,#account-sync-status.sync-retrying{display:none}}
