@@ -537,3 +537,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #folder-tabs button[aria-pressed=true]{background:#ebe9ee;color:#332d3c;box-shadow:inset 0 0 0 1px #d9d5df}
 #folder-tabs button[aria-pressed=true]::after{content:none}
 [data-focus-theme=dark] #folder-tabs button[aria-pressed=true]{background:#454650;color:#f5f5f7;box-shadow:inset 0 0 0 1px #60616d}
+
+/* One inline detail panel, without moving the task out of its list. */
+.task{flex-wrap:wrap}
+.task-details{flex:0 0 100%;min-width:0;padding:2px 10px 9px;color:var(--ink);font-size:13px;line-height:1.5;cursor:auto;animation:task-detail-in 150ms ease-out}
+.task-details p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-detail-add{background:transparent;color:var(--accent);border:0;padding:4px 0;cursor:pointer;text-align:left;font:inherit;font-weight:650}
+@keyframes task-detail-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.task-details{animation:none}}
+#task-description{box-sizing:border-box;width:100%;min-height:68px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--paper,#fff);color:var(--ink);font:inherit}
+[data-focus-theme=dark] #task-description{background:var(--field,#2f3036)}
+.description-optional{color:var(--muted);font-weight:400}
+#selection-mode[aria-pressed="true"]{background:var(--lav);color:var(--ink)}

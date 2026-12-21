@@ -33,6 +33,8 @@ document.querySelectorAll("dialog").forEach(dismissOnBackdrop);
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();
+let batchMode = false, openedTask = null, detailSequence = 0;
+const detailRenderers = new WeakMap();
 let ignoreRowClickUntil = 0;
 let reorderGesture = null;
 const taskByRow = new WeakMap();
@@ -58,7 +60,7 @@ function readGuest() {
 
 function cleanTasks(data) {
   return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
-      typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true,...(t.archived === true ? {archived:true} : {}),
+      typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true,...(t.archived === true ? {archived:true} : {}), ...(t.kind !== "list" && typeof t.description === "string" && t.description.trim() ? {description:t.description.slice(0,300)} : {}),
         ...(uuid.test(t.id ?? "") ? {id:t.id} : {}), ...(Number.isSafeInteger(t.created) ? {created:t.created} : {}), ...(Number.isSafeInteger(t.rank) && t.rank >= 0 ? {rank:t.rank} : {}),
         ...(t.kind === "list" && uuid.test(t.id ?? "") ? {kind:"list"} : {}), ...(uuid.test(t.listId ?? "") ? {listId:t.listId} : {})})) : [];
 }
@@ -149,7 +151,8 @@ function updateSelection() {
   $("select-all").indeterminate = selectedKeys.size > 0 && selectedKeys.size < visible.size;
   const batch = tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
   $("selection-archive").hidden = view === "done" && batch.every(t => t.archived);
-  $("selection-bar").hidden = selectedKeys.size === 0;
+  $("selection-bar").hidden = !batchMode;
+  $("bulk-options").hidden = selectedKeys.size === 0;
   $("selection-count").textContent = selectedKeys.size ? "Выбрано: " + selectedKeys.size : "";
   $("selection-archive").setAttribute("aria-label", view === "archived" ? "Вернуть выбранные из архива" : "Добавить выбранные в архив");
   $("selection-archive").querySelector("use").setAttribute("href", view === "archived" ? "#restore-task" : "#archive-box");
@@ -208,6 +211,10 @@ function render(focusTask, focusControl) {
   $("restore-folder").hidden = !restoreFolder;
   renderFolders();
   const found = visibleTasks();
+  if (!found.some(t => taskKey(t) === openedTask)) openedTask = null;
+  if (!found.length || browsingArchivedFolder()) {batchMode = false; selectedKeys.clear();}
+  $("selection-mode").hidden = !found.length || browsingArchivedFolder();
+  $("selection-mode").setAttribute("aria-pressed", String(batchMode));
   list.replaceChildren(...found.map(row));
   updateSelection();
   summary();
@@ -256,11 +263,50 @@ function row(t) {
   select.type = "button";
   select.className = "task-select";
   select.textContent = t.text;
-  select.setAttribute("aria-label", "Выбрать задачу: " + t.text);
+  const readOnly = browsingArchivedFolder();
+  const detail = document.createElement("div");
+  detail.className = "task-details";
+  detail.id = "task-detail-" + ++detailSequence;
+  if (t.description) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = t.description;
+    detail.append(paragraph);
+  } else if (!readOnly) {
+    const addDescription = document.createElement("button");
+    addDescription.type = "button";
+    addDescription.className = "task-detail-add";
+    addDescription.textContent = "Добавить описание";
+    addDescription.addEventListener("click", () => {open(t,select); $("task-description").focus();});
+    detail.append(addDescription);
+  }
+  const expandable = Boolean(t.description) || !readOnly;
+  function paintDetail() {
+    const expanded = expandable && !batchMode && openedTask === taskKey(t);
+    detail.hidden = !expanded;
+    if (!batchMode && expandable) {
+      select.setAttribute("aria-expanded", String(expanded));
+      select.setAttribute("aria-controls", detail.id);
+    }
+  }
+  detailRenderers.set(li, paintDetail);
+  function activate(event) {
+    if (event.detail !== 0 && Date.now() < ignoreRowClickUntil) return;
+    if (batchMode && !readOnly) {
+      const key = taskKey(t);
+      if (selectedKeys.has(key)) selectedKeys.delete(key); else selectedKeys.add(key);
+      reflectSelection(); updateSelection();
+    } else if (expandable) {
+      openedTask = openedTask === taskKey(t) ? null : taskKey(t);
+      for (const item of list.children) detailRenderers.get(item)?.();
+    }
+  }
+  select.setAttribute("aria-label", (batchMode ? "Выбрать задачу: " : "Описание задачи: ") + t.text);
+  select.addEventListener("click", activate);
+  paintDetail();
   function reflectSelection() {
     const pressed = selectedKeys.has(taskKey(t));
     li.classList.toggle("selected", pressed);
-    select.setAttribute("aria-pressed", String(pressed));
+    if (batchMode) select.setAttribute("aria-pressed", String(pressed));
   }
   reflectSelection();
   const meta = document.createElement("div");
@@ -273,7 +319,7 @@ function row(t) {
     label.className = "task-select";
     label.textContent = t.text;
     meta.append(tag);
-    li.append(label,meta);
+    li.append(expandable ? select : label,meta,detail);
     return li;
   }
   const flag = action("flag", "Важность: " + t.text, () => {
@@ -290,14 +336,6 @@ function row(t) {
     if (!neighbor) $("filter-trigger").focus();
     notify("Задача удалена", {task:t,index:i});
   },"delete");
-  function toggleSelection(event) {
-    if (event.detail !== 0 && Date.now() < ignoreRowClickUntil) return;
-    const key = taskKey(t);
-    if (selectedKeys.has(key)) selectedKeys.delete(key); else selectedKeys.add(key);
-    reflectSelection();
-    updateSelection();
-  }
-  select.addEventListener("click", toggleSelection);
   select.addEventListener("keydown", event => {
     if (!event.altKey || !["ArrowUp","ArrowDown"].includes(event.key)) return;
     event.preventDefault();
@@ -305,8 +343,8 @@ function row(t) {
     if (target) moveTaskInOrder(t,target);
   });
   li.addEventListener("click", event => {
-    if (event.target.closest("button,a,summary,input,select,details")) return;
-    toggleSelection(event);
+    if (event.target.closest("button,a,summary,input,select,details,.task-details")) return;
+    activate(event);
   });
   const complete = action(t.done ? "restore-task" : "check", (t.done ? "Вернуть в работу: " : "Выполнить: ") + t.text, () => {
     selectedKeys.delete(taskKey(t));
@@ -350,7 +388,7 @@ function row(t) {
   }
   options.append(more,panel);
   meta.append(options);
-  li.append(select,meta);
+  li.append(select,meta,detail);
   return li;
 }
 
@@ -360,6 +398,7 @@ function open(task, trigger) {
   $("editor-title").textContent = task ? "Изменить задачу" : "Новая задача";
   $("submit-task").textContent = task ? "Сохранить" : "Добавить задачу";
   input.value = task?.text ?? "";
+  $("task-description").value = task?.description ?? "";
   input.setCustomValidity("");
   fillListPicker($("task-list-picker"), "Без папки", task ? task.listId ?? "" : selectedList);
   editor.showModal();
@@ -382,6 +421,7 @@ $("undo").addEventListener("click", () => {
   notify(entries.length === 1 ? "Задача возвращена" : "Задачи возвращены");
 });
 function finishBulk() {
+  batchMode = false;
   $("bulk-options").open = false;
   selectedKeys.clear();
   render();
@@ -393,7 +433,12 @@ $("select-all").addEventListener("change", () => {
   if ($("select-all").checked) tasks.filter(matches).forEach(task => selectedKeys.add(taskKey(task)));
   render();
 });
-$("selection-clear").addEventListener("click", finishBulk);
+$("selection-mode").addEventListener("click", () => {
+  batchMode = !batchMode; openedTask = null; selectedKeys.clear(); render();
+});
+$("selection-clear").addEventListener("click", () => {
+  batchMode = false; finishBulk(); $("selection-mode").focus();
+});
 const chosenTasks = () => tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
 for (const [button,value] of [["selection-important",true],["selection-unimportant",false]]) {
   $(button).addEventListener("click", () => {
@@ -462,6 +507,8 @@ $("task-form").addEventListener("submit",e => {
   if (!text) { input.setCustomValidity("Введи название задачи."); input.reportValidity(); return; }
   const task = edited ?? {done:false,high:false};
   task.text = text;
+  const description = $("task-description").value.trim();
+  if (description || task.description) task.description = description || null;
   const assignedList = $("task-list-picker").value;
   if (assignedList) task.listId = assignedList;
   else if (task.listId) task.listId = null;
@@ -627,6 +674,7 @@ function activeFolderTab() {
 function switchFolder(id, reveal = false) {
   if (id === selectedList) return;
   selectedList = id;
+  batchMode = false; openedTask = null;
   selectedKeys.clear(); query.value = ""; if (view !== "archived") view = "all";
   render();
   if (reveal) activeFolderTab()?.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -727,6 +775,7 @@ document.addEventListener("focus:account", event => {
   selectedList = "";
   hideToast();
   selectedKeys.clear();
+  batchMode = false; openedTask = null;
   accountId = nextId;
   key = accountId ? guestKey + ".account." + accountId : guestKey;
   $("sync-prompt").hidden = !!accountId;

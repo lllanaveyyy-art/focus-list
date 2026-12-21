@@ -43,6 +43,7 @@
     const ids = new Map(items.filter(t => t.kind === "list").map(t => [t.id,id()]));
     const added = items.map((t,i) => ({
       id:t.kind === "list" ? ids.get(t.id) : id(),text:t.text,done:t.done,high:t.high,created:Date.now()-i,
+      ...(t.kind !== "list" && t.description ? {description:t.description} : {}),
       ...(t.kind === "list" ? {kind:"list"} : {}), ...(t.archived ? {archived:true} : {}),
       ...(ids.has(t.listId) ? {listId:ids.get(t.listId)} : {})
     }));
@@ -71,7 +72,7 @@
       const listId = listMap.get(t.listId) ?? (existingIds.has(t.listId) ? t.listId : undefined);
       if (oldManual) {
         const match = prior.find(other => other.kind !== "list" && !used.has(other.id) && other.text === t.text &&
-          other.done === t.done && other.high === t.high && !!other.archived === !!t.archived && other.listId === listId);
+          other.done === t.done && other.high === t.high && !!other.archived === !!t.archived && other.listId === listId && (other.description ?? "") === (t.description ?? ""));
         if (match) { used.add(match.id); continue; }
       }
       const {listId:ignored,...withoutList} = t;
@@ -151,7 +152,8 @@
         const accepted = value === null ? !remote : remote && remote.text === value.text &&
           remote.done === value.done && remote.high === value.high && remote.created === value.created &&
           !!remote.archived === !!value.archived && (remote.kind ?? "") === (value.kind ?? "") &&
-          (remote.listId ?? "") === (value.listId ?? "") && (remote.rank ?? null) === (value.rank ?? null);
+          (remote.listId ?? "") === (value.listId ?? "") && (remote.rank ?? null) === (value.rank ?? null) &&
+          (!("description" in value) || (remote.description ?? "") === (value.description ?? ""));
         if (!accepted) { unconfirmed = true; continue; }
         if (state.pending[key] === value) delete state.pending[key];
       }

@@ -12,6 +12,7 @@ const good = (task,id) => isObject(task) && uuid.test(id) && task.id === id &&
   (task.rank === undefined || (Number.isSafeInteger(task.rank) && task.rank >= 0)) &&
   (task.archived === undefined || typeof task.archived === "boolean") &&
   (task.kind === undefined || (task.kind === "list" && task.text.length <= 48 && !task.done && !task.high)) &&
+  (task.description == null || (task.kind !== "list" && typeof task.description === "string" && task.description.length <= 300)) &&
   (task.listId == null || (typeof task.listId === "string" && uuid.test(task.listId)));
 const respond = (res,user,lists) => {
   const list = user.privateMetadata?.[field];
@@ -55,6 +56,7 @@ module.exports = async function tasksHandler(req,res) {
     }
     const clean = Object.fromEntries(entries.map(([id,t]) => [id,t === null ? null :
       {id,text:t.text,done:t.done,high:t.high,created:t.created,archived:t.archived === true ? true : null,
+        ...(t.kind !== "list" && Object.hasOwn(t,"description") ? {description:t.description || null} : {}),
         ...(Number.isSafeInteger(t.rank) ? {rank:t.rank} : {}),
         ...(lists && t.kind === "list" ? {kind:"list"} : {}),
         ...(lists && "listId" in t ? {listId:t.listId} : {})}]));
@@ -67,6 +69,7 @@ module.exports = async function tasksHandler(req,res) {
       else {
         if (t.archived === null) delete t.archived;
         if (t.listId === null) delete t.listId;
+        if (t.description === null) delete t.description;
       }
     }
     const bytes = Buffer.byteLength(JSON.stringify({...owner.privateMetadata,[field]:projected}),"utf8");
