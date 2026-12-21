@@ -41,7 +41,24 @@ let reorderGesture = null;
 const taskByRow = new WeakMap();
 let selectedList = "";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
-let tasks = load();
+const demoMode = document.documentElement.hasAttribute("data-demo-mode");
+function demoSeed() {
+  const id = n => "00000000-0000-4000-8000-" + String(n).padStart(12,"0");
+  const folder = (n,text,archived=false) => ({id:id(n),kind:"list",text,done:false,archived,created:n});
+  const entry = (n,group,text,description,done=false,high=false) => ({
+    id:id(n),listId:id(group),text,description,done,high,created:n,rank:n
+  });
+  return [
+    folder(1,"Работа"),folder(2,"Личное"),folder(3,"Готовый проект",true),folder(4,"Прошлая неделя",true),
+    entry(5,1,"Проверить макет на телефоне","Открой главную на узком экране и проверь меню и форму.",false,true),
+    entry(6,1,"Собрать идеи для главной","Выбери три референса и выпиши, что нравится в каждом.",true),
+    entry(7,2,"Запланировать неделю","Выбери три главных дела и оставь один вечер свободным."),
+    entry(8,2,"Собрать сумку на тренировку","Форма, вода и наушники. Поставь сумку возле двери."),
+    entry(9,3,"Передать финальный макет","Проверь ссылки и отправь финальную версию.",true),
+    entry(10,4,"Подвести итоги недели","Отметь, что получилось и что перенести дальше.",true)
+  ];
+}
+let tasks = demoMode ? demoSeed() : load();
 const listRecords = () => tasks.filter(t => t.kind === "list");
 let archivedFolderIds = new Set();
 const inScope = t => t.kind !== "list" && !archivedFolderIds.has(t.listId) && (!selectedList || t.listId === selectedList);
@@ -99,6 +116,7 @@ function clearGuestReservation(userId, id) {
 }
 
 function save() {
+  if (demoMode) return;
   if (accountId) {
     tasks.forEach((t,i) => { if (!t.id) { t.id = FocusSync.id(); t.created = Date.now()-i; } });
     FocusSync.save(accountBaseline,tasks);
@@ -776,67 +794,31 @@ buttons.forEach(b => b.addEventListener("click",() => {
   if (view !== b.dataset.view) selectedKeys.clear();
   view = b.dataset.view; $("filter-options").open = false; render(); $("filter-trigger").focus();
 }));
-const guide = $("quick-guide");
-const guideBody = $("quick-guide-body");
-function populateGuide() {
-  const demoTasks = [
-    {folder:"Работа",title:"Проверить макет на телефоне",note:"Открой главную на узком экране: проверь шапку, меню и кнопку заказа.",done:false},
-    {folder:"Работа",title:"Собрать идеи для главной",note:"Выбери три референса и выпиши, что нравится в каждом.",done:true},
-    {folder:"Личное",title:"Запланировать неделю",note:"Выбери три главных дела и оставь один вечер свободным.",done:false},
-    {folder:"Личное",title:"Собрать сумку на тренировку",note:"Форма, вода и наушники. Поставь сумку возле двери.",done:false}
-  ];
-  let folder = "";
-  const tabs = document.createElement("nav");
-  tabs.className = "folder-tabs";
-  tabs.setAttribute("aria-label","Папки примера");
-  const entries = document.createElement("ul");
-  entries.className = "demo-task-list";
-  entries.setAttribute("aria-label","Задачи примера");
-  function makeRow(task) {
-    const row = document.createElement("li");
-    row.className = "task";
-    const disclosure = document.createElement("details");
-    const title = document.createElement("summary");
-    title.className = "task-select";
-    title.textContent = task.title;
-    const note = document.createElement("p");
-    note.className = "muted";
-    note.textContent = task.note;
-    disclosure.append(title,note);
-    const label = document.createElement("label");
-    const toggle = document.createElement("input");
-    toggle.type = "checkbox";
-    toggle.checked = task.done;
-    toggle.setAttribute("aria-label","Отметить выполненной: " + task.title);
-    function paint() {row.classList.toggle("done", task.done);}
-    toggle.addEventListener("change", () => {task.done = toggle.checked; paint();});
-    label.append(toggle);
-    row.append(label,disclosure);
-    paint();
-    return row;
-  }
-  const rows = demoTasks.map(makeRow);
-  const buttons = ["", ...new Set(demoTasks.map(task => task.folder))].map(name => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = name || "Все";
-    button.addEventListener("click", () => {folder = name; renderDemo();});
-    return button;
+const demoToggle = $("demo-toggle");
+if (demoToggle) {
+  const frame = $("demo-frame"), container = $("demo-shell"), planner = $("planner");
+  const footer = $("demo-footer"), demoLabel = $("demo-label");
+  let priorScroll = 0;
+  demoToggle.addEventListener("click", () => {
+    const opening = demoToggle.getAttribute("aria-pressed") !== "true";
+    demoToggle.setAttribute("aria-pressed",String(opening));
+    footer.classList.toggle("demo-active",opening);
+    demoLabel.hidden = !opening;
+    if (opening) {
+      priorScroll = window.scrollY;
+      frame.src = "./demo.html";
+      planner.hidden = true;
+      container.hidden = false;
+      window.scrollTo(0,0);
+    } else {
+      frame.removeAttribute("src");
+      container.hidden = true;
+      planner.hidden = false;
+      demoToggle.focus({preventScroll:true});
+      window.scrollTo(0,priorScroll);
+    }
   });
-  function renderDemo() {
-    buttons.forEach(button => button.setAttribute("aria-pressed",String(button.textContent === (folder || "Все"))));
-    rows.forEach((row, index) => {row.hidden = Boolean(folder && demoTasks[index].folder !== folder);});
-  }
-  tabs.append(...buttons);
-  entries.append(...rows);
-  guideBody.replaceChildren(tabs,entries);
-  wheels(tabs);
-  renderDemo();
 }
-guide?.addEventListener("toggle", () => {
-  if (guide.open) { if (!guideBody.firstChild) populateGuide(); }
-  else guideBody.replaceChildren();
-});
 const folderNav = $("folder-tabs");
 function wheels(nav) { nav.addEventListener("wheel", event => {
   // Leave horizontal trackpad gestures, Shift-wheel and zoom to the browser.
