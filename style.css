@@ -235,3 +235,11 @@ main{padding-top:14px;padding-bottom:49px}
 
 .select-all-wrap{display:inline-flex;align-items:center;gap:5px;margin:9px 0 4px;color:#564a71;font-size:12px;cursor:pointer}
 .select-all-wrap input{margin:0;accent-color:#6038cc}
+
+.lists-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:11px;margin-bottom:12px;border-bottom:1px solid #e9e0f0}
+.lists-bar label,#list-form>label{color:#52436b;font-size:13px;font-weight:750}
+.lists-bar select,#task-list-picker,#list-name{min-width:0;max-width:100%;border:1px solid #d7cde9;border-radius:10px;padding:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.lists-bar select{flex:1;min-width:85px}
+.lists-bar .secondary{min-height:36px;font-size:12px}
+#task-list-picker,#list-name{width:100%}
+#list-form>label{display:block;margin:12px 0 5px}

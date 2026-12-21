@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const endpoint = "/api/tasks";
+  const endpoint = "/api/tasks?lists=1";
   const accountStorage = "focus-list.sync.v1.";
   const id = () => crypto.randomUUID();
   const valid = task => task && typeof task.id === "string" && typeof task.text === "string" &&
@@ -36,7 +36,12 @@
     catch {return {};}
   }
   function importTasks(state, items) {
-    const added = items.map((t,i) => ({id:id(),text:t.text,done:t.done,high:t.high,created:Date.now()-i,...(t.archived ? {archived:true} : {})}));
+    const ids = new Map(items.filter(t => t.kind === "list").map(t => [t.id,id()]));
+    const added = items.map((t,i) => ({
+      id:t.kind === "list" ? ids.get(t.id) : id(),text:t.text,done:t.done,high:t.high,created:Date.now()-i,
+      ...(t.kind === "list" ? {kind:"list"} : {}), ...(t.archived ? {archived:true} : {}),
+      ...(ids.has(t.listId) ? {listId:ids.get(t.listId)} : {})
+    }));
     for (const t of added) state.pending[t.id] = t;
     return added;
   }

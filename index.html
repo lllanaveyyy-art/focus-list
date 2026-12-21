@@ -62,6 +62,7 @@
 </section>
 <div class="columns">
 <section id="task-list" class="board" aria-labelledby="list-title" tabindex="-1">
+<div class="lists-bar"><label for="list-picker">Списки</label><select id="list-picker"><option value="">Все списки</option></select><button type="button" id="create-list" class="secondary">Новый список</button></div>
 <div class="panel-head"><div><h2 id="list-title">Все задачи</h2></div><div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label><button type="button" id="list-add" class="list-add" aria-label="Добавить задачу" title="Добавить задачу"><svg aria-hidden="true"><use href="#plus"/></svg></button></div></div>
 <label id="select-all-wrap" class="select-all-wrap" hidden><input type="checkbox" id="select-all"> Выбрать все</label>
 <div id="selection-bar" class="selection-bar" role="group" aria-label="Действия с выбранными задачами" hidden>
@@ -95,8 +96,14 @@
 <dialog id="editor"><form id="task-form">
 <div class="dialog-head"><div><span class="caption">ПЛАНИРОВАНИЕ</span><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
 <label for="task-input">Название</label><input id="task-input" maxlength="160" required placeholder="Например, подготовить макет" autofocus>
+<label for="task-list-picker">Список</label><select id="task-list-picker"><option value="">Без списка</option></select>
 <label class="priority-choice"><input id="priority" type="checkbox"> Важная задача</label>
 <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Отмена</button><button type="submit" class="primary" id="submit-task">Добавить задачу</button></div>
+</form></dialog>
+<dialog id="list-editor" aria-labelledby="list-editor-title"><form id="list-form">
+<div class="dialog-head"><h2 id="list-editor-title">Новый список</h2><button type="button" id="close-list" class="icon" aria-label="Закрыть">×</button></div>
+<label for="list-name">Название</label><input id="list-name" maxlength="48" required placeholder="Например, Работа" autofocus>
+<div class="dialog-actions"><button id="cancel-list" type="button" class="secondary">Отмена</button><button type="submit" class="primary">Создать</button></div>
 </form></dialog>
 <dialog id="account" aria-labelledby="account-title">
 <div class="dialog-head"><div><span class="caption">ЛИЧНОЕ ПРОСТРАНСТВО</span><h2 id="account-title">Личный кабинет</h2></div><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>

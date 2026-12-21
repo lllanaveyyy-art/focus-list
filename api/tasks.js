@@ -9,10 +9,12 @@ const good = (task,id) => isObject(task) && uuid.test(id) && task.id === id &&
   typeof task.text === "string" && task.text.trim() && task.text.length <= 160 &&
   typeof task.done === "boolean" && typeof task.high === "boolean" &&
   Number.isSafeInteger(task.created) && task.created >= 0 &&
-  (task.archived === undefined || typeof task.archived === "boolean");
-const respond = (res,user) => {
+  (task.archived === undefined || typeof task.archived === "boolean") &&
+  (task.kind === undefined || (task.kind === "list" && task.text.length <= 48 && !task.done && !task.high)) &&
+  (task.listId == null || (typeof task.listId === "string" && uuid.test(task.listId)));
+const respond = (res,user,lists) => {
   const list = user.privateMetadata?.[field];
-  const tasks = isObject(list) ? Object.entries(list).filter(([id,t]) => good(t,id)).map(([,t]) => t) : [];
+  const tasks = isObject(list) ? Object.entries(list).filter(([id,t]) => good(t,id) && (lists || t.kind !== "list")).map(([,t]) => t) : [];
   return res.status(200).json({userId:user.id,tasks});
 };
 
@@ -40,7 +42,8 @@ module.exports = async function tasksHandler(req,res) {
   if (!auth?.userId || !auth.sessionId) return res.status(401).json({error:"sign_in_required"});
 
   try {
-    if (req.method === "GET") return respond(res,await clerk.users.getUser(auth.userId));
+    const lists = req.query?.lists === "1";
+    if (req.method === "GET") return respond(res,await clerk.users.getUser(auth.userId),lists);
     if (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] ?? "")) {
       return res.status(415).json({error:"expect_json"});
     }
@@ -50,20 +53,23 @@ module.exports = async function tasksHandler(req,res) {
       return res.status(400).json({error:"invalid_changes"});
     }
     const clean = Object.fromEntries(entries.map(([id,t]) => [id,t === null ? null :
-      {id,text:t.text,done:t.done,high:t.high,created:t.created,archived:t.archived === true ? true : null}]));
+      {id,text:t.text,done:t.done,high:t.high,created:t.created,archived:t.archived === true ? true : null,
+        ...(lists && t.kind === "list" ? {kind:"list"} : {}),
+        ...(lists && "listId" in t ? {listId:t.listId} : {})}]));
     const owner = await clerk.users.getUser(auth.userId);
     const prior = isObject(owner.privateMetadata?.[field]) ? owner.privateMetadata[field] : {};
-    const projected = {...prior,...clean};
+    const projected = {...prior};
+    for (const [id,t] of Object.entries(clean)) projected[id] = t === null ? null : {...prior[id],...t};
     for (const [id,t] of Object.entries(projected)) {
       if (t === null) delete projected[id];
-      else if (t.archived === null) {
-        const {archived,...withoutArchive} = t;
-        projected[id] = withoutArchive;
+      else {
+        if (t.archived === null) delete t.archived;
+        if (t.listId === null) delete t.listId;
       }
     }
     const bytes = Buffer.byteLength(JSON.stringify({...owner.privateMetadata,[field]:projected}),"utf8");
     if (bytes > 7400 && entries.some(([,t]) => t !== null)) return res.status(413).json({error:"list_full"});
-    return respond(res,await clerk.users.updateUserMetadata(auth.userId,{privateMetadata:{[field]:clean}}));
+    return respond(res,await clerk.users.updateUserMetadata(auth.userId,{privateMetadata:{[field]:clean}}),lists);
   } catch (error) {
     if (error instanceof SyntaxError) return res.status(400).json({error:"invalid_json"});
     if (error?.status === 429) return res.status(429).json({error:"retry_later"});
