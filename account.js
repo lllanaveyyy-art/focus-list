@@ -68,7 +68,7 @@
     const image = user?.hasImage && user.imageUrl ? user.imageUrl : "";
     get("account-trigger-name").textContent = name || "Кабинет";
     trigger.title = name ? "Кабинет: " + name : "Кабинет";
-    get("account-trigger-icon").hidden = Boolean(image);
+    get("account-trigger-icon").toggleAttribute("hidden", Boolean(image));
     photo("account-trigger-photo", image);
     photo("account-photo", image);
     get("account-name").textContent = user?.fullName?.trim() || name || "";
@@ -118,7 +118,7 @@
   });
   get("account-trigger-photo").addEventListener("error", () => {
     get("account-trigger-photo").hidden = true;
-    get("account-trigger-icon").hidden = false;
+    get("account-trigger-icon").removeAttribute("hidden");
   });
   get("account-photo").addEventListener("error", () => { get("account-photo").hidden = true; });
   photoButton.addEventListener("click", () => photoInput.click());

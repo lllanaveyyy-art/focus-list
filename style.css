@@ -380,3 +380,6 @@ body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area
 .avatar-zoom label{font-size:13px;font-weight:650}
 .avatar-zoom input{accent-color:var(--accent);flex:1;min-width:0}
 .avatar-actions{justify-content:flex-end}
+
+.account-trigger:has(img:not([hidden])) #account-trigger-icon{display:none}
+#account[data-cropping] #account-sync-status{display:none}
