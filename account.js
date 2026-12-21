@@ -92,7 +92,7 @@
       update();
       status.textContent = "";
       signin.disabled = false;
-      if (!(clerk.session && clerk.user) && (dialog.open || location.hash === "#focus-sign-in")) {
+      if (!(clerk.session && clerk.user) && (dialog.open || /^#focus-sign-in\/?$/.test(location.hash))) {
         if (!dialog.open) dialog.showModal();
         openEmailForm();
       }
@@ -143,7 +143,7 @@
     const link = event.target.closest?.("a[href]");
     if (formKind !== "register" || !link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const destination = new URL(link.href);
-    if (destination.origin !== location.origin || destination.hash !== "#focus-sign-in") return;
+    if (destination.origin !== location.origin || !/^#focus-sign-in\/?$/.test(destination.hash)) return;
     event.preventDefault();
     event.stopPropagation();
     openEmailForm();
