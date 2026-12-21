@@ -523,6 +523,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   #folder-tabs{scrollbar-width:auto;scrollbar-color:auto}
   #folder-tabs::-webkit-scrollbar{height:5px}
   #folder-tabs::-webkit-scrollbar-track{background:transparent}
-  #folder-tabs::-webkit-scrollbar-thumb{background:var(--folder-scroll-thumb);border-radius:999px}
+  #folder-tabs::-webkit-scrollbar-thumb{background:var(--folder-scroll-thumb);background-clip:padding-box;border:solid transparent;border-width:1px 0 2px;border-radius:999px}
   #folder-tabs::-webkit-scrollbar-button{display:none;width:0;height:0}
 }
