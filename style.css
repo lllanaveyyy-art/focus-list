@@ -407,3 +407,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(max-width:850px){.columns{grid-template-columns:minmax(0,1fr);gap:13px}}
 .focus-backgrounds button{min-width:0}
 .focus-backgrounds button span{width:100%;height:auto;aspect-ratio:16 / 10}
+
+/* Keep the street's vanishing point in the landscape crop. */
+:root[data-focus-background="city"] body::before{background-position:center,center 65%}
+.focus-backgrounds button[data-background="city"] span{background-position:center 65%}
