@@ -519,3 +519,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* Folder tabs scroll naturally without an always-visible scrollbar. */
 #folder-tabs{scrollbar-width:none}
 #folder-tabs::-webkit-scrollbar{display:none}
+
+.archive-anchor{display:block;height:0;scroll-margin-top:92px}
+#restore-folder{flex:none;min-height:38px;padding-inline:9px;white-space:nowrap;font-size:12px}
+.board[aria-label="Архив"] .task-select:is(span){cursor:default}
+@media(max-width:580px){
+  .page-header{grid-template-columns:minmax(0,1fr) auto}
+  .page-header .top-actions{grid-column:2;grid-row:1}
+  .page-header .section-nav{grid-column:1/-1;grid-row:2;justify-content:center}
+  .page-header .section-nav a{flex:1;min-height:34px;font-size:12px}
+  .page-header .section-nav a svg{display:block;width:14px;height:14px}
+  #task-list,#progress,.archive-anchor{scroll-margin-top:120px}
+}
