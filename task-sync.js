@@ -26,7 +26,7 @@
   function persist(state) {
     try {
       localStorage.setItem(accountStorage + state.userId, JSON.stringify({
-        remote:state.remote, pending:state.pending, migrated:true, imported:state.imported
+        remote:state.remote, pending:state.pending, migrated:true, imported:state.imported, guestReceipt:state.guestReceipt
       }));
       return true;
     } catch { return false; }
@@ -45,7 +45,45 @@
     for (const t of added) state.pending[t.id] = t;
     return added;
   }
-  function setAccount(userId, getToken, legacy, onTasks) {
+  function mergeGuest(state, guest) {
+    if (!guest?.id || !Array.isArray(guest.items) || state.guestReceipt === guest.id) return;
+    const prior = overlay(state.remote, state.pending);
+    const existingIds = new Set(prior.map(t => t.id));
+    const listMap = new Map();
+    const used = new Set();
+    const oldManual = guest.legacy && state.imported;
+    const priorLists = prior.filter(t => t.kind === "list");
+    const norm = text => text.trim().toLocaleLowerCase("ru");
+    for (const t of guest.items.filter(valid).filter(t => t.kind === "list")) {
+      const exists = priorLists.find(other => other.id === t.id || norm(other.text) === norm(t.text));
+      listMap.set(t.id, exists?.id ?? t.id);
+      if (!exists) {
+        priorLists.push(t);
+        state.pending[t.id] = t;
+      }
+    }
+    for (const t of guest.items.filter(valid).filter(t => t.kind !== "list")) {
+      if (existingIds.has(t.id)) continue;
+      const listId = listMap.get(t.listId) ?? (existingIds.has(t.listId) ? t.listId : undefined);
+      if (oldManual) {
+        const match = prior.find(other => other.kind !== "list" && !used.has(other.id) && other.text === t.text &&
+          other.done === t.done && other.high === t.high && !!other.archived === !!t.archived && other.listId === listId);
+        if (match) { used.add(match.id); continue; }
+      }
+      const {listId:ignored,...withoutList} = t;
+      state.pending[t.id] = listId ? {...withoutList,listId} : withoutList;
+    }
+    state.guestReceipt = guest.id;
+  }
+  function persistAndRelease(state) {
+    const stored = persist(state);
+    if (stored && state.releaseGuest) {
+      state.releaseGuest();
+      state.releaseGuest = null;
+    }
+    return stored;
+  }
+  function setAccount(userId, getToken, legacy, onTasks, guest) {
     if (!userId) {
       active = null;
       display(null);
@@ -53,10 +91,12 @@
     }
     const saved = read(userId);
     const state = {userId,getToken,onTasks,remote:index(Object.values(saved.remote ?? {})),
-      pending:saved.pending ?? {}, imported:saved.imported === true, running:false};
+      pending:saved.pending ?? {}, imported:saved.imported === true, running:false,
+      guestReceipt:saved.guestReceipt, releaseGuest:guest?.complete};
     active = state;
     if (!saved.migrated) importTasks(state,legacy);
-    persist(state);
+    mergeGuest(state,guest);
+    persistAndRelease(state);
     onTasks(overlay(state.remote,state.pending));
     display(state, "Синхронизация…");
     sync();
@@ -70,18 +110,9 @@
     for (const [key,value] of Object.entries(next)) {
       if (JSON.stringify(value) !== JSON.stringify(old[key])) state.pending[key] = {...value};
     }
-    const stored = persist(state);
+    const stored = persistAndRelease(state);
     display(state, stored ? "Синхронизация…" : "Не удалось сохранить копию в браузере. Не закрывайте вкладку.");
     sync();
-  }
-  function copyGuest(items) {
-    const state = active;
-    if (!state || state.imported || !items.length) return [];
-    state.imported = true;
-    const added = importTasks(state,items);
-    persist(state);
-    sync();
-    return added;
   }
   async function sync() {
     const state = active;
@@ -113,7 +144,7 @@
       for (const [key,value] of Object.entries(sent)) {
         if (state.pending[key] === value) delete state.pending[key];
       }
-      persist(state);
+      persistAndRelease(state);
       state.onTasks(overlay(state.remote,state.pending));
       display(state,Object.keys(state.pending).length ? "Синхронизация…" : "Задачи синхронизированы");
       ok = true;
@@ -125,7 +156,7 @@
       if (ok && active === state && Object.keys(state.pending).length) setTimeout(sync,0);
     }
   }
-  window.FocusSync = {setAccount,save,sync,id,copyGuest,guestImported:() => active?.imported === true};
+  window.FocusSync = {setAccount,save,sync,id};
   addEventListener("online",sync);
   addEventListener("focus",sync);
   document.addEventListener("visibilitychange",sync);

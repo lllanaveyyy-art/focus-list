@@ -22,14 +22,49 @@ let view = "all", edited = null, anchor = null, removed = null, toastTimer;
 
 editor.setAttribute("aria-labelledby","editor-title");
 
-function load(storageKey = key) {
-  try {
-    const data = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-    return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
+function readGuest() {
+  const raw = JSON.parse(localStorage.getItem(guestKey) ?? "[]");
+  return Array.isArray(raw) ? {tasks:raw,inbox:{},legacy:true} :
+    {tasks:raw?.tasks ?? [],inbox:raw?.inbox ?? {},legacy:false};
+}
+
+function cleanTasks(data) {
+  return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
       typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true,...(t.archived === true ? {archived:true} : {}),
         ...(uuid.test(t.id ?? "") ? {id:t.id} : {}), ...(Number.isSafeInteger(t.created) ? {created:t.created} : {}),
         ...(t.kind === "list" && uuid.test(t.id ?? "") ? {kind:"list"} : {}), ...(uuid.test(t.listId ?? "") ? {listId:t.listId} : {})})) : [];
+}
+
+function load(storageKey = key) {
+  try {
+    return cleanTasks(storageKey === guestKey ? readGuest().tasks : JSON.parse(localStorage.getItem(storageKey) ?? "[]"));
   } catch { return []; }
+}
+
+function reserveGuest(userId) {
+  try {
+    const data = readGuest();
+    const batch = data.inbox[userId];
+    const fresh = cleanTasks(data.tasks);
+    if (!fresh.length) return batch ?? null;
+    const stamp = Date.now();
+    const incoming = fresh.map((t,i) => ({...t,id:t.id ?? FocusSync.id(),created:t.created ?? stamp-i}));
+    const next = {id:FocusSync.id(), items:[...(batch?.items ?? []),...incoming], legacy:data.legacy || batch?.legacy === true};
+    localStorage.setItem(guestKey,JSON.stringify({tasks:[],inbox:{...data.inbox,[userId]:next}}));
+    return next;
+  } catch {
+    $("storage-warning").hidden = false;
+    return null;
+  }
+}
+
+function clearGuestReservation(userId, id) {
+  try {
+    const data = readGuest();
+    if (data.inbox[userId]?.id !== id) return;
+    delete data.inbox[userId];
+    localStorage.setItem(guestKey,JSON.stringify({tasks:data.tasks,inbox:data.inbox}));
+  } catch { /* A saved reservation can be retried without duplicating its IDs. */ }
 }
 
 function save() {
@@ -40,7 +75,8 @@ function save() {
     return;
   }
   try {
-    localStorage.setItem(key, JSON.stringify(tasks));
+    const guest = readGuest();
+    localStorage.setItem(guestKey, JSON.stringify({tasks,inbox:guest.inbox}));
     $("storage-warning").hidden = true;
   } catch { $("storage-warning").hidden = false; }
 }
@@ -404,18 +440,6 @@ render();
 
 
 // Use the active Clerk identity; never carry a list between accounts.
-function showGuestImport() {
-  $("copy-guest").hidden = !accountId || FocusSync.guestImported() || !load(guestKey).length;
-}
-$("copy-guest").addEventListener("click", () => {
-  const copied = FocusSync.copyGuest(load(guestKey));
-  if (!copied.length) return;
-  tasks.unshift(...copied);
-  accountBaseline = tasks.map(t => ({...t}));
-  showGuestImport();
-  render();
-  notify("Задачи добавлены в кабинет");
-});
 document.addEventListener("focus:account", event => {
   const {userId,getToken} = event.detail ?? {};
   const nextId = typeof userId === "string" && /^user_[A-Za-z0-9]+$/.test(userId) && typeof getToken === "function" ? userId : null;
@@ -440,13 +464,13 @@ document.addEventListener("focus:account", event => {
     tasks = load();
   } else {
     tasks = [];
-    FocusSync.setAccount(accountId,getToken,load(), next => {
+    const reservation = reserveGuest(nextId);
+    FocusSync.setAccount(nextId,getToken,load(), next => {
       if (editor.open || JSON.stringify(next) === JSON.stringify(tasks)) return;
       tasks = next;
       accountBaseline = next.map(t => ({...t}));
       render();
-    });
+    }, reservation && {...reservation, complete:() => clearGuestReservation(nextId,reservation.id)});
   }
   render();
-  showGuestImport();
 });
