@@ -395,8 +395,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .focus-backgrounds button[data-background="amber"] span{background-image:url("https://i.pinimg.com/1200x/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg")}
 :root[data-focus-background="silk"]{--focus-wallpaper:url("https://i.pinimg.com/1200x/5b/29/ed/5b29ed9d2da8e3f563eae3a3b9d2f24d.jpg");--focus-wallpaper-color:#52515a}
 .focus-backgrounds button[data-background="silk"] span{background-image:url("https://i.pinimg.com/1200x/5b/29/ed/5b29ed9d2da8e3f563eae3a3b9d2f24d.jpg")}
-:root[data-focus-background="city"]{--focus-wallpaper:url("https://i.pinimg.com/1200x/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg");--focus-wallpaper-color:#a9b7b7}
-.focus-backgrounds button[data-background="city"] span{background-image:url("https://i.pinimg.com/1200x/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg")}
+:root[data-focus-background="city"]{--focus-wallpaper:url("https://i.pinimg.com/originals/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg");--focus-wallpaper-color:#a9b7b7}
+.focus-backgrounds button[data-background="city"] span{background-image:url("https://i.pinimg.com/originals/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg")}
 :root[data-focus-background="peaks"]{--focus-wallpaper:url("https://i.pinimg.com/736x/f9/2a/74/f92a74e95baecce3f1b67d5c976547ce.jpg");--focus-wallpaper-color:#dcc2db}
 .focus-backgrounds button[data-background="peaks"] span{background-image:url("https://i.pinimg.com/736x/f9/2a/74/f92a74e95baecce3f1b67d5c976547ce.jpg")}
 :root[data-focus-background="fir"]{--focus-wallpaper:url("https://i.pinimg.com/736x/fe/c1/bf/fec1bfde1165f925e867a3674a0699bb.jpg");--focus-wallpaper-color:#98755d}
