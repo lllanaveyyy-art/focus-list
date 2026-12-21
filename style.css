@@ -331,3 +331,10 @@ body:has(.selection-bar:not([hidden])) .toast{bottom:max(90px,calc(env(safe-area
 .selection-bar .bulk-options>summary{width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center;color:#543b79}
 .selection-bar .bulk-options>summary span{font:700 26px/1 system-ui,sans-serif}
 .selection-bar .bulk-options #selection-delete{justify-content:flex-start;padding-inline:9px}
+
+.task-select{user-select:none;-webkit-touch-callout:none}
+#tasks.is-reordering,#tasks.is-reordering *{cursor:grabbing;user-select:none}
+.task.reorder-source{opacity:.57}
+.task.drop-before,.task.drop-after{position:relative}
+.task.drop-before::after,.task.drop-after::after{content:"";height:2px;position:absolute;inset:0 5px auto;border-radius:2px;background:#9374d1;pointer-events:none}
+.task.drop-after::after{inset:auto 5px 0}

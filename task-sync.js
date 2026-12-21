@@ -150,7 +150,7 @@
         const accepted = value === null ? !remote : remote && remote.text === value.text &&
           remote.done === value.done && remote.high === value.high && remote.created === value.created &&
           !!remote.archived === !!value.archived && (remote.kind ?? "") === (value.kind ?? "") &&
-          (remote.listId ?? "") === (value.listId ?? "");
+          (remote.listId ?? "") === (value.listId ?? "") && (remote.rank ?? null) === (value.rank ?? null);
         if (!accepted) { unconfirmed = true; continue; }
         if (state.pending[key] === value) delete state.pending[key];
       }

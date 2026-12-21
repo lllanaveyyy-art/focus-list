@@ -13,6 +13,8 @@ const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();
 let ignoreRowClickUntil = 0;
+let reorderGesture = null;
+const taskByRow = new WeakMap();
 let selectedList = "";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 let tasks = load();
@@ -32,7 +34,7 @@ function readGuest() {
 function cleanTasks(data) {
   return Array.isArray(data) ? data.filter(t => typeof t?.text === "string" && t.text.trim() &&
       typeof t.done === "boolean").map(t => ({text:t.text,done:t.done,high:t.high === true,...(t.archived === true ? {archived:true} : {}),
-        ...(uuid.test(t.id ?? "") ? {id:t.id} : {}), ...(Number.isSafeInteger(t.created) ? {created:t.created} : {}),
+        ...(uuid.test(t.id ?? "") ? {id:t.id} : {}), ...(Number.isSafeInteger(t.created) ? {created:t.created} : {}), ...(Number.isSafeInteger(t.rank) && t.rank >= 0 ? {rank:t.rank} : {}),
         ...(t.kind === "list" && uuid.test(t.id ?? "") ? {kind:"list"} : {}), ...(uuid.test(t.listId ?? "") ? {listId:t.listId} : {})})) : [];
 }
 
@@ -140,7 +142,28 @@ function fillListPicker(picker, empty, value) {
   }));
   picker.value = values.some(([id]) => id === value) ? value : "";
 }
+const compareTasks = (a,b) => {
+  if (a.rank == null && b.rank == null) return Number(b.high)-Number(a.high);
+  if (a.rank == null || b.rank == null) return a.rank == null ? -1 : 1;
+  return a.rank-b.rank || (a.id ?? "").localeCompare(b.id ?? "");
+};
+const visibleTasks = () => tasks.filter(matches).sort(compareTasks);
+function moveTaskInOrder(from,to) {
+  const visible = visibleTasks();
+  if (from === to || !visible.includes(from) || !visible.includes(to)) return false;
+  const original = new Set(visible), source = visible.indexOf(from), target = visible.indexOf(to);
+  visible.splice(source,1);
+  visible.splice(target,0,from);
+  let index = 0;
+  const ordered = tasks.filter(t => t.kind !== "list").sort(compareTasks)
+    .map(task => original.has(task) ? visible[index++] : task);
+  ordered.forEach((task, rank) => { task.rank = rank; });
+  save(); render(from, ".task-select");
+  notify("Порядок задач сохранён");
+  return true;
+}
 function render(focusTask, focusControl) {
+  cancelReorder();
   if (selectedList && !listRecords().some(t => t.id === selectedList)) selectedList = "";
   renderFolders();
   $("filter-trigger").classList.toggle("filter-active", view !== "all");
@@ -149,7 +172,7 @@ function render(focusTask, focusControl) {
   if (!selectedList) $("list-options").open = false;
   $("rename-list").hidden = !selectedList;
   $("remove-list").hidden = !selectedList;
-  const found = tasks.filter(matches).sort((a, b) => Number(b.high) - Number(a.high));
+  const found = visibleTasks();
   list.replaceChildren(...found.map(row));
   updateSelection();
   summary();
@@ -192,6 +215,7 @@ function action(iconId, name, fn, extra = "") {
 
 function row(t) {
   const li = document.createElement("li");
+  taskByRow.set(li,t);
   li.className = "task" + (t.done ? " done" : "") + (t.high && !t.done ? " important" : "") + (t.archived ? " archived" : "");
   const select = document.createElement("button");
   select.type = "button";
@@ -231,6 +255,12 @@ function row(t) {
     updateSelection();
   }
   select.addEventListener("click", toggleSelection);
+  select.addEventListener("keydown", event => {
+    if (!event.altKey || !["ArrowUp","ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const rows=visibleTasks(), target=rows[rows.indexOf(t)+(event.key==="ArrowUp"?-1:1)];
+    if (target) moveTaskInOrder(t,target);
+  });
   li.addEventListener("click", event => {
     if (event.target.closest("button,a,summary,input,select,details")) return;
     toggleSelection(event);
@@ -521,6 +551,63 @@ function switchFolder(id, reveal = false) {
   render();
   if (reveal) activeFolderTab()?.scrollIntoView({block:"nearest",inline:"nearest"});
 }
+function cancelReorder() {
+  const state = reorderGesture; reorderGesture = null;
+  if (!state) return;
+  clearTimeout(state.timer);
+  state.row.classList.remove("reorder-source");
+  state.over?.classList.remove("drop-before","drop-after");
+  list.classList.remove("is-reordering");
+}
+function beginReorder(target,id,x,y,touch) {
+  if (reorderGesture || list.children.length < 2 || target.closest("button:not(.task-select),input,summary,a,select,.options")) return;
+  const row = target.closest(".task");
+  if (!row || row.parentElement !== list) return;
+  const state = {id,x,y,row,touch,active:false};
+  reorderGesture = state;
+  if (touch) state.timer = setTimeout(() => activateReorder(state),340);
+}
+function activateReorder(state) {
+  if (state !== reorderGesture) return;
+  state.active = true;
+  state.row.classList.add("reorder-source");
+  list.classList.add("is-reordering");
+}
+function moveReorder(id,x,y,event) {
+  const state = reorderGesture;
+  if (!state || state.id !== id) return;
+  if (!state.active && Math.hypot(x-state.x,y-state.y)>9) {
+    if (state.touch || Math.abs(x-state.x)>Math.abs(y-state.y)*1.4) { cancelReorder(); return; }
+    activateReorder(state);
+  }
+  if (!state.active) return;
+  if (event.cancelable) event.preventDefault();
+  const boxes = [...list.children].map(row => ({row,box:row.getBoundingClientRect()}));
+  const entry=boxes.find(({box})=>y<box.bottom) ?? boxes.at(-1);
+  if (!entry) return;
+  state.over?.classList.remove("drop-before","drop-after");
+  state.over=entry.row;
+  if(state.over!==state.row) state.over.classList.add(state.row.compareDocumentPosition(state.over) & Node.DOCUMENT_POSITION_FOLLOWING ? "drop-after":"drop-before");
+}
+function endReorder(id,event) {
+  const state = reorderGesture;
+  if (!state || state.id!==id) return;
+  cancelReorder();
+  if (!state.active) return;
+  ignoreRowClickUntil=Date.now()+400;
+  if (event.cancelable) event.preventDefault();
+  if (state.over) moveTaskInOrder(taskByRow.get(state.row),taskByRow.get(state.over));
+}
+list.addEventListener("pointerdown", e => { if (e.pointerType!=="touch" && e.button===0) beginReorder(e.target,e.pointerId,e.clientX,e.clientY,false); });
+window.addEventListener("pointermove", e => { if(e.pointerType!=="touch") moveReorder(e.pointerId,e.clientX,e.clientY,e); });
+window.addEventListener("pointerup",e=>{if(e.pointerType!=="touch") endReorder(e.pointerId,e);});
+window.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch") cancelReorder();});
+window.addEventListener("blur",cancelReorder);
+list.addEventListener("touchstart",e=>{if(e.touches.length!==1) {cancelReorder(); return;} const t=e.changedTouches[0];beginReorder(e.target,t.identifier,t.clientX,t.clientY,true);},{passive:true});
+list.addEventListener("touchmove",e=>{for(const t of e.changedTouches) moveReorder(t.identifier,t.clientX,t.clientY,e);},{passive:false});
+list.addEventListener("touchend",e=>{for(const t of e.changedTouches) endReorder(t.identifier,e);},{passive:false});
+list.addEventListener("touchcancel",cancelReorder,{passive:true});
+list.addEventListener("contextmenu",e=>{if(reorderGesture?.touch || list.classList.contains("is-reordering")) e.preventDefault();});
 for (const surface of [$("tasks"),$("empty")]) {
   let start;
   surface.addEventListener("pointerdown", event => {
@@ -530,7 +617,7 @@ for (const surface of [$("tasks"),$("empty")]) {
   });
   surface.addEventListener("pointercancel", () => { start = null; });
   surface.addEventListener("pointerup", event => {
-    if (!start || start.id !== event.pointerId) return;
+    if (!start || start.id !== event.pointerId || reorderGesture?.active) {start=null;return;}
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
     start = null;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.7) return;

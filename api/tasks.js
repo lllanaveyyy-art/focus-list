@@ -9,6 +9,7 @@ const good = (task,id) => isObject(task) && uuid.test(id) && task.id === id &&
   typeof task.text === "string" && task.text.trim() && task.text.length <= 160 &&
   typeof task.done === "boolean" && typeof task.high === "boolean" &&
   Number.isSafeInteger(task.created) && task.created >= 0 &&
+  (task.rank === undefined || (Number.isSafeInteger(task.rank) && task.rank >= 0)) &&
   (task.archived === undefined || typeof task.archived === "boolean") &&
   (task.kind === undefined || (task.kind === "list" && task.text.length <= 48 && !task.done && !task.high)) &&
   (task.listId == null || (typeof task.listId === "string" && uuid.test(task.listId)));
@@ -54,6 +55,7 @@ module.exports = async function tasksHandler(req,res) {
     }
     const clean = Object.fromEntries(entries.map(([id,t]) => [id,t === null ? null :
       {id,text:t.text,done:t.done,high:t.high,created:t.created,archived:t.archived === true ? true : null,
+        ...(Number.isSafeInteger(t.rank) ? {rank:t.rank} : {}),
         ...(lists && t.kind === "list" ? {kind:"list"} : {}),
         ...(lists && "listId" in t ? {listId:t.listId} : {})}]));
     const owner = await clerk.users.getUser(auth.userId);
