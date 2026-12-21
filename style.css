@@ -431,3 +431,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     --focus-wallpaper:url("https://i.pinimg.com/originals/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg")
   }
 }
+
+/* Progress keeps its own height when the task list grows. */
+@media(min-width:851px){.columns .metrics{align-self:start;min-height:350px}}
