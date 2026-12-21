@@ -526,6 +526,16 @@ $("demo").addEventListener("click",() => {
   ); save(); render(tasks[0],".task-select"); notify("Примеры добавлены");
 });
 const folderNav = $("folder-tabs");
+folderNav.addEventListener("wheel", event => {
+  // Leave horizontal trackpad gestures, Shift-wheel and zoom to the browser.
+  if (event.defaultPrevented || !event.cancelable || event.deltaX || !event.deltaY || event.shiftKey || event.ctrlKey || event.metaKey) return;
+  const max = folderNav.scrollWidth - folderNav.clientWidth;
+  const left = folderNav.scrollLeft;
+  if (max <= 1 || (event.deltaY < 0 ? left <= 0.5 : left >= max - 0.5)) return;
+  const unit = event.deltaMode === 1 ? 22 : event.deltaMode === 2 ? folderNav.clientWidth : 1;
+  folderNav.scrollLeft = Math.max(0, Math.min(max, left + event.deltaY * unit));
+  if (folderNav.scrollLeft !== left) event.preventDefault();
+}, {passive:false});
 let folderSignature;
 function renderFolders() {
   const entries = [["","Все"], ...listRecords()
