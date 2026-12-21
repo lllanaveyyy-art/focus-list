@@ -17,6 +17,7 @@
 <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></symbol>
 <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 4 14 0v11c-5 4-9-5-14 0"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
@@ -33,7 +34,6 @@
 <div class="top"><nav class="section-nav" aria-label="Разделы планера">
 <a href="#task-list" aria-current="location"><svg aria-hidden="true"><use href="#grid"/></svg>Задачи</a>
 <a href="#progress"><svg aria-hidden="true"><use href="#check"/></svg>Прогресс</a>
-<a href="#planning"><svg aria-hidden="true"><use href="#clock"/></svg>Планирование</a>
 </nav><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
 </header>
 <aside class="sidebar">
@@ -62,11 +62,14 @@
 </section>
 <div class="columns">
 <section id="task-list" class="board" aria-labelledby="list-title" tabindex="-1">
-<div class="lists-bar"><label for="list-picker">Списки</label><select id="list-picker"><option value="">Все списки</option></select><button type="button" id="create-list" class="secondary">Новый список</button></div>
+<div class="lists-bar">
+<label for="list-picker">Список</label><select id="list-picker"><option value="">Все списки</option></select>
+<details id="list-options" class="options"><summary aria-label="Управление списками" title="Управление списками"><svg aria-hidden="true"><use href="#more"/></svg></summary>
+<div class="option-panel"><button id="create-list" type="button">Новый список</button><button id="rename-list" type="button" hidden>Переименовать</button><button id="remove-list" type="button" class="danger" hidden>Удалить список</button></div>
+</details></div>
 <div class="panel-head"><div><h2 id="list-title">Все задачи</h2></div><div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label><button type="button" id="list-add" class="list-add" aria-label="Добавить задачу" title="Добавить задачу"><svg aria-hidden="true"><use href="#plus"/></svg></button></div></div>
-<label id="select-all-wrap" class="select-all-wrap" hidden><input type="checkbox" id="select-all"> Выбрать все</label>
 <div id="selection-bar" class="selection-bar" role="group" aria-label="Действия с выбранными задачами" hidden>
-<span id="selection-count" role="status"></span>
+<label class="select-all-wrap"><input type="checkbox" id="select-all" aria-label="Выбрать все задачи в этом списке"> Все</label><span id="selection-count" role="status"></span>
 <button type="button" id="selection-archive"><svg aria-hidden="true"><use href="#archive-box"/></svg></button>
 <button type="button" id="selection-delete"><svg aria-hidden="true"><use href="#trash"/></svg>Удалить</button>
 <button type="button" id="selection-clear" title="Снять выделение" aria-label="Снять выделение">×</button>
@@ -80,13 +83,6 @@
 <section id="progress" class="metrics" aria-labelledby="metrics-title" tabindex="-1"><h2 id="metrics-title">Твой прогресс</h2>
 <div class="dial" id="dial" style="--progress:0%"><div><strong id="percent">0%</strong><span>выполнено</span></div></div>
 <dl><div><dt><i></i>Всего задач</dt><dd id="total">0</dd></div><div><dt><i></i>В работе</dt><dd id="active-total">0</dd></div><div><dt><i></i>Выполнено</dt><dd id="done-total">0</dd></div></dl>
-</section>
-<section id="planning" class="planning" aria-labelledby="planning-title" tabindex="-1">
-<h2 id="planning-title">Планирование</h2>
-<div class="planning-actions">
-<a href="#task-list" data-plan-view="active"><svg aria-hidden="true"><use href="#clock"/></svg>В работе<b id="plan-active">0</b></a>
-<a href="#task-list" data-plan-view="high"><svg aria-hidden="true"><use href="#flag"/></svg>Важное<b id="plan-high">0</b></a>
-</div>
 </section>
 </div></div>
 <footer>Фокус <span>·</span> Планер задач</footer>
@@ -103,8 +99,9 @@
 <dialog id="list-editor" aria-labelledby="list-editor-title"><form id="list-form">
 <div class="dialog-head"><h2 id="list-editor-title">Новый список</h2><button type="button" id="close-list" class="icon" aria-label="Закрыть">×</button></div>
 <label for="list-name">Название</label><input id="list-name" maxlength="48" required placeholder="Например, Работа" autofocus>
-<div class="dialog-actions"><button id="cancel-list" type="button" class="secondary">Отмена</button><button type="submit" class="primary">Создать</button></div>
+<div class="dialog-actions"><button id="cancel-list" type="button" class="secondary">Отмена</button><button type="submit" id="list-submit" class="primary">Создать</button></div>
 </form></dialog>
+<dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить список?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить список</button></div></form></dialog>
 <dialog id="account" aria-labelledby="account-title">
 <div class="dialog-head"><div><span class="caption">ЛИЧНОЕ ПРОСТРАНСТВО</span><h2 id="account-title">Личный кабинет</h2></div><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>
 <div id="account-guest">

@@ -172,21 +172,16 @@ main{padding-top:14px;padding-bottom:49px}
 
 /* Jump between planner sections; keep the links within reach on phones. */
 .section-nav{display:flex;align-items:center;gap:5px;min-width:0}
-.section-nav a,.planning-actions a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 11px;border-radius:11px;text-decoration:none;color:#564a71;font-size:13px;font-weight:700;white-space:nowrap}
-.section-nav a:hover,.planning-actions a:hover{background:#f4efff;color:#522bb7}
+.section-nav a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 11px;border-radius:11px;text-decoration:none;color:#564a71;font-size:13px;font-weight:700;white-space:nowrap}
+.section-nav a:hover{background:#f4efff;color:#522bb7}
 .section-nav a[aria-current]{background:#ede5ff;color:#5128ab}
-.section-nav svg,.planning-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#task-list,#progress,#planning{scroll-margin-top:94px}
-.planning{min-width:0;padding:17px;border:1px solid #e6deed;border-radius:20px;background:#ffffffeb;box-shadow:0 3px 16px #46315d12}
-.planning h2{margin:0 0 7px;font-size:18px;letter-spacing:-.02em}
-.planning-actions{display:grid;gap:2px}
-.planning-actions a{padding-inline:7px}
-.planning-actions b{margin-left:auto;font-variant-numeric:tabular-nums}
+.section-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#task-list,#progress{scroll-margin-top:94px}
 .list-tools{display:flex;align-items:center;justify-content:flex-end;flex:0 1 202px;gap:7px;min-width:0}
 .list-tools .search{max-width:none;min-width:0;flex:1 1 154px}
 .list-add{width:42px;height:42px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:#5e36c5;color:#fff}
 .list-add:hover{background:#4c269f}
-.section-nav a:focus-visible,.planning-actions a:focus-visible,.list-add:focus-visible{outline:2px solid #8455e8;outline-offset:2px}
+.section-nav a:focus-visible,.list-add:focus-visible{outline:2px solid #8455e8;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(max-width:580px){
   .page-header{display:grid;grid-template-columns:1fr auto;gap:2px 7px;padding-block:5px}
@@ -196,7 +191,7 @@ main{padding-top:14px;padding-bottom:49px}
   .section-nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:3px}
   .section-nav a{flex:1;justify-content:center;padding-inline:4px;gap:4px;font-size:clamp(11px,3.2vw,13px)}
   .section-nav svg{width:14px;height:14px}
-  #task-list,#progress,#planning{scroll-margin-top:110px}
+  #task-list,#progress{scroll-margin-top:110px}
   .panel-head{gap:7px}
   .list-tools{flex-basis:52%;gap:5px}
   .list-tools .search{padding-inline:5px}
@@ -243,3 +238,20 @@ main{padding-top:14px;padding-bottom:49px}
 .lists-bar .secondary{min-height:36px;font-size:12px}
 #task-list-picker,#list-name{width:100%}
 #list-form>label{display:block;margin:12px 0 5px}
+
+.options{position:relative;flex:none}
+.options[open]{z-index:2}
+.options summary{display:grid;place-items:center;width:34px;height:38px;border-radius:8px;list-style:none;cursor:pointer;color:#655674}
+.options summary::-webkit-details-marker{display:none}
+.options summary:hover,.options[open] summary{background:#efe7ff;color:#523196}
+.options summary:focus-visible{outline:2px solid #8455e8;outline-offset:1px}
+.options summary svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1}
+.option-panel{position:absolute;inset:calc(100% + 4px) 0 auto auto;min-width:164px;padding:4px;display:grid;gap:2px;background:#fff;border:1px solid #e6dbee;border-radius:12px;box-shadow:0 10px 26px #34225921}
+.option-panel button,.task .option-panel button{width:100%;min-height:40px;height:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:left}
+.option-panel button:hover,.task .option-panel button:hover{background:#f4efff}
+.option-panel button.danger,.task .option-panel button.delete{color:#9b2844}
+.task .option-panel .flag[aria-pressed=true]{box-shadow:none}
+#delete-list-note{color:var(--muted);font-size:14px;line-height:1.5}
+.lists-bar{gap:6px}
+.selection-bar .select-all-wrap{margin:0;padding:0 4px;min-height:34px}
+@media(max-width:420px){.options summary{width:32px}}

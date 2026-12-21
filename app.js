@@ -64,7 +64,7 @@ function summary() {
   const counts = {"count-all":total, total:progressTotal,
     "count-active":active, "active-total":active,
     "count-done":done, "done-total":done, "count-high":high,
-    "plan-active":active, "plan-high":high, "count-archived":scoped.length-total};
+    "count-archived":scoped.length-total};
   Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
   $("percent").textContent = pct + "%";
   $("dial").style.setProperty("--progress", pct + "%");
@@ -75,7 +75,6 @@ function summary() {
 function updateSelection() {
   const visible = new Set(tasks.filter(matches).map(taskKey));
   for (const key of selectedKeys) if (!visible.has(key)) selectedKeys.delete(key);
-  $("select-all-wrap").hidden = visible.size === 0;
   $("select-all").checked = visible.size > 0 && selectedKeys.size === visible.size;
   $("select-all").indeterminate = selectedKeys.size > 0 && selectedKeys.size < visible.size;
   const batch = tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
@@ -99,6 +98,8 @@ function fillListPicker(picker, empty, value) {
 function render(focusTask, focusControl) {
   if (selectedList && !listRecords().some(t => t.id === selectedList)) selectedList = "";
   fillListPicker($("list-picker"), "Все списки", selectedList);
+  $("rename-list").hidden = !selectedList;
+  $("remove-list").hidden = !selectedList;
   const found = tasks.filter(matches).sort((a, b) => Number(b.high) - Number(a.high));
   list.replaceChildren(...found.map(row));
   updateSelection();
@@ -158,16 +159,16 @@ function row(t) {
   tag.className = "chip " + (t.done ? "finished" : t.high ? "urgent" : "");
   tag.textContent = t.done ? "Выполнено" : t.high ? "Важное" : "В работе";
   const flag = action("flag", "Важность: " + t.text, () => {
-    t.high = !t.high; save(); render(t, ".flag");
-    if (t.high) list.querySelector(".flag:focus")?.closest(".task")?.classList.add("priority-flash");
+    t.high = !t.high; save(); render(t, ".row-options summary");
+    if (t.high) list.querySelector(".row-options summary:focus")?.closest(".task")?.classList.add("priority-flash");
   }, "flag");
   flag.setAttribute("aria-pressed",String(t.high));
-  const edit = action("edit","Изменить: " + t.text,() => open(t,edit),"edit");
+  const edit = action("edit","Изменить: " + t.text,() => open(t,more),"edit");
   const del = action("trash","Удалить: " + t.text,() => {
     const i = tasks.indexOf(t);
     const neighbor = tasks.slice(i+1).find(matches) ?? tasks.slice(0,i).reverse().find(matches);
     selectedKeys.delete(taskKey(t));
-    tasks.splice(i,1); save(); render(neighbor,".delete");
+    tasks.splice(i,1); save(); render(neighbor,".row-options summary");
     if (!neighbor) buttons.find(b => b.dataset.view === view)?.focus();
     notify("Задача удалена", {task:t,index:i});
   },"delete");
@@ -199,8 +200,23 @@ function row(t) {
     }, "archive-task");
   meta.append(tag);
   if (!t.archived || t.done) meta.append(complete);
-  if (!t.archived) meta.append(flag,edit);
-  meta.append(archive,del);
+  const options = document.createElement("details");
+  options.className = "options row-options";
+  const more = document.createElement("summary");
+  more.title = "Действия с задачей";
+  more.setAttribute("aria-label", "Действия с задачей: " + t.text);
+  more.append(icon("more"));
+  const panel = document.createElement("div");
+  panel.className = "option-panel";
+  for (const [btn,title] of (t.archived ? [[del,"Удалить"]] : [[flag,t.high ? "Убрать важность" : "Отметить важной"],[edit,"Изменить"],[del,"Удалить"]])) {
+    const name = document.createElement("span");
+    name.textContent = title;
+    btn.append(name);
+    btn.addEventListener("click", () => { options.open = false; });
+    panel.append(btn);
+  }
+  options.append(more,panel);
+  meta.append(archive,options);
   li.append(label,meta);
   return li;
 }
@@ -280,15 +296,6 @@ function updateSectionLinks() {
 }
 window.addEventListener("hashchange", updateSectionLinks);
 updateSectionLinks();
-document.querySelectorAll("[data-plan-view]").forEach(link => {
-  link.addEventListener("click", event => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    query.value = "";
-    selectedKeys.clear();
-    view = link.dataset.planView;
-    render();
-  });
-});
 $("close-editor").addEventListener("click",() => editor.close());
 $("cancel").addEventListener("click",() => editor.close());
 editor.addEventListener("close",() => { if (anchor?.isConnected) anchor.focus(); });
@@ -302,18 +309,65 @@ $("task-form").addEventListener("submit",e => {
   if (assignedList) task.listId = assignedList;
   else if (task.listId) task.listId = null;
   if (!edited) { tasks.unshift(task); view = "all"; query.value = ""; }
-  save(); editor.close(); render(task,edited ? ".edit" : null);
+  save(); editor.close(); render(task,edited ? ".row-options summary" : null);
   notify(edited ? "Изменения сохранены" : "Задача добавлена");
 });
 const listEditor = $("list-editor");
 const listName = $("list-name");
+const deleteListEditor = $("delete-list-editor");
+let editingListId = "", deletingListId = "";
+function openListEditor(record) {
+  editingListId = record?.id ?? "";
+  $("list-options").open = false;
+  $("list-editor-title").textContent = record ? "Переименовать список" : "Новый список";
+  $("list-submit").textContent = record ? "Сохранить" : "Создать";
+  listName.value = record?.text ?? "";
+  listName.setCustomValidity("");
+  listEditor.showModal();
+}
+document.addEventListener("click", event => {
+  const current = event.target.closest?.("details.options");
+  document.querySelectorAll("details.options[open]").forEach(option => {
+    if (option !== current) option.open = false;
+  });
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const current = event.target.closest?.("details.options[open]");
+  if (!current) return;
+  current.open = false;
+  current.querySelector("summary")?.focus();
+  event.preventDefault();
+});
 $("list-picker").addEventListener("change", () => {
   selectedList = $("list-picker").value;
   selectedKeys.clear(); query.value = ""; view = "all";
   render();
 });
-$("create-list").addEventListener("click", () => {
-  listName.value = ""; listName.setCustomValidity(""); listEditor.showModal();
+$("create-list").addEventListener("click", () => openListEditor());
+$("rename-list").addEventListener("click", () => {
+  const record = listRecords().find(t => t.id === selectedList);
+  if (record) openListEditor(record);
+});
+$("remove-list").addEventListener("click", () => {
+  const record = listRecords().find(t => t.id === selectedList);
+  if (!record) return;
+  deletingListId = record.id;
+  $("list-options").open = false;
+  $("delete-list-note").textContent = "Список «" + record.text + "» исчезнет, а его задачи останутся без списка. Архивные задачи останутся в архиве.";
+  deleteListEditor.showModal();
+});
+$("cancel-delete-list").addEventListener("click", () => deleteListEditor.close());
+$("delete-list-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const id = deletingListId;
+  if (!id || !listRecords().some(t => t.id === id)) return deleteListEditor.close();
+  tasks = tasks.filter(t => t.id !== id);
+  for (const task of tasks) if (task.listId === id) task.listId = null;
+  selectedList = ""; selectedKeys.clear(); query.value = ""; view = "all";
+  save(); deleteListEditor.close(); render();
+  $("list-picker").focus();
+  notify("Список удалён, задачи сохранены");
 });
 $("close-list").addEventListener("click", () => listEditor.close());
 $("cancel-list").addEventListener("click", () => listEditor.close());
@@ -321,14 +375,16 @@ listName.addEventListener("input", () => listName.setCustomValidity(""));
 $("list-form").addEventListener("submit", event => {
   event.preventDefault();
   const text = listName.value.trim();
-  if (!text || listRecords().some(t => t.text.toLocaleLowerCase("ru") === text.toLocaleLowerCase("ru"))) {
+  if (!text || listRecords().some(t => t.id !== editingListId && t.text.toLocaleLowerCase("ru") === text.toLocaleLowerCase("ru"))) {
     listName.setCustomValidity(text ? "Список с таким названием уже есть." : "Введите название списка.");
     listName.reportValidity(); return;
   }
-  const id = FocusSync.id();
-  tasks.push({id,text,kind:"list",done:false,high:false,created:Date.now()});
+  const existing = listRecords().find(t => t.id === editingListId);
+  const id = existing?.id ?? FocusSync.id();
+  if (existing) existing.text = text;
+  else tasks.push({id,text,kind:"list",done:false,high:false,created:Date.now()});
   selectedList = id; selectedKeys.clear(); query.value = ""; view = "all";
-  save(); listEditor.close(); render(); notify("Список создан");
+  save(); listEditor.close(); render(); $("list-picker").focus(); notify(existing ? "Список переименован" : "Список создан");
 });
 input.addEventListener("input",() => input.setCustomValidity(""));
 query.addEventListener("input",() => render());
@@ -366,6 +422,8 @@ document.addEventListener("focus:account", event => {
   if (accountId === nextId) return;
   if (editor.open) editor.close();
   if (listEditor.open) listEditor.close();
+  if (deleteListEditor.open) deleteListEditor.close();
+  $("list-options").open = false;
   selectedList = "";
   hideToast();
   selectedKeys.clear();
