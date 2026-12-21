@@ -29,7 +29,7 @@ function dismissOnBackdrop(dialog) {
   });
 }
 
-dismissOnBackdrop(editor);
+document.querySelectorAll("dialog").forEach(dismissOnBackdrop);
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();

@@ -451,25 +451,6 @@
     dialog.showModal();
   });
   get("account-close").addEventListener("click", () => dialog.close());
-  // Native modal backdrop events target the dialog, including in mobile browsers.
-  // A gesture starting inside must never close the profile when it ends outside.
-  let accountBackdropPressed = false;
-  function outsideAccount(event) {
-    if (event.target !== dialog) return false;
-    const box = dialog.getBoundingClientRect();
-    return event.clientX < box.left || event.clientX > box.right ||
-           event.clientY < box.top || event.clientY > box.bottom;
-  }
-  dialog.addEventListener("pointerdown", event => {
-    accountBackdropPressed = event.isPrimary && event.button === 0 && outsideAccount(event);
-  });
-  dialog.addEventListener("pointercancel", () => { accountBackdropPressed = false; });
-  dialog.addEventListener("click", event => {
-    const close = accountBackdropPressed && outsideAccount(event);
-    accountBackdropPressed = false;
-    if (close && dialog.open) dialog.close();
-  });
-
   dialog.addEventListener("close", () => { resetCrop(); if (formKind) unmountAuth(); });
 
   signout.addEventListener("click", async () => {

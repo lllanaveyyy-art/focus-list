@@ -411,3 +411,23 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* Keep the street's vanishing point in the landscape crop. */
 :root[data-focus-background="city"] body::before{background-position:center,center 65%}
 .focus-backgrounds button[data-background="city"] span{background-position:center 65%}
+
+/* The selected city file has its horizon rotated a quarter turn. */
+:root[data-focus-background="city"] body::before{
+  inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;
+  transform:translate(-50%,-50%) rotate(-90deg);
+  background-image:linear-gradient(90deg,#211a2d26,#211a2d17),var(--focus-wallpaper);
+  background-position:center,center;
+}
+.focus-backgrounds button[data-background="city"] span{background-image:none;position:relative;overflow:hidden}
+.focus-backgrounds button[data-background="city"] span::before{
+  content:"";position:absolute;left:50%;top:50%;width:62.5%;height:160%;
+  transform:translate(-50%,-50%) rotate(-90deg);
+  background:url("https://i.pinimg.com/originals/a6/02/61/a60261f7b156f824443d0d1f1b6bdf8a.jpg") center / cover no-repeat;
+}
+/* Use the high-resolution copy only where the screen benefits from it. */
+@media(min-width:1300px),(min-resolution:1.5dppx) and (min-width:740px){
+  :root:not([data-focus-background]),:root[data-focus-background="amber"]{
+    --focus-wallpaper:url("https://i.pinimg.com/originals/c0/7d/20/c07d20c13670bc1ae6e2ac755c960266.jpg")
+  }
+}
