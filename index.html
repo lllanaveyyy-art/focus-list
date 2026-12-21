@@ -8,9 +8,9 @@
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <script src="./theme.js?v=2"></script>
-<link rel="stylesheet" href="./style.css?v=desktop-bottom-space">
+<link rel="stylesheet" href="./style.css?v=interactive-demo">
 <script defer src="./task-sync.js?v=inline-details"></script>
-<script defer src="./app.js?v=quick-guide"></script>
+<script defer src="./app.js?v=interactive-demo"></script>
 <script defer src="./account.js?v=standard-wallpaper"></script>
 </head>
 <body>
@@ -49,7 +49,7 @@
 </header>
 <main>
 <section class="hero">
-<div class="hero-copy"><h1>Мои задачи</h1><p id="sync-prompt">Войдите в личный кабинет, чтобы сохранять задачи и открывать их на любом устройстве.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button> <button id="show-guide" type="button" class="secondary" aria-haspopup="dialog">Как это работает</button></div>
+<div class="hero-copy"><h1>Мои задачи</h1><p id="sync-prompt">Войдите в личный кабинет, чтобы сохранять задачи и открывать их на любом устройстве.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
 <svg class="art" viewBox="0 0 480 300" fill="none" aria-hidden="true">
 <defs><linearGradient id="card" x2="1" y2="1"><stop stop-color="#c4b4ff"/><stop offset="1" stop-color="#6944eb"/></linearGradient><linearGradient id="gloss" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d6caff" opacity=".45"/></pattern></defs>
 <rect x="45" y="12" width="380" height="275" fill="url(#dots)"/>
@@ -95,7 +95,7 @@
 <button type="button" id="selection-clear" title="Снять выделение" aria-label="Снять выделение">×</button>
 </div>
 <ul id="tasks" aria-label="Список задач"></ul>
-<div id="empty" class="empty"><div class="empty-icon"><svg><use href="#grid"/></svg></div><strong id="empty-title"></strong><p id="empty-description"></p><button id="demo" class="secondary">Добавить примеры</button></div>
+<div id="empty" class="empty"><div class="empty-icon"><svg><use href="#grid"/></svg></div><strong id="empty-title"></strong><p id="empty-description"></p></div>
 <p id="sync-status" class="muted" role="status" hidden></p>
 <p id="storage-warning" class="warn" role="alert" hidden>Браузер не дал сохранить изменения. После перезагрузки они могут пропасть.</p>
 </section>
@@ -104,7 +104,10 @@
 <div class="archive-body">
 <div class="folder-strip"><nav id="archive-tabs" class="folder-tabs" aria-label="Архивные папки"></nav><button type="button" id="archive-restore-folder" class="folder-add" hidden>Восстановить папку</button></div>
 <ul id="archive-tasks" aria-label="Архивные задачи"></ul><p id="archive-empty" class="muted"></p>
-</div></details></div>
+</div></details><details id="quick-guide" class="board archive-board">
+<summary><span>Как это работает</span><span class="archive-caret" aria-hidden="true">⌄</span></summary>
+<div class="archive-body"><p class="muted">Это примеры. Твои задачи не меняются.</p><div id="quick-guide-body"></div></div>
+</details></div>
 <div class="rail">
 <section id="progress" class="metrics" aria-labelledby="metrics-title" tabindex="-1"><h2 id="metrics-title">Твой прогресс</h2>
 <div class="dial" id="dial" style="--progress:0%"><div><strong id="percent">0%</strong><span>выполнено</span></div></div>
@@ -114,14 +117,6 @@
 </main>
 <div class="local" id="guest-storage"><i></i><span>Гостевой режим</span></div>
 </div>
-<dialog id="quick-guide" aria-labelledby="guide-title">
-<div class="dialog-head"><h2 id="guide-title">Как это работает</h2><button type="button" id="close-guide" class="icon" aria-label="Закрыть" autofocus>×</button></div>
-<ol>
-<li><strong>Добавь задачу.</strong> Нажми «+», впиши название и выбери папку или создай новую.</li>
-<li><strong>Посмотри детали.</strong> Нажми название задачи, чтобы раскрыть описание. Его можно изменить прямо в списке.</li>
-<li><strong>Убери лишнее.</strong> Меню «⋯» открывает действия. Папку с задачами можно перенести в архив и вернуть обратно.</li>
-</ol>
-</dialog>
 <dialog id="editor"><form id="task-form">
 <div class="dialog-head"><div><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
 <label for="task-input">Название задачи</label><input id="task-input" maxlength="160" required autofocus>

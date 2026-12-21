@@ -30,9 +30,6 @@ function dismissOnBackdrop(dialog) {
 }
 
 document.querySelectorAll("dialog").forEach(dismissOnBackdrop);
-const guide = $("quick-guide");
-$("show-guide")?.addEventListener("click", () => { if (guide && !guide.open) guide.showModal(); });
-$("close-guide")?.addEventListener("click", () => guide?.close());
 const buttons = [...document.querySelectorAll("[data-view]")];
 const pageNames = {all:"Все задачи", active:"В работе", done:"Выполнено", high:"Важное", archived:"Архив"};
 const selectedKeys = new Set();
@@ -257,7 +254,6 @@ function render(focusTask, focusControl) {
   renderArchive();
   $("empty").hidden = found.length > 0 || (archivingView && !selectedList && archivedFolderIds.size > 0);
   $("list-add").hidden = view === "archived";
-  $("demo").hidden = tasks.length > 0 || view !== "all" || !!query.value.trim();
   const copy = query.value.trim() ? ["Совпадений нет", "Попробуй другой запрос."] :
     view === "all" ? ["Пока нет задач", "Добавь своё дело или попробуй на примерах."] :
     view === "archived" ? (restoreFolder ? ["Папка пустая", "В ней нет задач."] : ["Архив пуст", "Здесь будут архивные папки и задачи."]) :
@@ -780,13 +776,66 @@ buttons.forEach(b => b.addEventListener("click",() => {
   if (view !== b.dataset.view) selectedKeys.clear();
   view = b.dataset.view; $("filter-options").open = false; render(); $("filter-trigger").focus();
 }));
-$("demo").addEventListener("click",() => {
-  if (tasks.length) return;
-  tasks.push(
-    {text:"Подготовить макет главной страницы",done:false,high:true},
-    {text:"Проверить форму на телефоне",done:false,high:false},
-    {text:"Собрать референсы для проекта",done:true,high:false}
-  ); save(); render(tasks[0],".task-select"); notify("Примеры добавлены");
+const guide = $("quick-guide");
+const guideBody = $("quick-guide-body");
+function populateGuide() {
+  const demoTasks = [
+    {folder:"Работа",title:"Проверить макет на телефоне",note:"Открой главную на узком экране: проверь шапку, меню и кнопку заказа.",done:false},
+    {folder:"Работа",title:"Собрать идеи для главной",note:"Выбери три референса и выпиши, что нравится в каждом.",done:true},
+    {folder:"Личное",title:"Запланировать неделю",note:"Выбери три главных дела и оставь один вечер свободным.",done:false},
+    {folder:"Личное",title:"Собрать сумку на тренировку",note:"Форма, вода и наушники. Поставь сумку возле двери.",done:false}
+  ];
+  let folder = "";
+  const tabs = document.createElement("nav");
+  tabs.className = "folder-tabs";
+  tabs.setAttribute("aria-label","Папки примера");
+  const entries = document.createElement("ul");
+  entries.className = "demo-task-list";
+  entries.setAttribute("aria-label","Задачи примера");
+  function makeRow(task) {
+    const row = document.createElement("li");
+    row.className = "task";
+    const disclosure = document.createElement("details");
+    const title = document.createElement("summary");
+    title.className = "task-select";
+    title.textContent = task.title;
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = task.note;
+    disclosure.append(title,note);
+    const label = document.createElement("label");
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.checked = task.done;
+    toggle.setAttribute("aria-label","Отметить выполненной: " + task.title);
+    function paint() {row.classList.toggle("done", task.done);}
+    toggle.addEventListener("change", () => {task.done = toggle.checked; paint();});
+    label.append(toggle);
+    row.append(label,disclosure);
+    paint();
+    return row;
+  }
+  const rows = demoTasks.map(makeRow);
+  const buttons = ["", ...new Set(demoTasks.map(task => task.folder))].map(name => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name || "Все";
+    button.addEventListener("click", () => {folder = name; renderDemo();});
+    return button;
+  });
+  function renderDemo() {
+    buttons.forEach(button => button.setAttribute("aria-pressed",String(button.textContent === (folder || "Все"))));
+    rows.forEach((row, index) => {row.hidden = Boolean(folder && demoTasks[index].folder !== folder);});
+  }
+  tabs.append(...buttons);
+  entries.append(...rows);
+  guideBody.replaceChildren(tabs,entries);
+  wheels(tabs);
+  renderDemo();
+}
+guide?.addEventListener("toggle", () => {
+  if (guide.open) { if (!guideBody.firstChild) populateGuide(); }
+  else guideBody.replaceChildren();
 });
 const folderNav = $("folder-tabs");
 function wheels(nav) { nav.addEventListener("wheel", event => {

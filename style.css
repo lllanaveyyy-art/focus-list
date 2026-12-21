@@ -639,3 +639,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* Leave breathing room below the last panel on desktop. */
 @media(min-width:851px){main{padding-bottom:24px}}
+
+.demo-task-list{list-style:none;padding:0;margin:8px 0 0}
+.demo-task-list .task{justify-content:flex-start;align-items:flex-start;flex-wrap:nowrap;cursor:default}
+.demo-task-list .task details{flex:1;min-width:0}
+.demo-task-list .task .task-select{display:list-item;cursor:pointer}
+.demo-task-list .task input{margin:7px 4px;accent-color:var(--accent)}
+.demo-task-list .task .muted{margin:3px 8px 8px;overflow-wrap:anywhere}
