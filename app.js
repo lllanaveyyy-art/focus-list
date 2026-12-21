@@ -922,7 +922,7 @@ if (demoToggle) {
       footer.prepend(demoToggle);
       footer.hidden = false;
       const currentTheme = document.documentElement.dataset.focusTheme === "dark" ? "dark" : "light";
-      frame.src = `./demo.html?v=welcome-aligned&theme=${currentTheme}`;
+      frame.src = `./demo.html?v=control-alignment&theme=${currentTheme}`;
       planner.hidden = true;
       container.hidden = false;
       window.scrollTo(0,0);

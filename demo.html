@@ -726,6 +726,44 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 .tasks-expand{display:block;margin:12px auto 0;min-height:40px;padding:0 16px}
 .tasks-expand[hidden]{display:none}
+
+/* Center vector icons independently of the text baseline. */
+:is(#search-clear,#selection-clear,#close-editor,#close-list,#account-close,#dismiss){
+  box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;
+  min-width:36px;min-height:36px;padding:0;line-height:1;flex:0 0 36px
+}
+:is(#search-clear,#selection-clear,#close-editor,#close-list,#account-close,#dismiss)[hidden]{display:none}
+:is(#close-editor,#close-list,#account-close){margin-inline-start:auto}
+.control-x{display:block;width:17px;height:17px;pointer-events:none}
+.archive-board>summary .archive-caret,.demo-home #demo-toggle .demo-caret{
+  display:grid;place-items:center;align-self:center;width:20px;height:20px;flex:0 0 20px;line-height:1
+}
+.archive-board>summary .archive-caret svg,.demo-home #demo-toggle .demo-caret svg{
+  display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8
+}
+[data-focus-theme="dark"] #account .dialog-head .icon{
+  color:var(--ink);background:var(--raised);border:1px solid var(--line)
+}
+[data-focus-theme="dark"] #account :is(.cl-headerTitle,.cl-formFieldLabel){color:var(--ink)!important}
+[data-focus-theme="dark"] #account :is(.cl-headerSubtitle,.cl-dividerText,.cl-footerActionText,.cl-socialButtonsBlockButtonText,.cl-formFieldHintText){
+  color:#ded9e6!important
+}
+[data-focus-theme="dark"] #account :is(.cl-footerActionLink,.cl-formFieldAction,.cl-formResendCodeLink,.cl-identityPreviewEditButton){
+  color:#d6c3ff!important
+}
+[data-focus-theme="dark"] #account .cl-formButtonPrimary{
+  color:#fff!important;background:#6542bf!important;box-shadow:none!important
+}
+[data-focus-theme="dark"] #account .cl-formButtonPrimary:hover{background:#7350ce!important}
+[data-focus-theme="dark"] #account .cl-formFieldInput{
+  color:#f2f1f4!important;background:#26262b!important;border-color:#747179!important
+}
+[data-focus-theme="dark"] #account .cl-socialButtonsBlockButton{
+  border-color:#77737e!important;background:#34343b!important
+}
+[data-focus-theme="dark"] #account :is(button,a,input):focus-visible{
+  outline:2px solid #ccb3ff;outline-offset:2px
+}
 </style>
 
 
@@ -760,7 +798,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <button type="button" id="search-toggle" class="theme-toggle" aria-label="Поиск по задачам" title="Поиск по задачам" aria-expanded="false" aria-controls="search-popover"><svg aria-hidden="true"><use href="#search"/></svg></button>
 <form id="search-popover" class="search-popover" role="search" aria-label="Поиск по задачам" hidden>
 <label class="search"><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск по задачам"></label>
-<button type="button" id="search-clear" class="icon" aria-label="Очистить поиск" title="Очистить поиск" hidden>×</button>
+<button type="button" id="search-clear" class="icon" aria-label="Очистить поиск" title="Очистить поиск" hidden><svg class="control-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </form></div><button type="button" id="theme-toggle" class="theme-toggle" title="Тёмная тема" aria-label="Тёмная тема" aria-pressed="false">
 <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
 <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 15.1A8.9 8.9 0 0 1 8.9 3.2a9 9 0 1 0 11.9 11.9Z"/></svg></button><button id="account-open" class="account-trigger" type="button"><svg id="account-trigger-icon" aria-hidden="true"><use href="#person"/></svg><img id="account-trigger-photo" alt="" hidden><span id="account-trigger-name">Кабинет</span></button></div></div>
@@ -798,7 +836,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <button type="button" id="selection-archive"><svg aria-hidden="true"><use href="#archive-box"/></svg><span>В архив</span></button>
 <button type="button" id="selection-delete" class="danger"><svg aria-hidden="true"><use href="#trash"/></svg>Удалить</button>
 </div></details>
-<button type="button" id="selection-clear" title="Снять выделение" aria-label="Снять выделение">×</button>
+<button type="button" id="selection-clear" title="Снять выделение" aria-label="Снять выделение"><svg class="control-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <ul id="tasks" aria-label="Список задач"></ul>
 <button type="button" id="tasks-expand" class="secondary tasks-expand" aria-controls="tasks" aria-expanded="false" hidden>Открыть все</button>
@@ -807,7 +845,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <p id="storage-warning" class="warn" role="alert" hidden>Браузер не дал сохранить изменения. После перезагрузки они могут пропасть.</p>
 </section>
 <details id="archive" class="board archive-board">
-<summary><span>Архив</span><span class="archive-caret" aria-hidden="true">⌄</span></summary>
+<summary><span>Архив</span><span class="archive-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
 <div class="archive-body">
 <div class="folder-strip archive-folder-strip"><nav id="archive-tabs" class="folder-tabs" aria-label="Архивные папки"></nav><details id="archive-folder-actions" class="options archive-folder-actions" hidden><summary aria-label="Действия с выбранной папкой" title="Действия с выбранной папкой"><svg aria-hidden="true"><use href="#more"/></svg></summary><div class="option-panel"><button type="button" id="archive-restore-folder">Восстановить папку</button><button type="button" id="archive-delete-folder" class="danger">Удалить насовсем</button></div></details></div>
 <ul id="archive-tasks" aria-label="Архивные задачи"></ul><p id="archive-empty" class="muted"></p>
@@ -822,14 +860,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <div class="local" id="guest-storage" hidden><i></i><span>Гостевой режим</span></div>
 </div>
 <dialog id="editor"><form id="task-form">
-<div class="dialog-head"><div><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
+<div class="dialog-head"><div><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть"><svg class="control-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <label for="task-input">Название задачи</label><input id="task-input" maxlength="160" required autofocus>
 <label for="task-description">Описание <span class="description-optional">(необязательно)</span></label><textarea id="task-description" maxlength="300" rows="3"></textarea>
 <label for="task-list-picker">Папка</label><select id="task-list-picker"><option value="">Без папки</option></select><div id="task-list-picker-new" class="new-folder-field" hidden><label for="task-list-picker-name">Название новой папки</label><input id="task-list-picker-name" maxlength="48" disabled></div>
 <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Отмена</button><button type="submit" class="primary" id="submit-task">Добавить задачу</button></div>
 </form></dialog>
 <dialog id="list-editor" aria-labelledby="list-editor-title"><form id="list-form">
-<div class="dialog-head"><h2 id="list-editor-title">Новая папка</h2><button type="button" id="close-list" class="icon" aria-label="Закрыть">×</button></div>
+<div class="dialog-head"><h2 id="list-editor-title">Новая папка</h2><button type="button" id="close-list" class="icon" aria-label="Закрыть"><svg class="control-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <label for="list-name">Название папки</label><input id="list-name" maxlength="48" required autofocus>
 <div class="dialog-actions"><button id="cancel-list" type="button" class="secondary">Отмена</button><button type="submit" id="list-submit" class="primary">Создать</button></div>
 </form></dialog>
@@ -841,7 +879,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <div class="dialog-actions"><button type="button" id="cancel-move" class="secondary">Отмена</button><button id="confirm-move" type="button" class="primary">Переместить</button></div>
 </form></dialog>
 <dialog id="account" aria-labelledby="account-title">
-<div class="dialog-head"><h2 id="account-title">Кабинет</h2><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>
+<div class="dialog-head"><h2 id="account-title">Кабинет</h2><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет"><svg class="control-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="account-guest">
 <p class="account-copy" hidden></p>
 <p id="account-status" class="account-status" role="status">Подключаем вход по почте…</p>
@@ -872,7 +910,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <p id="account-error" class="warn" role="alert" hidden></p>
 </div>
 </dialog>
-<div id="toast" class="toast" hidden><span id="message" role="status"></span><button id="undo" hidden>Вернуть</button><button id="dismiss" aria-label="Закрыть уведомление">×</button></div>
+<div id="toast" class="toast" hidden><span id="message" role="status"></span><button id="undo" hidden>Вернуть</button><button id="dismiss" aria-label="Закрыть уведомление"><svg class="control-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script>(() => {
   "use strict";
   const endpoint = "/api/tasks?lists=1";
@@ -1034,8 +1072,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       }
       persistAndRelease(state, !unconfirmed);
       state.onTasks(overlay(state.remote,state.pending));
-      display(state, unconfirmed ? "Сервер ещё не подтвердил сохранение. Задачи пока доступны в этом браузере." :
-        "");
+      if (!unconfirmed) display(state);
       ok = !unconfirmed;
     } catch (error) {
       if (error.message === "quota") {

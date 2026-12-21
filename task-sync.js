@@ -159,8 +159,7 @@
       }
       persistAndRelease(state, !unconfirmed);
       state.onTasks(overlay(state.remote,state.pending));
-      display(state, unconfirmed ? "Сервер ещё не подтвердил сохранение. Задачи пока доступны в этом браузере." :
-        "");
+      if (!unconfirmed) display(state);
       ok = !unconfirmed;
     } catch (error) {
       if (error.message === "quota") {
