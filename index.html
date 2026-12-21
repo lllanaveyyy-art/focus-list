@@ -7,7 +7,7 @@
 <meta name="description" content="Фокус — планер задач с приоритетами, поиском и личным кабинетом.">
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="stylesheet" href="./style.css?v=selection-stable">
+<link rel="stylesheet" href="./style.css?v=selection-menu">
 <script defer src="./task-sync.js?v=quiet-status"></script>
 <script defer src="./app.js?v=row-select"></script>
 <script defer src="./account.js?v=guest-transfer-2"></script>
@@ -75,13 +75,13 @@
 <h2 id="list-title" class="active-task-filter" hidden></h2>
 <div id="selection-bar" class="selection-bar" role="group" aria-label="Действия с выбранными задачами" hidden>
 <label class="select-all-wrap"><input type="checkbox" id="select-all" aria-label="Выбрать все показанные задачи"> Все</label><span id="selection-count" role="status"></span>
-<details id="bulk-options" class="options bulk-options"><summary>Действия <svg aria-hidden="true"><use href="#more"/></svg></summary><div class="option-panel">
+<details id="bulk-options" class="options bulk-options"><summary aria-label="Действия" title="Действия"><span aria-hidden="true">⋯</span></summary><div class="option-panel">
 <button type="button" id="selection-important"><svg aria-hidden="true"><use href="#flag"/></svg>Отметить важными</button>
 <button type="button" id="selection-unimportant">Снять важность</button>
 <button type="button" id="selection-move"><svg aria-hidden="true"><use href="#grid"/></svg>Переместить в папку</button>
 <button type="button" id="selection-archive"><svg aria-hidden="true"><use href="#archive-box"/></svg><span>В архив</span></button>
+<button type="button" id="selection-delete" class="danger"><svg aria-hidden="true"><use href="#trash"/></svg>Удалить</button>
 </div></details>
-<button type="button" id="selection-delete"><svg aria-hidden="true"><use href="#trash"/></svg>Удалить</button>
 <button type="button" id="selection-clear" title="Снять выделение" aria-label="Снять выделение">×</button>
 </div>
 <ul id="tasks" aria-label="Список задач"></ul>
