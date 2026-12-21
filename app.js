@@ -104,11 +104,6 @@ function summary() {
     "count-done":done, "done-total":done, "count-high":high,
     "count-archived":scoped.length-total};
   Object.entries(counts).forEach(([id,n]) => { $(id).textContent = n; });
-  const cabinetTasks = tasks.filter(t => t.kind !== "list");
-  const archivedCount = cabinetTasks.filter(t => t.archived).length;
-  $("account-task-count").textContent = cabinetTasks.length
-    ? "Задачи: " + (cabinetTasks.length - archivedCount) + " · В архиве: " + archivedCount
-    : "В этом кабинете пока нет задач.";
   $("percent").textContent = pct + "%";
   $("dial").style.setProperty("--progress", pct + "%");
   $("list-title").hidden = view === "all";
@@ -633,15 +628,6 @@ render();
 
 
 // Use the active Clerk identity; never carry a list between accounts.
-$("account-go-tasks").addEventListener("click", () => {
-  $("account").close();
-  selectedList = ""; selectedKeys.clear(); query.value = "";
-  view = tasks.some(t => t.kind !== "list" && !t.archived) ? "all" :
-    tasks.some(t => t.kind !== "list" && t.archived) ? "archived" : "all";
-  render();
-  $("task-list").focus({preventScroll:true});
-  $("task-list").scrollIntoView({block:"start"});
-});
 document.addEventListener("focus:account", event => {
   const {userId,getToken} = event.detail ?? {};
   const nextId = typeof userId === "string" && /^user_[A-Za-z0-9]+$/.test(userId) && typeof getToken === "function" ? userId : null;

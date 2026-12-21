@@ -40,6 +40,107 @@
   const signout = get("account-signout");
   let clerk;
 
+  const trigger = get("account-open");
+  const picker = get("account-background");
+  const backgrounds = [...dialog.querySelectorAll("[data-background]")];
+  const photoInput = get("account-photo-file");
+  const photoButton = get("account-pick-photo");
+  let profileId = null;
+  let pendingStyle = null;
+
+  function setBackground(value) {
+    const selected = backgrounds.some(button => button.dataset.background === value) ? value : "hills";
+    document.documentElement.dataset.focusBackground = selected;
+    for (const button of backgrounds) {
+      button.setAttribute("aria-pressed", String(button.dataset.background === selected));
+    }
+  }
+
+  function photo(id, url) {
+    const image = get(id);
+    image.hidden = !url;
+    if (url && image.getAttribute("src") !== url) image.src = url;
+    else if (!url) image.removeAttribute("src");
+  }
+
+  function drawProfile(user) {
+    const name = user?.firstName?.trim() || user?.fullName?.trim() || "";
+    const image = user?.hasImage && user.imageUrl ? user.imageUrl : "";
+    get("account-trigger-name").textContent = name || "Кабинет";
+    trigger.title = name ? "Кабинет: " + name : "Кабинет";
+    get("account-trigger-icon").hidden = Boolean(image);
+    photo("account-trigger-photo", image);
+    photo("account-photo", image);
+    get("account-name").textContent = user?.fullName?.trim() || name || "";
+    get("account-email").textContent = user?.primaryEmailAddress?.emailAddress ?? "";
+    photoButton.textContent = image ? "Изменить фото" : "Добавить фото";
+    if (profileId !== (user?.id ?? null)) {
+      profileId = user?.id ?? null;
+      pendingStyle = null;
+      toggleBackground(false);
+      get("account-error").hidden = true;
+    }
+    setBackground(pendingStyle?.value ?? user?.unsafeMetadata?.focusBackground);
+  }
+
+  function toggleBackground(open) {
+    picker.setAttribute("aria-expanded", String(open));
+    get("background-panel").hidden = !open;
+  }
+
+  function profileError(text) {
+    const el = get("account-error");
+    el.textContent = text;
+    el.hidden = !text;
+  }
+  picker.addEventListener("click", () => toggleBackground(get("background-panel").hidden));
+  for (const button of backgrounds) button.addEventListener("click", async () => {
+    const user = clerk?.session && clerk.user;
+    if (!user || pendingStyle) return;
+    const value = button.dataset.background;
+    if (document.documentElement.dataset.focusBackground === value) return;
+    const action = {value};
+    pendingStyle = action;
+    profileError("");
+    setBackground(value);
+    try {
+      const updated = typeof user.updateMetadata === "function"
+        ? await user.updateMetadata({unsafeMetadata: {focusBackground:value}})
+        : await user.update({unsafeMetadata:{...user.unsafeMetadata, focusBackground:value}});
+      if (pendingStyle === action) setBackground(updated?.unsafeMetadata?.focusBackground ?? value);
+    } catch {
+      if (pendingStyle === action) {
+        setBackground(user.unsafeMetadata?.focusBackground);
+        profileError("Не удалось сохранить фон. Попробуй ещё раз.");
+      }
+    } finally { if (pendingStyle === action) pendingStyle = null; }
+  });
+  get("account-trigger-photo").addEventListener("error", () => {
+    get("account-trigger-photo").hidden = true;
+    get("account-trigger-icon").hidden = false;
+  });
+  get("account-photo").addEventListener("error", () => { get("account-photo").hidden = true; });
+  photoButton.addEventListener("click", () => photoInput.click());
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files[0];
+    photoInput.value = "";
+    const user = clerk?.session && clerk.user;
+    if (!file || !user) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      profileError("Выбери фото JPG, PNG или WebP до 5 МБ.");
+      return;
+    }
+    photoButton.disabled = true;
+    profileError("");
+    try {
+      await user.setProfileImage({file});
+      const updated = await user.reload();
+      if (clerk.user?.id === user.id) drawProfile(updated);
+    } catch { if (clerk.user?.id === user.id) profileError("Не удалось загрузить фото. Попробуй ещё раз."); }
+    finally { photoButton.disabled = false; }
+  });
+
+
   function insertScript(src, key) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
@@ -58,7 +159,7 @@
     const signed = Boolean(clerk?.session && user);
     get("account-guest").hidden = signed;
     get("account-member").hidden = !signed;
-    get("account-email").textContent = signed ? user.primaryEmailAddress?.emailAddress ?? "аккаунт Clerk" : "";
+    drawProfile(signed ? user : null);
     const userId = signed ? user.id : null;
     document.dispatchEvent(new CustomEvent("focus:account", {detail:{
       userId, getToken:async () => {
@@ -192,11 +293,7 @@
   });
   get("account-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => { if (formKind) unmountAuth(); });
-  get("account-profile").addEventListener("click", () => {
-    if (!clerk?.session) return;
-    dialog.close();
-    clerk.openUserProfile();
-  });
+
   signout.addEventListener("click", async () => {
     signout.disabled = true;
     const error = get("account-error");

@@ -7,10 +7,10 @@
 <meta name="description" content="Фокус — планер задач с приоритетами, поиском и личным кабинетом.">
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="stylesheet" href="./style.css?v=task-reorder">
+<link rel="stylesheet" href="./style.css?v=focus-profile">
 <script defer src="./task-sync.js?v=task-reorder"></script>
-<script defer src="./app.js?v=simple-task-editor"></script>
-<script defer src="./account.js?v=guest-transfer-2"></script>
+<script defer src="./app.js?v=focus-profile"></script>
+<script defer src="./account.js?v=focus-profile"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -35,7 +35,7 @@
 <div class="top"><nav class="section-nav" aria-label="Разделы планера">
 <a href="#task-list" aria-current="location"><svg aria-hidden="true"><use href="#grid"/></svg>Задачи</a>
 <a href="#progress"><svg aria-hidden="true"><use href="#check"/></svg>Прогресс</a>
-</nav><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg aria-hidden="true"><use href="#person"/></svg><span>Кабинет</span></button></div></div>
+</nav><div class="top-actions"><button id="account-open" class="account-trigger" type="button"><svg id="account-trigger-icon" aria-hidden="true"><use href="#person"/></svg><img id="account-trigger-photo" alt="" hidden><span id="account-trigger-name">Кабинет</span></button></div></div>
 </header>
 <main>
 <section class="hero">
@@ -116,18 +116,24 @@
 <div class="dialog-actions"><button type="button" id="cancel-move" class="secondary">Отмена</button><button type="submit" class="primary">Переместить</button></div>
 </form></dialog>
 <dialog id="account" aria-labelledby="account-title">
-<div class="dialog-head"><div><span class="caption">ЛИЧНОЕ ПРОСТРАНСТВО</span><h2 id="account-title">Личный кабинет</h2></div><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>
+<div class="dialog-head"><h2 id="account-title">Кабинет</h2><button type="button" id="account-close" class="icon" aria-label="Закрыть кабинет">×</button></div>
 <div id="account-guest">
 <p class="account-copy" hidden></p>
 <p id="account-status" class="account-status" role="status">Подключаем вход по почте…</p>
 <div class="account-actions"><button type="button" id="account-signin" class="primary" disabled>Войти по почте</button><button type="button" id="account-signup" class="secondary" disabled>Создать аккаунт</button></div>
 </div>
 <div id="account-member" hidden>
-<p class="account-copy">Ты вошёл как <strong id="account-email"></strong>.</p>
-<p id="account-task-count" class="account-copy">Загружаем задачи…</p>
+<div class="focus-profile">
+<div class="focus-profile-photo"><img id="account-photo" alt="" hidden><svg aria-hidden="true"><use href="#person"/></svg></div>
+<div class="focus-profile-info"><strong id="account-name"></strong><p id="account-email" class="account-copy"></p><button type="button" id="account-pick-photo" class="secondary">Добавить фото</button><input id="account-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+</div>
+<div class="account-actions focus-profile-actions"><button type="button" id="account-background" class="secondary" aria-expanded="false" aria-controls="background-panel">Изменить фон</button><button type="button" id="account-signout" class="secondary">Выйти</button></div>
+<div id="background-panel" class="focus-backgrounds" role="group" aria-label="Фон сайта" hidden>
+<button type="button" data-background="hills" aria-pressed="false"><span aria-hidden="true"></span>Холмы</button>
+<button type="button" data-background="dusk" aria-pressed="false"><span aria-hidden="true"></span>Закат</button>
+<button type="button" data-background="forest" aria-pressed="false"><span aria-hidden="true"></span>Лес</button>
+</div>
 <p id="account-sync-status" class="account-status" role="status" hidden></p>
-<button id="account-go-tasks" class="secondary" type="button">Открыть задачи</button>
-<div class="account-actions"><button type="button" id="account-profile" class="primary">Настройки профиля</button><button type="button" id="account-signout" class="secondary">Выйти</button></div>
 <p id="account-error" class="warn" role="alert" hidden></p>
 </div>
 </dialog>
