@@ -10,7 +10,7 @@
 <script src="./theme.js?v=2"></script>
 <link rel="stylesheet" href="./style.css?v=desktop-bottom-space">
 <script defer src="./task-sync.js?v=inline-details"></script>
-<script defer src="./app.js?v=multi-details"></script>
+<script defer src="./app.js?v=quick-guide"></script>
 <script defer src="./account.js?v=standard-wallpaper"></script>
 </head>
 <body>
@@ -49,7 +49,7 @@
 </header>
 <main>
 <section class="hero">
-<div class="hero-copy"><h1>Мои задачи</h1><p id="sync-prompt">Войдите в личный кабинет, чтобы сохранять задачи и открывать их на любом устройстве.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button></div>
+<div class="hero-copy"><h1>Мои задачи</h1><p id="sync-prompt">Войдите в личный кабинет, чтобы сохранять задачи и открывать их на любом устройстве.</p><button id="new-task" class="primary"><svg><use href="#plus"/></svg> Новая задача</button> <button id="show-guide" type="button" class="secondary" aria-haspopup="dialog">Как это работает</button></div>
 <svg class="art" viewBox="0 0 480 300" fill="none" aria-hidden="true">
 <defs><linearGradient id="card" x2="1" y2="1"><stop stop-color="#c4b4ff"/><stop offset="1" stop-color="#6944eb"/></linearGradient><linearGradient id="gloss" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".035"/></linearGradient><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d6caff" opacity=".45"/></pattern></defs>
 <rect x="45" y="12" width="380" height="275" fill="url(#dots)"/>
@@ -114,6 +114,14 @@
 </main>
 <div class="local" id="guest-storage"><i></i><span>Гостевой режим</span></div>
 </div>
+<dialog id="quick-guide" aria-labelledby="guide-title">
+<div class="dialog-head"><h2 id="guide-title">Как это работает</h2><button type="button" id="close-guide" class="icon" aria-label="Закрыть" autofocus>×</button></div>
+<ol>
+<li><strong>Добавь задачу.</strong> Нажми «+», впиши название и выбери папку или создай новую.</li>
+<li><strong>Посмотри детали.</strong> Нажми название задачи, чтобы раскрыть описание. Его можно изменить прямо в списке.</li>
+<li><strong>Убери лишнее.</strong> Меню «⋯» открывает действия. Папку с задачами можно перенести в архив и вернуть обратно.</li>
+</ol>
+</dialog>
 <dialog id="editor"><form id="task-form">
 <div class="dialog-head"><div><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
 <label for="task-input">Название задачи</label><input id="task-input" maxlength="160" required autofocus>
