@@ -622,3 +622,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .new-folder-field label{display:block;margin:10px 0 5px}
 .new-folder-field input{box-sizing:border-box;width:100%;min-height:39px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
 [data-focus-theme=dark] .new-folder-field input{background:#292a30}
+
+/* Keep folder tabs and task actions together even on narrow phones. */
+.task-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.task-toolbar .folder-strip{flex:1 1 0;align-items:center;min-width:0;border:0}
+.task-toolbar #folder-tabs{flex:1 1 0;min-width:0}
+.task-toolbar .folder-options{flex:0 0 auto}
+.task-toolbar .list-tools{flex:0 0 auto;min-width:0;gap:4px;padding:0}
+@media(max-width:580px){
+  .task-toolbar{gap:4px}
+  .task-toolbar :is(.list-add,.filter-options>summary,.folder-options>summary){box-sizing:border-box;width:34px;min-height:38px}
+  .task-toolbar #folder-tabs button{padding-inline:9px}
+}
