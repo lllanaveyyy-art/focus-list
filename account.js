@@ -6,6 +6,7 @@
   const status = get("account-status");
   const signin = get("account-signin");
   const signup = get("account-signup");
+  signup.hidden = true;
   const signout = get("account-signout");
   let clerk;
 
@@ -54,23 +55,36 @@
       clerk.addListener(update);
       update();
       status.textContent = "";
-      signin.disabled = signup.disabled = false;
+      signin.disabled = false;
+      if (dialog.open && !(clerk.session && clerk.user)) {
+        dialog.close();
+        openEmailForm();
+      }
     } catch {
       status.textContent = "Не удалось подключить вход. Попробуй обновить страницу. Планер работает без аккаунта.";
     }
   }
 
-  get("account-open").addEventListener("click", () => dialog.showModal());
+  function openEmailForm() {
+    clerk.openSignIn({
+      withSignUp: true,
+      fallbackRedirectUrl: location.origin + "/",
+      signUpFallbackRedirectUrl: location.origin + "/"
+    });
+  }
+
+  get("account-open").addEventListener("click", () => {
+    if (clerk && !(clerk.session && clerk.user)) {
+      openEmailForm();
+      return;
+    }
+    dialog.showModal();
+  });
   get("account-close").addEventListener("click", () => dialog.close());
   signin.addEventListener("click", () => {
     if (!clerk) return;
     dialog.close();
-    clerk.openSignIn({fallbackRedirectUrl:location.origin + "/"});
-  });
-  signup.addEventListener("click", () => {
-    if (!clerk) return;
-    dialog.close();
-    clerk.openSignUp({fallbackRedirectUrl:location.origin + "/"});
+    openEmailForm();
   });
   get("account-profile").addEventListener("click", () => {
     if (!clerk?.session) return;
