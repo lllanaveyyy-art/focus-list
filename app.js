@@ -140,12 +140,10 @@ function fillListPicker(picker, empty, value) {
 }
 function render(focusTask, focusControl) {
   if (selectedList && !listRecords().some(t => t.id === selectedList)) selectedList = "";
-  fillListPicker($("list-picker"), "Все списки", selectedList);
-  const scope = listRecords().find(t => t.id === selectedList);
-  $("clear-list-filter").hidden = !scope;
-  $("clear-list-filter").textContent = scope ? scope.text + "  ×" : "";
-  $("clear-list-filter").setAttribute("aria-label","Показать задачи из всех списков");
-  $("filter-trigger").classList.toggle("filter-active", Boolean(scope) || view !== "all");
+  renderFolders();
+  $("filter-trigger").classList.toggle("filter-active", view !== "all");
+  $("list-options").hidden = !selectedList;
+  if (!selectedList) $("list-options").open = false;
   $("rename-list").hidden = !selectedList;
   $("remove-list").hidden = !selectedList;
   const found = tasks.filter(matches).sort((a, b) => Number(b.high) - Number(a.high));
@@ -256,9 +254,9 @@ function row(t) {
   more.append(icon("more"));
   const panel = document.createElement("div");
   panel.className = "option-panel";
-  const move = action("grid","Переместить в список: " + t.text,() => openMove([t],more),"move-task");
-  const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[move,"Переместить в список"],[del,"Удалить"]] :
-    [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в список"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
+  const move = action("grid","Переместить в папку: " + t.text,() => openMove([t],more),"move-task");
+  const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[move,"Переместить в папку"],[del,"Удалить"]] :
+    [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в папку"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
   for (const [btn,title] of actions) {
     const name = document.createElement("span");
     name.textContent = title;
@@ -280,7 +278,7 @@ function open(task, trigger) {
   input.value = task?.text ?? "";
   input.setCustomValidity("");
   priority.checked = task?.high ?? false;
-  fillListPicker($("task-list-picker"), "Без списка", task ? task.listId ?? "" : selectedList);
+  fillListPicker($("task-list-picker"), "Без папки", task ? task.listId ?? "" : selectedList);
   editor.showModal();
 }
 
@@ -330,7 +328,7 @@ function openMove(batch, trigger) {
   moving = batch.map(taskKey);
   moveAnchor = trigger;
   $("bulk-options").open = false;
-  fillListPicker($("move-picker"), "Без списка", batch.every(t => t.listId === batch[0].listId) ? batch[0].listId ?? "" : "");
+  fillListPicker($("move-picker"), "Без папки", batch.every(t => t.listId === batch[0].listId) ? batch[0].listId ?? "" : "");
   moveEditor.showModal();
 }
 $("selection-move").addEventListener("click", () => openMove(chosenTasks(),$("bulk-options").querySelector("summary")));
@@ -404,7 +402,7 @@ let editingListId = "", deletingListId = "";
 function openListEditor(record) {
   editingListId = record?.id ?? "";
   $("list-options").open = false;
-  $("list-editor-title").textContent = record ? "Переименовать список" : "Новый список";
+  $("list-editor-title").textContent = record ? "Переименовать папку" : "Новая папка";
   $("list-submit").textContent = record ? "Сохранить" : "Создать";
   listName.value = record?.text ?? "";
   listName.setCustomValidity("");
@@ -424,15 +422,6 @@ document.addEventListener("keydown", event => {
   current.querySelector("summary")?.focus();
   event.preventDefault();
 });
-$("clear-list-filter").addEventListener("click", () => {
-  selectedList = ""; selectedKeys.clear(); query.value = ""; view = "all";
-  render(); $("filter-trigger").focus();
-});
-$("list-picker").addEventListener("change", () => {
-  selectedList = $("list-picker").value;
-  selectedKeys.clear(); query.value = ""; view = "all";
-  render();
-});
 $("create-list").addEventListener("click", () => openListEditor());
 $("rename-list").addEventListener("click", () => {
   const record = listRecords().find(t => t.id === selectedList);
@@ -443,7 +432,7 @@ $("remove-list").addEventListener("click", () => {
   if (!record) return;
   deletingListId = record.id;
   $("list-options").open = false;
-  $("delete-list-note").textContent = "Список «" + record.text + "» исчезнет, а его задачи останутся без списка. Архивные задачи останутся в архиве.";
+  $("delete-list-note").textContent = "Папка «" + record.text + "» исчезнет, а её задачи останутся без папки. Архивные задачи останутся в архиве.";
   deleteListEditor.showModal();
 });
 $("cancel-delete-list").addEventListener("click", () => deleteListEditor.close());
@@ -455,8 +444,8 @@ $("delete-list-form").addEventListener("submit", event => {
   for (const task of tasks) if (task.listId === id) task.listId = null;
   selectedList = ""; selectedKeys.clear(); query.value = ""; view = "all";
   save(); deleteListEditor.close(); render();
-  $("list-picker").focus();
-  notify("Список удалён, задачи сохранены");
+  activeFolderTab()?.focus();
+  notify("Папка удалена, задачи сохранены");
 });
 $("close-list").addEventListener("click", () => listEditor.close());
 $("cancel-list").addEventListener("click", () => listEditor.close());
@@ -465,7 +454,7 @@ $("list-form").addEventListener("submit", event => {
   event.preventDefault();
   const text = listName.value.trim();
   if (!text || listRecords().some(t => t.id !== editingListId && t.text.toLocaleLowerCase("ru") === text.toLocaleLowerCase("ru"))) {
-    listName.setCustomValidity(text ? "Список с таким названием уже есть." : "Введите название списка.");
+    listName.setCustomValidity(text ? "Папка с таким названием уже есть." : "Введите название папки.");
     listName.reportValidity(); return;
   }
   const existing = listRecords().find(t => t.id === editingListId);
@@ -473,7 +462,7 @@ $("list-form").addEventListener("submit", event => {
   if (existing) existing.text = text;
   else tasks.push({id,text,kind:"list",done:false,high:false,created:Date.now()});
   selectedList = id; selectedKeys.clear(); query.value = ""; view = "all";
-  save(); listEditor.close(); render(); $("list-picker").focus(); notify(existing ? "Список переименован" : "Список создан");
+  save(); listEditor.close(); render(); activeFolderTab()?.focus(); notify(existing ? "Папка переименована" : "Папка создана");
 });
 input.addEventListener("input",() => input.setCustomValidity(""));
 query.addEventListener("input",() => render());
@@ -489,6 +478,57 @@ $("demo").addEventListener("click",() => {
     {text:"Собрать референсы для проекта",done:true,high:false}
   ); save(); render(tasks[0],'input[type="checkbox"]'); notify("Примеры добавлены");
 });
+const folderNav = $("folder-tabs");
+let folderSignature;
+function renderFolders() {
+  const entries = [["","Все"], ...listRecords()
+    .slice().sort((a,b) => a.created - b.created || a.text.localeCompare(b.text,"ru")).map(t => [t.id,t.text])];
+  const signature = JSON.stringify(entries);
+  if (signature !== folderSignature) {
+    folderSignature = signature;
+    folderNav.replaceChildren(...entries.map(([id,title]) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.dataset.folder = id;
+      tab.textContent = title;
+      tab.title = title;
+      tab.addEventListener("click", () => switchFolder(id));
+      return tab;
+    }));
+  }
+  for (const tab of folderNav.children) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.folder === selectedList));
+  }
+}
+function activeFolderTab() {
+  return [...folderNav.children].find(tab => tab.dataset.folder === selectedList);
+}
+function switchFolder(id, reveal = false) {
+  if (id === selectedList) return;
+  selectedList = id;
+  selectedKeys.clear(); query.value = ""; view = "all";
+  render();
+  if (reveal) activeFolderTab()?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+for (const surface of [$("tasks"),$("empty")]) {
+  let start;
+  surface.addEventListener("pointerdown", event => {
+    start = event.pointerType === "touch" && event.isPrimary && !event.target.closest("button,input,summary,a,select")
+      ? {x:event.clientX,y:event.clientY,id:event.pointerId} : null;
+  });
+  surface.addEventListener("pointercancel", () => { start = null; });
+  surface.addEventListener("pointerup", event => {
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
+    const tabs = [...folderNav.children];
+    const index = tabs.indexOf(activeFolderTab());
+    const target = tabs[index + (dx < 0 ? 1 : -1)];
+    if (target) switchFolder(target.dataset.folder,true);
+  });
+}
+
 render();
 
 

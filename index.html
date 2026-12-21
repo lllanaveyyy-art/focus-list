@@ -7,9 +7,9 @@
 <meta name="description" content="Фокус — планер задач с приоритетами, поиском и личным кабинетом.">
 <title>Фокус · Мой планер</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%236038cc%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%3E%3Cpath%20d%3D%22M4.5%208V5.5a1%201%200%200%201%201-1H8m8%200h2.5a1%201%200%200%201%201%201V8m0%208v2.5a1%201%200%200%201-1%201H16m-8%200H5.5a1%201%200%200%201-1-1V16%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m8.7%2012%202.15%202.2%204.55-4.6%22%20fill%3D%22none%22%20stroke%3D%22%23d8ffa0%22%20stroke-width%3D%222.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=folders-1">
 <script defer src="./task-sync.js?v=guest-transfer-2"></script>
-<script defer src="./app.js?v=guest-transfer-2"></script>
+<script defer src="./app.js?v=folders-1"></script>
 <script defer src="./account.js?v=guest-transfer-2"></script>
 </head>
 <body>
@@ -54,7 +54,7 @@
 <div class="columns">
 <section id="task-list" class="board" aria-labelledby="list-title" tabindex="-1">
 <div class="panel-head"><div><h2 id="list-title">Все задачи</h2></div><div class="list-tools"><label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск по задачам" placeholder="Поиск"></label>
-<details id="filter-options" class="options filter-options"><summary id="filter-trigger" aria-label="Фильтры и списки" title="Фильтры и списки"><svg aria-hidden="true"><use href="#filter-icon"/></svg></summary>
+<details id="filter-options" class="options filter-options"><summary id="filter-trigger" aria-label="Фильтры задач" title="Фильтры задач"><svg aria-hidden="true"><use href="#filter-icon"/></svg></summary>
 <div class="option-panel filter-panel"><nav class="view-options" aria-label="Фильтры задач">
 <button data-view="all" aria-pressed="true"><svg><use href="#grid"/></svg>Все задачи<b id="count-all">0</b></button>
 <button data-view="active" aria-pressed="false"><svg><use href="#clock"/></svg>В работе<b id="count-active">0</b></button>
@@ -62,20 +62,20 @@
 <button data-view="high" aria-pressed="false"><svg><use href="#flag"/></svg>Важное<b id="count-high">0</b></button>
 <button data-view="archived" aria-pressed="false"><svg aria-hidden="true"><use href="#archive-box"/></svg>Архив<b id="count-archived">0</b></button>
 </nav>
-<details class="sub-lists"><summary>Списки</summary><div class="lists-bar">
-<label for="list-picker">Список</label><select id="list-picker"><option value="">Все списки</option></select>
-<details id="list-options" class="options"><summary aria-label="Управление списками" title="Управление списками"><svg aria-hidden="true"><use href="#more"/></svg></summary>
-<div class="option-panel"><button id="create-list" type="button">Новый список</button><button id="rename-list" type="button" hidden>Переименовать</button><button id="remove-list" type="button" class="danger" hidden>Удалить список</button></div>
-</details></div></details>
 </div></details>
 <button type="button" id="list-add" class="list-add" aria-label="Добавить задачу" title="Добавить задачу"><svg aria-hidden="true"><use href="#plus"/></svg></button></div></div>
-<button id="clear-list-filter" type="button" class="list-scope" hidden></button>
+<div class="folder-strip">
+<nav id="folder-tabs" class="folder-tabs" aria-label="Папки задач"><button type="button" data-folder="" aria-pressed="true">Все</button></nav>
+<button id="create-list" type="button" class="folder-add" title="Новая папка" aria-label="Новая папка"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+<details id="list-options" class="options folder-options" hidden><summary id="folder-menu" aria-label="Управление папками" title="Управление папками"><svg aria-hidden="true"><use href="#more"/></svg></summary>
+<div class="option-panel"><button id="rename-list" type="button" hidden>Переименовать папку</button><button id="remove-list" type="button" class="danger" hidden>Удалить папку</button></div>
+</details></div>
 <div id="selection-bar" class="selection-bar" role="group" aria-label="Действия с выбранными задачами" hidden>
 <label class="select-all-wrap"><input type="checkbox" id="select-all" aria-label="Выбрать все задачи в этом списке"> Все</label><span id="selection-count" role="status"></span>
 <details id="bulk-options" class="options bulk-options"><summary>Действия <svg aria-hidden="true"><use href="#more"/></svg></summary><div class="option-panel">
 <button type="button" id="selection-important"><svg aria-hidden="true"><use href="#flag"/></svg>Отметить важными</button>
 <button type="button" id="selection-unimportant">Снять важность</button>
-<button type="button" id="selection-move"><svg aria-hidden="true"><use href="#grid"/></svg>Переместить в список</button>
+<button type="button" id="selection-move"><svg aria-hidden="true"><use href="#grid"/></svg>Переместить в папку</button>
 <button type="button" id="selection-archive"><svg aria-hidden="true"><use href="#archive-box"/></svg><span>В архив</span></button>
 </div></details>
 <button type="button" id="selection-delete"><svg aria-hidden="true"><use href="#trash"/></svg>Удалить</button>
@@ -99,19 +99,19 @@
 <dialog id="editor"><form id="task-form">
 <div class="dialog-head"><div><span class="caption">ПЛАНИРОВАНИЕ</span><h2 id="editor-title">Новая задача</h2></div><button type="button" id="close-editor" class="icon" aria-label="Закрыть">×</button></div>
 <label for="task-input">Название</label><input id="task-input" maxlength="160" required placeholder="Например, подготовить макет" autofocus>
-<label for="task-list-picker">Список</label><select id="task-list-picker"><option value="">Без списка</option></select>
+<label for="task-list-picker">Папка</label><select id="task-list-picker"><option value="">Без папки</option></select>
 <label class="priority-choice"><input id="priority" type="checkbox"> Важная задача</label>
 <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Отмена</button><button type="submit" class="primary" id="submit-task">Добавить задачу</button></div>
 </form></dialog>
 <dialog id="list-editor" aria-labelledby="list-editor-title"><form id="list-form">
-<div class="dialog-head"><h2 id="list-editor-title">Новый список</h2><button type="button" id="close-list" class="icon" aria-label="Закрыть">×</button></div>
+<div class="dialog-head"><h2 id="list-editor-title">Новая папка</h2><button type="button" id="close-list" class="icon" aria-label="Закрыть">×</button></div>
 <label for="list-name">Название</label><input id="list-name" maxlength="48" required placeholder="Например, Работа" autofocus>
 <div class="dialog-actions"><button id="cancel-list" type="button" class="secondary">Отмена</button><button type="submit" id="list-submit" class="primary">Создать</button></div>
 </form></dialog>
-<dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить список?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить список</button></div></form></dialog>
+<dialog id="delete-list-editor" aria-labelledby="delete-list-title"><form id="delete-list-form"><h2 id="delete-list-title">Удалить папку?</h2><p id="delete-list-note"></p><div class="dialog-actions"><button id="cancel-delete-list" type="button" class="secondary" autofocus>Отмена</button><button type="submit" class="primary">Удалить папку</button></div></form></dialog>
 <dialog id="move-editor" aria-labelledby="move-title"><form id="move-form">
-<h2 id="move-title">Переместить в список</h2>
-<label for="move-picker">Список</label><select id="move-picker"></select>
+<h2 id="move-title">Переместить в папку</h2>
+<label for="move-picker">Папка</label><select id="move-picker"></select>
 <div class="dialog-actions"><button type="button" id="cancel-move" class="secondary">Отмена</button><button type="submit" class="primary">Переместить</button></div>
 </form></dialog>
 <dialog id="account" aria-labelledby="account-title">

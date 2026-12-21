@@ -286,3 +286,16 @@ main{max-width:1280px}
   .list-tools{flex-basis:57%}
 }
 @media(max-width:370px){.list-tools .search svg{display:none}.filter-options>summary{width:34px}}
+
+.folder-strip{display:flex;align-items:end;min-width:0;gap:4px;margin:11px 0 7px;border-bottom:1px solid #e6ddef}
+.folder-tabs{display:flex;gap:5px;min-width:0;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;scrollbar-color:#dbcbf5 transparent}
+.folder-tabs button{position:relative;display:block;min-height:43px;flex:none;padding:0 12px;color:#6d607c;font-size:13px;border-radius:9px 9px 0 0;background:transparent;max-width:212px;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.folder-tabs button[aria-pressed=true]{color:#5128ab;background:transparent}
+.folder-tabs button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 7px 0;height:3px;border-radius:4px 4px 0 0;background:#7549d6}
+.folder-tabs button:focus-visible{outline:2px solid #8455e8;outline-offset:-3px}
+.folder-options{align-self:center}
+.folder-options>summary{color:#6a508d}
+#tasks,#empty{touch-action:pan-y pinch-zoom}
+
+.folder-add{align-self:center;display:grid;place-items:center;flex:none;width:35px;height:35px;border:0;border-radius:8px;color:#6942ad;background:#f1e9ff}
+.folder-add:hover{background:#e8d9ff}.folder-add svg{width:17px;height:17px}
