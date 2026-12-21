@@ -652,3 +652,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .task-select,.archive-task-details>summary{font-size:16px;line-height:1.35}
 .archive-task-details>summary{font-weight:650}
 @media(max-width:640px){.task-select,.archive-task-details>summary{font-size:15px}}
+
+/* Bulk actions read as one left-aligned menu, even without an icon. */
+.selection-bar .bulk-options .option-panel button{justify-content:flex-start;text-align:left;padding-inline:9px;gap:8px}
+.selection-bar .bulk-options .option-panel button:not(:has(>svg))::before{content:"";flex:none;width:15px}
