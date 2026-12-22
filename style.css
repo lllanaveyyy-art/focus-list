@@ -853,3 +853,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media (prefers-reduced-motion: reduce) {
   .task.arrival-pulse, .folder-tabs button.arrival-pulse { animation: none; outline: 2px solid var(--accent); outline-offset: -2px; }
 }
+
+/* Keep the tasks title on the same opaque card as the tasks and its controls. */
+#task-list .planner-heading{padding:0;margin:0 0 12px}
+#task-list .planner-heading h1{
+  margin:0;font-size:24px;line-height:1.12;letter-spacing:-.05em;
+  color:var(--ink);-webkit-text-stroke:0;paint-order:normal
+}
+#task-list .planner-heading p{margin:5px 0 2px;line-height:1.45}
+@media(max-width:640px){#task-list .planner-heading h1{font-size:22px}}
