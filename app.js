@@ -81,6 +81,69 @@ const listedFolders = () => listRecords().filter(t => !!t.archived === (view ===
 const activeLists = () => listRecords().filter(t => !t.archived);
 const browsingArchivedFolder = () => view === "archived" && archivedFolderIds.has(selectedList);
 const taskKey = task => task.id ?? task;
+let arrivalKeys = new Set(), arrivalFolder = "", arrivalTimer;
+function clearArrival() {
+  clearTimeout(arrivalTimer);
+  arrivalKeys.clear(); arrivalFolder = "";
+  document.querySelectorAll(".arrival-pulse").forEach(node => node.classList.remove("arrival-pulse"));
+}
+function prepareArrival(entries, folder = "") {
+  clearArrival();
+  arrivalKeys = new Set(entries.map(taskKey));
+  arrivalFolder = folder;
+  if (arrivalKeys.size || arrivalFolder) arrivalTimer = setTimeout(clearArrival,650);
+}
+function applyArrivalHighlights() {
+  for (const row of document.querySelectorAll("#tasks > li, #archive-tasks > li")) {
+    const task = taskByRow.get(row);
+    if (task && arrivalKeys.has(taskKey(task))) row.classList.add("arrival-pulse");
+  }
+  if (arrivalFolder) {
+    document.querySelectorAll("#folder-tabs button, #archive-tabs button").forEach(tab => {
+      if ((tab.dataset.folder ?? tab.dataset.archiveFolder) === arrivalFolder) tab.classList.add("arrival-pulse");
+    });
+  }
+}
+function revealArrival(container, entries, fallback) {
+  const keys = new Set(entries.map(taskKey));
+  const first = [...container.children].find(row => {
+    const task = taskByRow.get(row);
+    return task && keys.has(taskKey(task));
+  });
+  const target = first ?? fallback;
+  if (target) {
+    target.scrollIntoView({behavior:"instant",block:"center",inline:"nearest"});
+    const control = first?.querySelector(".task-select:is(button),.archive-task-details summary,.row-options summary") ?? fallback;
+    control?.focus({preventScroll:true});
+  }
+}
+function commonActiveFolder(entries) {
+  const id = entries[0]?.listId ?? "";
+  return id && activeLists().some(t => t.id === id) && entries.every(t => t.listId === id) ? id : "";
+}
+function showActiveArrival(entries, folder = commonActiveFolder(entries), highlightFolder = false, pulse = entries) {
+  selectedList = folder; view = "all"; query.value = "";
+  batchMode = false; selectedKeys.clear(); $("bulk-options").open = false;
+  archivedFolderIds = new Set(listRecords().filter(t => t.archived).map(t => t.id));
+  const ordered = visibleTasks();
+  currentTaskListScope = JSON.stringify([selectedList,view]);
+  expandedTaskList = ordered.some((t,i) => i >= defaultTaskLimit && entries.includes(t));
+  prepareArrival(pulse,highlightFolder ? folder : "");
+  render();
+  activeFolderTab()?.scrollIntoView({behavior:"instant",block:"nearest",inline:"nearest"});
+  revealArrival(list,entries,activeFolderTab());
+}
+function showArchivedArrival(entries, folder = "") {
+  batchMode = false; selectedKeys.clear(); $("bulk-options").open = false;
+  query.value = ""; view = "all";
+  archiveFolder = folder;
+  $("archive").open = true;
+  prepareArrival(entries,folder);
+  render();
+  const tab = [...$("archive-tabs").children].find(t => t.dataset.archiveFolder === archiveFolder);
+  tab?.scrollIntoView({behavior:"instant",block:"nearest",inline:"nearest"});
+  revealArrival($("archive-tasks"),entries,tab ?? $("archive").querySelector("summary"));
+}
 let view = "all", archiveFolder = "", edited = null, anchor = null, removed = null, toastTimer;
 
 editor.setAttribute("aria-labelledby","editor-title");
@@ -306,6 +369,7 @@ function render(focusTask, focusControl) {
     ["Пока ничего не выполнено", "Отмеченные задачи появятся здесь."];
   $("empty-title").textContent = copy[0];
   $("empty-description").textContent = copy[1];
+  applyArrivalHighlights();
   if (focusTask && focusControl) {
     const newRow = list.children[rendered.indexOf(focusTask)];
     (newRow?.querySelector(focusControl) ?? $("filter-trigger")).focus();
@@ -442,12 +506,9 @@ function row(t) {
   const edit = action("edit","Изменить: " + t.text,() => open(t,more),"edit");
   const del = action("trash",(t.archived ? "Удалить насовсем: " : "Удалить: ") + t.text,() => {
     if (t.archived) return confirmTaskRemoval([t],more);
-    const i = tasks.indexOf(t);
-    if (i < 0) return;
-    const neighbor = tasks.slice(i+1).find(matches) ?? tasks.slice(0,i).reverse().find(matches);
+    if (!tasks.includes(t)) return;
     sendTasksToArchive([t]);
-    render(neighbor,".row-options summary");
-    if (!neighbor) $("filter-trigger").focus();
+    showArchivedArrival([t]);
     notify("Задача перемещена в архив");
   },"delete");
   select.addEventListener("keydown", event => {
@@ -462,22 +523,22 @@ function row(t) {
   });
   const complete = action(t.done ? "restore-task" : "check", (t.done ? "Вернуть в работу: " : "Выполнить: ") + t.text, () => {
     selectedKeys.delete(taskKey(t));
+    const wasArchived = t.archived;
     t.done = !t.done;
     if (!t.done) delete t.archived;
     save();
-    render(t, ".complete-task");
+    if (wasArchived && !t.archived) showActiveArrival([t]);
+    else render(t, ".complete-task");
     notify(t.done ? "Задача выполнена" : "Задача снова в работе");
   }, "complete-task");
   complete.setAttribute("aria-pressed", String(t.done));
   const archive = action(t.archived ? "restore-task" : "archive-box",
     (t.archived ? "Вернуть из архива: " : "Добавить в архив: ") + t.text, () => {
       const wasArchived = t.archived;
-      const next = tasks.find(other => other !== t && matches(other));
       selectedKeys.delete(taskKey(t));
       if (wasArchived) delete t.archived; else t.archived = true;
       save();
-      render(next, ".row-options summary");
-      if (!next) $("filter-trigger").focus();
+      if (wasArchived) showActiveArrival([t]); else showArchivedArrival([t]);
       notify(wasArchived ? "Задача возвращена из архива" : "Задача добавлена в архив");
     }, "archive-task");
   meta.append(tag);
@@ -618,19 +679,9 @@ function commitTaskMove() {
   const moved = batch.filter(t => (t.listId ?? "") !== dest);
   for (const t of moved) t.listId = dest || null;
   if (moved.length) save();
-  // All is an overview, not a folder. Show the actual destination immediately.
   moving = [];
   moveEditor.close();
-  selectedList = dest;
-  view = "all";
-  query.value = "";
-  const ordered = visibleTasks();
-  currentTaskListScope = JSON.stringify([selectedList,view]);
-  expandedTaskList = ordered.some((t,i) => i >= defaultTaskLimit && batch.includes(t));
-  finishBulk();
-  activeFolderTab()?.scrollIntoView({block:"nearest",inline:"nearest"});
-  const first = [...list.children].find(row => batch.includes(taskByRow.get(row)));
-  first?.querySelector(".task-select")?.focus();
+  showActiveArrival(batch,dest,false,moved);
   notify(moved.length ? "Перемещено задач: " + moved.length :
     (batch.length === 1 ? "Задача уже в выбранной папке" : "Задачи уже в выбранной папке"));
 }
@@ -646,7 +697,7 @@ function deleteSelected(anchor) {
     return confirmTaskRemoval(selected,anchor);
   }
   sendTasksToArchive(selected);
-  finishBulk();
+  showArchivedArrival(selected);
   notify("Перемещено в архив: " + selected.length);
 }
 $("selection-delete").addEventListener("click",() => deleteSelected($("bulk-options").querySelector("summary")));
@@ -658,7 +709,8 @@ function archiveSelected() {
   for (const task of entries) {
     if (restoring) delete task.archived; else task.archived = true;
   }
-  save(); finishBulk();
+  save();
+  if (restoring) showActiveArrival(entries); else showArchivedArrival(entries);
   notify((restoring ? "Возвращено задач: " : "В архиве: ") + entries.length);
 }
 $("selection-archive").addEventListener("click",archiveSelected);
@@ -677,6 +729,7 @@ $("task-form").addEventListener("submit",e => {
   const assignedList = resolveFolderChoice(picker);
   if (assignedList === null) return;
   const task = edited ?? {done:false,high:false};
+  const previousList = task.listId ?? "";
   task.text = text;
   const description = $("task-description").value.trim();
   if (description || task.description) task.description = description || null;
@@ -684,7 +737,9 @@ $("task-form").addEventListener("submit",e => {
   else if (task.listId) task.listId = null;
   if (!edited) { tasks.unshift(task); if (view === "archived") { selectedList = ""; if (location.hash === "#archive") location.hash = "task-list"; } view = "all"; query.value = ""; }
   if (createsFolder) { selectedList = assignedList; view = "all"; query.value = ""; selectedKeys.clear(); }
-  save(); editor.close(); render(task,edited ? ".row-options summary" : null);
+  save(); editor.close();
+  if (edited && previousList !== assignedList) showActiveArrival([task],assignedList);
+  else render(task,edited ? ".row-options summary" : null);
   notify(edited ? "Изменения сохранены" : "Задача добавлена");
 });
 const listEditor = $("list-editor");
@@ -723,16 +778,16 @@ $("archive-folder").addEventListener("click", () => {
   const folder = activeLists().find(t => t.id === selectedList);
   if (!folder) return;
   folder.archived = true;
-  selectedList = ""; view = "all"; selectedKeys.clear(); query.value = "";
-  save(); render(); activeFolderTab()?.focus();
+  save();
+  showArchivedArrival(tasks.filter(t => t.kind !== "list" && t.listId === folder.id),folder.id);
   notify("Папка и её задачи в архиве");
 });
 $("restore-folder").addEventListener("click", () => {
   const folder = listRecords().find(t => t.id === selectedList && t.archived);
   if (!folder) return;
   delete folder.archived;
-  selectedList = ""; selectedKeys.clear(); query.value = "";
-  save(); render(); activeFolderTab()?.focus();
+  save();
+  showActiveArrival(tasks.filter(t => t.kind !== "list" && t.listId === folder.id && !t.archived),folder.id,true);
   notify("Папка и её задачи восстановлены");
 });
 $("remove-list").addEventListener("click", () => {
@@ -740,8 +795,8 @@ $("remove-list").addEventListener("click", () => {
   if (!folder) return;
   folder.archived = true;
   $("list-options").open = false;
-  selectedList = ""; selectedKeys.clear(); query.value = ""; view = "all";
-  save(); render(); activeFolderTab()?.focus();
+  save();
+  showArchivedArrival(tasks.filter(t => t.kind !== "list" && t.listId === folder.id),folder.id);
   notify("Папка и её задачи перемещены в архив");
 });
 $("archive-delete-folder").addEventListener("click", () => {
@@ -889,7 +944,7 @@ function renderArchive() {
   $("archive-empty").textContent = archiveFolder ? "В этой папке нет задач." : folders.length ?
     "Выбери папку, чтобы посмотреть её задачи." : "Пока здесь ничего нет.";
   const makeArchivedRow = task => {
-    const li = document.createElement("li"); li.className = "task archived" + (task.done ? " done" : "");
+    const li = document.createElement("li"); taskByRow.set(li,task); li.className = "task archived" + (task.done ? " done" : "");
     const label = document.createElement("span"); label.className = "task-select"; label.textContent = task.text;
     if (task.description) {
       const disclosure = document.createElement("details"); disclosure.className = "archive-task-details";
@@ -903,7 +958,7 @@ function renderArchive() {
       const panel = document.createElement("div"); panel.className = "option-panel";
       const restore = action("restore-task","Вернуть из архива: " + task.text, () => {
         if (archivedFolderIds.has(task.listId)) task.listId = null;
-        delete task.archived; save(); render(); notify("Задача возвращена из архива");
+        delete task.archived; save(); showActiveArrival([task]); notify("Задача возвращена из архива");
       });
       const del = action("trash","Удалить насовсем: " + task.text, () => {options.open = false; confirmTaskRemoval([task],more);});
       const actions = [[restore,"Вернуть из архива"],[del,"Удалить насовсем"]];
@@ -927,6 +982,7 @@ function renderArchive() {
     }
   }
   $("archive-tasks").replaceChildren(...rows);
+  applyArrivalHighlights();
 }
 $("archive").addEventListener("toggle", renderArchive);
 $("archive-restore-folder").addEventListener("click", () => {
@@ -934,7 +990,8 @@ $("archive-restore-folder").addEventListener("click", () => {
   if (!folder) return;
   $("archive-folder-actions").open = false;
   delete folder.archived; archiveFolder = "";
-  save(); render(); $("archive-tabs").firstElementChild?.focus();
+  save();
+  showActiveArrival(tasks.filter(t => t.kind !== "list" && t.listId === folder.id && !t.archived),folder.id,true);
   notify("Папка и её задачи восстановлены");
 });
 buttons.forEach(b => b.addEventListener("click",() => {
@@ -968,7 +1025,7 @@ if (demoToggle) {
       footer.hidden = false;
       const currentTheme = document.documentElement.dataset.focusTheme === "dark" ? "dark" : "light";
       const background = document.documentElement.dataset.focusBackground;
-      const preferences = new URLSearchParams({v:"batch-row-actions",theme:currentTheme});
+      const preferences = new URLSearchParams({v:"arrival-pulse",theme:currentTheme});
       if (["standard","wine","amber","silk","city","peaks","fir"].includes(background)) preferences.set("background",background);
       frame.src = `./demo.html?${preferences}`;
       planner.hidden = true;
@@ -1153,6 +1210,7 @@ document.addEventListener("focus:account", event => {
   const {userId,getToken} = event.detail ?? {};
   const nextId = typeof userId === "string" && /^user_[A-Za-z0-9]+$/.test(userId) && typeof getToken === "function" ? userId : null;
   if (accountId === nextId) return;
+  clearArrival();
   if (editor.open) editor.close();
   if (listEditor.open) listEditor.close();
   if (deleteListEditor.open) { deletingListId = ""; deleteListEditor.close(); }
