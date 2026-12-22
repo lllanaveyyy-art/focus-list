@@ -753,14 +753,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #welcome-panel{padding:36px clamp(24px,5.5vw,70px) 30px;min-height:clamp(344px,31vw,425px);text-align:left}
 #welcome-panel .welcome-copy{width:min(56%,510px);min-height:clamp(278px,calc(31vw - 66px),359px);justify-items:start;grid-template-rows:auto auto 1fr auto;align-content:stretch}
 #welcome-panel h1{text-wrap:balance;max-width:13ch}
-#welcome-panel p{text-wrap:pretty;max-width:43ch}
+#welcome-panel p,[data-focus-theme="dark"] #welcome-panel p{text-wrap:pretty;max-width:43ch}
 #welcome-panel .welcome-benefits{align-self:end;justify-content:flex-start;margin:36px 0 0}
 #welcome-panel .welcome-benefits li+li::before{margin-inline:13px}
 #welcome-panel .welcome-actions{justify-content:flex-start;margin:13px 0 0}
 @media(max-width:760px){
  #welcome-panel{min-height:318px;padding:25px 20px 22px}
  #welcome-panel .welcome-copy{width:min(100%,430px);min-height:271px}
- #welcome-panel p{max-width:26ch}
+ #welcome-panel p,[data-focus-theme="dark"] #welcome-panel p{max-width:26ch}
  #welcome-panel .welcome-benefits{margin-top:24px}
  #welcome-panel .welcome-benefits li+li::before{margin-inline:9px}
  #welcome-panel .welcome-actions{margin-top:10px}
