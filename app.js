@@ -405,7 +405,7 @@ function row(t) {
     if (batchMode && !readOnly) {
       const key = taskKey(t);
       if (selectedKeys.has(key)) selectedKeys.delete(key); else selectedKeys.add(key);
-      reflectSelection(); updateSelection();
+      render(t, ".task-select");
     } else if (expandable) {
       if (openedTasks.has(detailKey)) openedTasks.delete(detailKey);
       else openedTasks.add(detailKey);
@@ -493,7 +493,34 @@ function row(t) {
   const move = action("grid","Переместить в папку: " + t.text,() => openMove([t],more),"move-task");
   const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[del,"Удалить насовсем"]] :
     [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в папку"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
-  if (!batchMode) {
+  if (batchMode) {
+    const batch = tasks.filter(item => matches(item) && selectedKeys.has(taskKey(item)));
+    actions.length = 0;
+    // In selection mode, a menu on a selected row is the batch menu.
+    // Unselected rows cannot accidentally run a single-task operation.
+    if (selectedKeys.has(taskKey(t))) {
+      more.title = "Действия с выбранными задачами (" + batch.length + ")";
+      more.setAttribute("aria-label", more.title);
+      const bulkAction = (source, caption, handler) => {
+        const button = action("grid",caption,handler);
+        button.replaceChildren($(source).querySelector("svg").cloneNode(true));
+        if (source === "selection-delete") button.classList.add("delete");
+        actions.push([button,caption]);
+      };
+      if (batch.some(item => !item.high))
+        bulkAction("selection-important","Отметить важными",() => setSelectedImportance(true));
+      if (batch.some(item => item.high))
+        bulkAction("selection-unimportant","Снять важность",() => setSelectedImportance(false));
+      if (view !== "archived")
+        bulkAction("selection-move","Переместить в папку",() => openMove(chosenTasks(),more));
+      bulkAction("selection-archive",view === "archived" ? "Вернуть из архива" : "В архив",archiveSelected);
+      bulkAction("selection-delete",view === "archived" ? "Удалить насовсем" : "Удалить",() => deleteSelected(more));
+    } else {
+      options.style.visibility = "hidden";
+      more.tabIndex = -1;
+      options.setAttribute("aria-hidden","true");
+    }
+  } else {
     const choose = action("check","Выбрать: " + t.text, () => {
       batchMode = true; selectedKeys.clear(); selectedKeys.add(taskKey(t));
       render(t, ".task-select");
@@ -558,14 +585,15 @@ $("selection-clear").addEventListener("click", () => {
   batchMode = false; finishBulk();
 });
 const chosenTasks = () => tasks.filter(t => matches(t) && selectedKeys.has(taskKey(t)));
+function setSelectedImportance(value) {
+  const batch = chosenTasks();
+  if (!batch.length) return;
+  batch.forEach(t => { t.high = value; });
+  save(); finishBulk();
+  notify((value ? "Отмечено важными: " : "Важность снята: ") + batch.length);
+}
 for (const [button,value] of [["selection-important",true],["selection-unimportant",false]]) {
-  $(button).addEventListener("click", () => {
-    const batch = chosenTasks();
-    if (!batch.length) return;
-    batch.forEach(t => { t.high = value; });
-    save(); finishBulk();
-    notify((value ? "Отмечено важными: " : "Важность снята: ") + batch.length);
-  });
+  $(button).addEventListener("click",() => setSelectedImportance(value));
 }
 const moveEditor = $("move-editor");
 let moving = [], moveAnchor;
@@ -608,20 +636,21 @@ function commitTaskMove() {
 }
 $("confirm-move").addEventListener("click", commitTaskMove);
 $("move-form").addEventListener("submit", event => { event.preventDefault(); commitTaskMove(); });
-$("selection-delete").addEventListener("click", () => {
+function deleteSelected(anchor) {
   const entries = tasks.map((task,index) => ({task,index}))
     .filter(({task}) => matches(task) && selectedKeys.has(taskKey(task)));
   if (!entries.length) return;
   const selected = entries.map(({task}) => task);
   if (view === "archived") {
     $("bulk-options").open = false;
-    return confirmTaskRemoval(selected,$("bulk-options").querySelector("summary"));
+    return confirmTaskRemoval(selected,anchor);
   }
   sendTasksToArchive(selected);
   finishBulk();
   notify("Перемещено в архив: " + selected.length);
-});
-$("selection-archive").addEventListener("click", () => {
+}
+$("selection-delete").addEventListener("click",() => deleteSelected($("bulk-options").querySelector("summary")));
+function archiveSelected() {
   if (browsingArchivedFolder()) return;
   const restoring = view === "archived";
   const entries = tasks.filter(task => matches(task) && selectedKeys.has(taskKey(task)) && !!task.archived === restoring);
@@ -631,7 +660,8 @@ $("selection-archive").addEventListener("click", () => {
   }
   save(); finishBulk();
   notify((restoring ? "Возвращено задач: " : "В архиве: ") + entries.length);
-});
+}
+$("selection-archive").addEventListener("click",archiveSelected);
 $("dismiss").addEventListener("click",hideToast);
 
 $("list-add").addEventListener("click", event => open(null,event.currentTarget));
@@ -938,7 +968,7 @@ if (demoToggle) {
       footer.hidden = false;
       const currentTheme = document.documentElement.dataset.focusTheme === "dark" ? "dark" : "light";
       const background = document.documentElement.dataset.focusBackground;
-      const preferences = new URLSearchParams({v:"folder-move-fix",theme:currentTheme});
+      const preferences = new URLSearchParams({v:"batch-row-actions",theme:currentTheme});
       if (["standard","wine","amber","silk","city","peaks","fir"].includes(background)) preferences.set("background",background);
       frame.src = `./demo.html?${preferences}`;
       planner.hidden = true;
