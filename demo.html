@@ -1318,6 +1318,7 @@ function updateSelection() {
   $("selection-archive").setAttribute("aria-label", view === "archived" ? "Вернуть выбранные из архива" : "Добавить выбранные в архив");
   $("selection-archive").querySelector("use").setAttribute("href", view === "archived" ? "#restore-task" : "#archive-box");
   $("selection-archive").querySelector("span").textContent = view === "archived" ? "Вернуть из архива" : "В архив";
+  $("selection-move").hidden = view === "archived";
   $("selection-important").hidden = batch.every(t => t.high);
   $("selection-unimportant").hidden = batch.every(t => !t.high);
 }
@@ -1617,7 +1618,7 @@ function row(t) {
   const panel = document.createElement("div");
   panel.className = "option-panel";
   const move = action("grid","Переместить в папку: " + t.text,() => openMove([t],more),"move-task");
-  const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[move,"Переместить в папку"],[del,"Удалить насовсем"]] :
+  const actions = t.archived ? [...(t.done ? [[complete,"Вернуть в работу"]] : []),[archive,"Вернуть из архива"],[del,"Удалить насовсем"]] :
     [[flag,t.high ? "Убрать важность" : "Отметить важной"],[move,"Переместить в папку"],[edit,"Изменить"],[archive,"В архив"],[del,"Удалить"]];
   if (!batchMode) {
     const choose = action("check","Выбрать: " + t.text, () => {
@@ -1696,6 +1697,7 @@ for (const [button,value] of [["selection-important",true],["selection-unimporta
 const moveEditor = $("move-editor");
 let moving = [], moveAnchor;
 function openMove(batch, trigger) {
+  batch = batch.filter(t => !isTaskInArchive(t) && t.kind !== "list");
   if (!batch.length) return;
   moving = batch.map(taskKey);
   moveAnchor = trigger;
@@ -1707,13 +1709,29 @@ $("selection-move").addEventListener("click", () => openMove(chosenTasks(),$("bu
 $("cancel-move").addEventListener("click", () => moveEditor.close());
 moveEditor.addEventListener("close", () => { if (moveAnchor?.isConnected) moveAnchor.focus(); moving = []; });
 function commitTaskMove() {
-  const moved = tasks.filter(t => moving.includes(taskKey(t)) && t.kind !== "list");
-  if (!moved.length) return moveEditor.close();
+  if (!moveEditor.open) return;
+  const batch = tasks.filter(t => moving.includes(taskKey(t)) && t.kind !== "list" && !isTaskInArchive(t));
+  if (!batch.length) return moveEditor.close();
   const dest = resolveFolderChoice($("move-picker"));
   if (dest === null) return;
-  moved.forEach(t => { t.listId = dest || null; });
-  save(); moveEditor.close(); finishBulk();
-  notify("Перемещено задач: " + moved.length);
+  const moved = batch.filter(t => (t.listId ?? "") !== dest);
+  for (const t of moved) t.listId = dest || null;
+  if (moved.length) save();
+  // All is an overview, not a folder. Show the actual destination immediately.
+  moving = [];
+  moveEditor.close();
+  selectedList = dest;
+  view = "all";
+  query.value = "";
+  const ordered = visibleTasks();
+  currentTaskListScope = JSON.stringify([selectedList,view]);
+  expandedTaskList = ordered.some((t,i) => i >= defaultTaskLimit && batch.includes(t));
+  finishBulk();
+  activeFolderTab()?.scrollIntoView({block:"nearest",inline:"nearest"});
+  const first = [...list.children].find(row => batch.includes(taskByRow.get(row)));
+  first?.querySelector(".task-select")?.focus();
+  notify(moved.length ? "Перемещено задач: " + moved.length :
+    (batch.length === 1 ? "Задача уже в выбранной папке" : "Задачи уже в выбранной папке"));
 }
 $("confirm-move").addEventListener("click", commitTaskMove);
 $("move-form").addEventListener("submit", event => { event.preventDefault(); commitTaskMove(); });
@@ -1967,7 +1985,7 @@ function renderArchive() {
   $("archive-empty").hidden = !!entries.length;
   $("archive-empty").textContent = archiveFolder ? "В этой папке нет задач." : folders.length ?
     "Выбери папку, чтобы посмотреть её задачи." : "Пока здесь ничего нет.";
-  const makeArchivedRow = (task, individual) => {
+  const makeArchivedRow = task => {
     const li = document.createElement("li"); li.className = "task archived" + (task.done ? " done" : "");
     const label = document.createElement("span"); label.className = "task-select"; label.textContent = task.text;
     if (task.description) {
@@ -1984,11 +2002,8 @@ function renderArchive() {
         if (archivedFolderIds.has(task.listId)) task.listId = null;
         delete task.archived; save(); render(); notify("Задача возвращена из архива");
       });
-      const move = action("grid","Переместить в папку: " + task.text, () => {options.open = false; openMove([task],more);});
       const del = action("trash","Удалить насовсем: " + task.text, () => {options.open = false; confirmTaskRemoval([task],more);});
-      const actions = [[restore,"Вернуть из архива"]];
-      if (individual) actions.push([move,"Переместить в папку"]);
-      actions.push([del,"Удалить насовсем"]);
+      const actions = [[restore,"Вернуть из архива"],[del,"Удалить насовсем"]];
       for (const [button,caption] of actions) {
         const text = document.createElement("span"); text.textContent = caption; button.append(text); panel.append(button);
       }
@@ -1996,7 +2011,7 @@ function renderArchive() {
     }
     return li;
   };
-  const rows = entries.map(task => makeArchivedRow(task,!archiveFolder));
+  const rows = entries.map(makeArchivedRow);
   if (demoMode && archiveFolder) {
     const loose = tasks.filter(t => t.kind !== "list" && t.archived &&
       !archivedFolderIds.has(t.listId)).sort(compareTasks);
@@ -2005,7 +2020,7 @@ function renderArchive() {
       heading.className = "muted";
       heading.textContent = "Отдельные задачи";
       $("archive-empty").hidden = true;
-      rows.push(heading,...loose.map(task => makeArchivedRow(task,true)));
+      rows.push(heading,...loose.map(makeArchivedRow));
     }
   }
   $("archive-tasks").replaceChildren(...rows);
